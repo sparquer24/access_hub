@@ -10,10 +10,13 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    # CORS: Allow all origins
+    # CORS: only configured browser origins (CORS_ORIGINS); see utils/security_config.py
     from flask_cors import CORS
-    CORS(app, resources={r"/api/.*": {"origins": "*"}}, supports_credentials=True)
-    app.logger.info("CORS enabled for all origins: *")
+    from .utils.security_config import allowed_origins, check_secrets
+    origins = allowed_origins()
+    CORS(app, resources={r"/api/.*": {"origins": origins}}, supports_credentials=True)
+    app.logger.info(f"CORS origins: {origins}")
+    check_secrets(app, app.config.get("ENVIRONMENT", "dev"))
 
     # Set security headers after each request
     @app.after_request
@@ -353,6 +356,12 @@ def create_app():
     
     from .api.shifts.routes import bp as shifts_v2_bp
     app.register_blueprint(shifts_v2_bp)
+
+    from .api.holidays.routes import bp as holidays_v2_bp
+    app.register_blueprint(holidays_v2_bp)
+
+    from .api.notifications.routes import bp as notifications_v2_bp
+    app.register_blueprint(notifications_v2_bp)
     
     from .api.employees.routes import bp as employees_v2_bp
     app.register_blueprint(employees_v2_bp)
@@ -433,6 +442,17 @@ def create_app():
 
     from .api.lpr import bp as lpr_bp
     app.register_blueprint(lpr_bp, url_prefix='/api/v2/organizations')
+
+    from .api.kiosk import bp as kiosk_bp
+    app.register_blueprint(kiosk_bp)
+
+    # Unified floor log (employees, visitors, unrecognised people)
+    from .api.floor_logs import bp as floor_logs_bp
+    app.register_blueprint(floor_logs_bp)
+
+    # Organization modules: refuse a module's endpoints when the organization
+    # hasn't enabled it (app/utils/modules.py)
+    _register_module_guards(app)
 
     # Register documentation routes
     from .utils.documentation import create_documentation_routes
@@ -519,7 +539,7 @@ def create_app():
     )
     
     # Register event handlers
-    socketio.init_app(app, cors_allowed_origins="*")
+    socketio.init_app(app, cors_allowed_origins=allowed_origins())
     
     # Import and register event handlers
     from . import events
@@ -528,8 +548,70 @@ def create_app():
     # Bridge Postgres row changes to websocket events (alerts + visitor movement logs)
     from .events.db_realtime import setup_db_realtime_bridge
     setup_db_realtime_bridge(app)
-    
+
     return app
+
+
+# Blueprint -> (modules, any of which allows it; per-endpoint overrides; methods checked).
+# Blueprints not listed belong to no single module (organizations, employees,
+# departments, locations, cameras, ...) and are always available.
+_MODULE_GUARDS = {
+    'Visitors': {
+        'modules': ('visitor_management',),
+        # Alerts and the floor log also serve Access Control (and the log, attendance)
+        'endpoints': {
+            'get_alerts': ('visitor_management', 'access_control'),
+            'acknowledge_alert': ('visitor_management', 'access_control'),
+            'get_logs': ('visitor_management', 'access_control', 'employee_attendance'),
+        },
+    },
+    'lpr_bp': {'modules': ('lpr_integration',)},
+    'attendance_api': {'modules': ('employee_attendance',)},
+    'leaves_api': {'modules': ('employee_attendance',)},
+    'attendance_change_requests_api': {'modules': ('employee_attendance',)},
+    # Shift and holiday lists are read by the employee form in every organization
+    'shifts_api': {'modules': ('employee_attendance',), 'methods': ('POST', 'PUT', 'PATCH', 'DELETE')},
+    'holidays_api': {'modules': ('employee_attendance',), 'methods': ('POST', 'PUT', 'PATCH', 'DELETE')},
+}
+
+
+def _register_module_guards(app):
+    """
+    Refuse a module's endpoints (403 MODULE_DISABLED) for an organization that
+    hasn't enabled the module. Only checked for signed-in callers who may access
+    that organization; everyone else gets the route's own 401/403.
+    """
+    from flask import request, jsonify
+    from .utils import modules as mod
+    from .utils.exceptions import ForbiddenError
+    from .utils.helpers import get_current_user, assert_org_access
+
+    @app.before_request
+    def _require_org_modules():
+        guard = _MODULE_GUARDS.get(request.blueprint or '')
+        if not guard or request.method == 'OPTIONS':
+            return None
+        if guard.get('methods') and request.method not in guard['methods']:
+            return None
+        if not get_current_user():
+            return None
+        endpoint = (request.endpoint or '').rsplit('.', 1)[-1]
+        keys = guard.get('endpoints', {}).get(endpoint, guard['modules'])
+        org_id = mod.request_organization_id()
+        if not org_id:
+            return None
+        try:
+            assert_org_access(org_id)
+        except ForbiddenError:
+            return None
+        if mod.has_module(org_id, *keys):
+            return None
+        return jsonify({
+            'success': False,
+            'message': mod.module_disabled_message(keys),
+            'error_code': 'MODULE_DISABLED',
+            'modules_required': list(keys),
+        }), 403
 
 
 def register_error_handlers(app):

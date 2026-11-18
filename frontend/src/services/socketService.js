@@ -77,8 +77,17 @@ class SocketService {
       });
 
       this.socket.on('visitor_movement_logged', (data) => {
-        console.log('Visitor movement logged:', data);
         this.emit('visitor_movement_logged', data);
+      });
+
+      // Unified floor log: any movement of employees, visitors or unknown people
+      this.socket.on('floor_log', (data) => {
+        this.emit('floor_log', data);
+      });
+
+      // Block-listed vehicle recorded at a gate (LPR)
+      this.socket.on('lpr_alert', (data) => {
+        this.emit('lpr_alert', data);
       });
 
       this.socket.on('error', (data) => {
@@ -205,6 +214,29 @@ class SocketService {
    */
   getSocketId() {
     return this.socket ? this.socket.id : null;
+  }
+
+  /**
+   * Make sure the socket is connected and in the organization's room; safe to
+   * call from several components (joins again once the connection is up).
+   * @param {string} organizationId
+   */
+  ensureOrganization(organizationId) {
+    if (!organizationId) return;
+    if (!this.socket) {
+      this.connect(organizationId);
+      return;
+    }
+    if (this.isConnected) {
+      if (this.currentOrganizationId !== organizationId) this.joinOrganization(organizationId);
+    } else {
+      this.socket.once('connect', () => this.joinOrganization(organizationId));
+    }
+  }
+
+  /** Underlying socket.io client (null before connect). */
+  getSocket() {
+    return this.socket;
   }
 }
 

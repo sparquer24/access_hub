@@ -3,6 +3,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { message } from 'antd';
 import { organizationsService, ORGANIZATION_TYPES } from '../../services/organizationsService';
 import FeatureConfiguration from './FeatureConfiguration';
+import { getTimezoneOptionsWith, getBrowserTimezone } from '../../utils/timezones';
 import '../../styles/OrganizationForm.css';
 
 const OrganizationForm = () => {
@@ -37,7 +38,7 @@ const OrganizationForm = () => {
     contact_email: '',
     contact_phone: '',
     organization_type: ORGANIZATION_TYPES.OFFICE,
-    timezone: 'Asia/Kolkata',
+    timezone: getBrowserTimezone(),
     working_hours: {
       start: '09:00',
       end: '18:00',
@@ -51,6 +52,7 @@ const OrganizationForm = () => {
       camera_integration: true,
       multi_location: true,
       security_alerts: true,
+      access_control: false,
       lpr_integration: false,
       video_search: false
     },
@@ -68,14 +70,14 @@ const OrganizationForm = () => {
     }
 
     // Key features: Attendance, Visitor, LPR
-    const keyFeatures = ['employee_attendance', 'visitor_management', 'lpr_integration'];
+    const keyFeatures = ['employee_attendance', 'visitor_management', 'access_control', 'lpr_integration'];
     const selectedKeyCount = keyFeatures.filter(k => enabledFeatures[k]).length;
 
     // Enterprise features
     const hasEnterprise = enabledFeatures.video_search;
 
     if (hasEnterprise) return 'enterprise';
-    if (selectedKeyCount > 2) return 'professional'; // All 3 key features = Professional
+    if (selectedKeyCount > 2) return 'professional'; // 3+ modules = Professional
     if (selectedKeyCount === 2) return 'starter';     // 2 key features = Starter
     return 'free';                                    // 1 (or 0) key feature = Free
   };
@@ -114,6 +116,7 @@ const OrganizationForm = () => {
                 camera_integration: true,
                 multi_location: true,
                 security_alerts: true,
+                access_control: false,
                 lpr_integration: false,
                 video_search: false,
                 ...(org.enabled_features || {})
@@ -159,18 +162,23 @@ const OrganizationForm = () => {
 
   const handleSubscriptionPlanChange = (planId) => {
     // Define available features per plan
+    // Every plan offers every module (any one, or any combination); plans only
+    // cap how many modules are on at once (see the limit below)
+    const MODULE_KEYS = ['employee_attendance', 'visitor_management', 'access_control', 'lpr_integration'];
+    const INCLUDED = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'];
     const PLAN_FEATURES = {
-      free: ['employee_attendance', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      starter: ['employee_attendance', 'visitor_management', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      professional: ['employee_attendance', 'visitor_management', 'lpr_integration', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      enterprise: ['employee_attendance', 'visitor_management', 'lpr_integration', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search']
+      free: [...MODULE_KEYS, ...INCLUDED],
+      starter: [...MODULE_KEYS, ...INCLUDED],
+      professional: [...MODULE_KEYS, ...INCLUDED],
+      enterprise: [...MODULE_KEYS, ...INCLUDED, 'video_search']
     };
 
     const availableFeatures = PLAN_FEATURES[planId] || [];
     const LOCKED_FEATURES = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search'];
 
     // Update enabled features based on plan availability
-    const newEnabledFeatures = Object.keys(formData.enabled_features || {}).reduce((acc, key) => {
+    const allKeys = Array.from(new Set([...Object.keys(formData.enabled_features || {}), ...MODULE_KEYS]));
+    const newEnabledFeatures = allKeys.reduce((acc, key) => {
       // If feature is available in the new plan
       if (availableFeatures.includes(key)) {
         // If it's a locked feature, force it to true
@@ -188,14 +196,14 @@ const OrganizationForm = () => {
 
     // Special Logic: If downgrading to Starter/Free, we might need to trim key features
     // Key features: Attendance, Visitor, LPR
-    const KEY_FEATURES = ['employee_attendance', 'visitor_management', 'lpr_integration'];
+    const KEY_FEATURES = MODULE_KEYS;
 
     // Get currently enabled key features from the NEW set (which has already filtered by availability)
     const activeKeyFeatures = KEY_FEATURES.filter(k => newEnabledFeatures[k]);
 
     let limit = 1;
     if (planId === 'starter') limit = 2;
-    if (planId === 'professional' || planId === 'enterprise') limit = 3;
+    if (planId === 'professional' || planId === 'enterprise') limit = KEY_FEATURES.length;
 
     // If we have more than limit, disable the extras (keep the first N found)
     if (activeKeyFeatures.length > limit) {
@@ -298,19 +306,19 @@ const OrganizationForm = () => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 py-8 h-screen overflow-y-auto">
+    <div className="bg-ink-50 py-8 h-screen overflow-y-auto">
       {/* Header */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-teal-500 to-teal-600 rounded-2xl mb-4 shadow-lg">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-600 rounded-2xl mb-4 shadow-lg">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
           </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">
+          <h1 className="text-4xl font-bold text-ink-900 mb-2">
             {isEditMode ? 'Edit Organization' : 'Create New Organization'}
           </h1>
-          <p className="text-lg text-slate-600">
+          <p className="text-lg text-ink-600">
             {isEditMode ? 'Update organization details and feature configuration' : 'Fill in the details to create a new organization with custom features'}
           </p>
         </div>
@@ -318,29 +326,29 @@ const OrganizationForm = () => {
 
       {initialLoading ? (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-teal-50/95 rounded-2xl shadow-lg p-12 border border-slate-200 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-100 rounded-full mb-4">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600"></div>
+          <div className="bg-white rounded-2xl shadow-lg p-12 border border-ink-200 text-center">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Loading Organization</h3>
-            <p className="text-slate-600">Please wait while we fetch the organization details...</p>
+            <h3 className="text-lg font-semibold text-ink-900 mb-2">Loading Organization</h3>
+            <p className="text-ink-600">Please wait while we fetch the organization details...</p>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Basic Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-teal-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-teal-500 to-teal-600 rounded-xl">
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-brand-100">
+              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-slate-900">Basic Information</h2>
+              <h2 className="text-2xl font-bold text-ink-900">Basic Information</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="name" className="block text-sm font-semibold text-ink-700 mb-2">
                   Organization Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -351,7 +359,7 @@ const OrganizationForm = () => {
                   onChange={handleChange}
                   className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.name
                     ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+                    : 'border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
                     }`}
                   placeholder="Enter organization name"
                   maxLength={255}
@@ -360,7 +368,7 @@ const OrganizationForm = () => {
               </div>
 
               <div>
-                <label htmlFor="code" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="code" className="block text-sm font-semibold text-ink-700 mb-2">
                   Organization Code <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -371,7 +379,7 @@ const OrganizationForm = () => {
                   onChange={handleChange}
                   className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.code
                     ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+                    : 'border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
                     }`}
                   placeholder="e.g., ORG001"
                   maxLength={50}
@@ -381,35 +389,35 @@ const OrganizationForm = () => {
             </div>
 
             <div className="mt-6">
-              <label htmlFor="organization_type" className="block text-sm font-semibold text-slate-700 mb-2">Organization Type</label>
+              <label htmlFor="organization_type" className="block text-sm font-semibold text-ink-700 mb-2">Organization Type</label>
               <select
                 id="organization_type"
                 name="organization_type"
                 value={formData.organization_type}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all duration-300 focus:outline-none"
+                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-all duration-300 focus:outline-none"
               >
-                <option value={ORGANIZATION_TYPES.SCHOOL}>🏫 School</option>
-                <option value={ORGANIZATION_TYPES.OFFICE}>🏢 Office</option>
-                <option value={ORGANIZATION_TYPES.APARTMENT}>🏘️ Apartment</option>
-                <option value={ORGANIZATION_TYPES.HOME}>🏠 Home</option>
+                <option value={ORGANIZATION_TYPES.SCHOOL}>School</option>
+                <option value={ORGANIZATION_TYPES.OFFICE}>Office</option>
+                <option value={ORGANIZATION_TYPES.APARTMENT}>Apartment</option>
+                <option value={ORGANIZATION_TYPES.HOME}>Home</option>
               </select>
             </div>
           </div>
 
           {/* Address Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-purple-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-cyan-500 to-pink-600 rounded-xl">
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-iris-100">
+              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-slate-900">Address Information</h2>
+              <h2 className="text-2xl font-bold text-ink-900">Address Information</h2>
             </div>
             <div>
-              <label htmlFor="address" className="block text-sm font-semibold text-slate-700 mb-2">Address</label>
+              <label htmlFor="address" className="block text-sm font-semibold text-ink-700 mb-2">Address</label>
               <textarea
                 id="address"
                 name="address"
@@ -417,24 +425,24 @@ const OrganizationForm = () => {
                 onChange={handleChange}
                 rows="3"
                 placeholder="Enter complete address"
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all duration-300 focus:outline-none resize-none"
+                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-iris-500 focus:ring-2 focus:ring-iris-200 transition-all duration-300 focus:outline-none resize-none"
               />
             </div>
           </div>
 
           {/* Contact Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-blue-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-xl">
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-ink-100">
+              <div className="flex items-center justify-center w-10 h-10 bg-ink-800 rounded-xl">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-slate-900">Contact Information</h2>
+              <h2 className="text-2xl font-bold text-ink-900">Contact Information</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="contact_phone" className="block text-sm font-semibold text-slate-700 mb-2">Contact Phone</label>
+                <label htmlFor="contact_phone" className="block text-sm font-semibold text-ink-700 mb-2">Contact Phone</label>
                 <input
                   type="tel"
                   id="contact_phone"
@@ -442,12 +450,12 @@ const OrganizationForm = () => {
                   value={formData.contact_phone}
                   onChange={handleChange}
                   placeholder="+91 1234567890"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-ink-500 focus:ring-2 focus:ring-ink-200 transition-all duration-300 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact_email" className="block text-sm font-semibold text-slate-700 mb-2">Contact Email</label>
+                <label htmlFor="contact_email" className="block text-sm font-semibold text-ink-700 mb-2">Contact Email</label>
                 <input
                   type="email"
                   id="contact_email"
@@ -457,7 +465,7 @@ const OrganizationForm = () => {
                   placeholder="contact@example.com"
                   className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.contact_email
                     ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                    : 'border-ink-200 bg-white focus:border-ink-500 focus:ring-2 focus:ring-ink-200'
                     }`}
                 />
                 {errors.contact_email && <span className="text-red-600 text-sm mt-1 block">{errors.contact_email}</span>}
@@ -466,59 +474,57 @@ const OrganizationForm = () => {
           </div>
 
           {/* Working Hours */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-green-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl">
+              <div className="flex items-center justify-center w-10 h-10 bg-green-600 rounded-xl">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-slate-900">Working Hours</h2>
+              <h2 className="text-2xl font-bold text-ink-900">Working Hours</h2>
             </div>
 
             <div className="mb-6">
-              <label htmlFor="timezone" className="block text-sm font-semibold text-slate-700 mb-2">Timezone</label>
+              <label htmlFor="timezone" className="block text-sm font-semibold text-ink-700 mb-2">Timezone</label>
               <select
                 id="timezone"
                 name="timezone"
                 value={formData.timezone}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
+                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
               >
-                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                <option value="America/New_York">America/New_York (EST)</option>
-                <option value="Europe/London">Europe/London (GMT)</option>
-                <option value="Asia/Dubai">Asia/Dubai (GST)</option>
-                <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                {getTimezoneOptionsWith(formData.timezone).map((tz) => (
+                  <option key={tz.value} value={tz.value}>{tz.label}</option>
+                ))}
               </select>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
-                <label htmlFor="start_time" className="block text-sm font-semibold text-slate-700 mb-2">Start Time</label>
+                <label htmlFor="start_time" className="block text-sm font-semibold text-ink-700 mb-2">Start Time</label>
                 <input
                   type="time"
                   id="start_time"
                   value={formData.working_hours.start}
                   onChange={(e) => handleWorkingHoursChange('start', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="end_time" className="block text-sm font-semibold text-slate-700 mb-2">End Time</label>
+                <label htmlFor="end_time" className="block text-sm font-semibold text-ink-700 mb-2">End Time</label>
                 <input
                   type="time"
                   id="end_time"
                   value={formData.working_hours.end}
                   onChange={(e) => handleWorkingHoursChange('end', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-3">Working Days</label>
+              <label className="block text-sm font-semibold text-ink-700 mb-3">Working Days</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { value: 1, label: 'Monday' },
@@ -545,9 +551,9 @@ const OrganizationForm = () => {
                           }
                         }));
                       }}
-                      className="w-5 h-5 rounded border-2 border-slate-300 accent-green-500 cursor-pointer"
+                      className="w-5 h-5 rounded border-2 border-ink-300 accent-green-500 cursor-pointer"
                     />
-                    <span className="text-sm text-slate-700 group-hover:text-slate-900">{day.label}</span>
+                    <span className="text-sm text-ink-700 group-hover:text-ink-900">{day.label}</span>
                   </label>
                 ))}
               </div>
@@ -555,17 +561,17 @@ const OrganizationForm = () => {
           </div>
 
           {/* Feature Configuration */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-teal-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-teal-500 to-teal-600 rounded-xl">
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-brand-100">
+              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900">Feature Configuration</h2>
-                <p className="text-sm text-slate-600 mt-1">Select features and subscription plan that best fits your needs</p>
+                <h2 className="text-2xl font-bold text-ink-900">Feature Configuration</h2>
+                <p className="text-sm text-ink-600 mt-1">Select features and subscription plan that best fits your needs</p>
               </div>
             </div>
             <FeatureConfiguration
@@ -582,14 +588,14 @@ const OrganizationForm = () => {
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="px-6 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50 hover:border-slate-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+              className="px-6 py-3 rounded-xl border-2 border-ink-300 bg-white text-ink-700 font-semibold hover:bg-ink-50 hover:border-ink-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold hover:shadow-lg hover:shadow-teal-400/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
+              className="px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:shadow-lg hover:shadow-brand-400/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
             >
               {loading ? (
                 <>

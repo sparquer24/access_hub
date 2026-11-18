@@ -1,4 +1,5 @@
 from ..extensions import db
+from ..utils.modules import org_modules
 from datetime import datetime
 import uuid
 
@@ -46,6 +47,8 @@ class User(db.Model):
             "username": self.username,
             "role": self.role.to_dict() if self.role else None,
             "organization_id": self.organization_id,
+            # The organization's enabled modules, so menus match what the API allows
+            "organization_modules": org_modules(self.organization) if self.organization_id else None,
             "is_active": self.is_active,
             "last_login": self.last_login.isoformat() if self.last_login else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,

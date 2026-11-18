@@ -10,6 +10,7 @@ from .employee import Employee
 from .shift import Shift
 from .location import Location
 from .camera import Camera
+from .camera_log import CameraLog
 from .face_embedding import FaceEmbedding
 from .presence_event import PresenceEvent
 from .attendance import AttendanceRecord
@@ -22,6 +23,9 @@ from .visitor import (
 )
 from .lpr import LPRLog, LPRHotlist, LPRWhitelist
 from .alerts import Alert
+from .floor_log import FloorLog
+from .holiday import Holiday
+from .notification import Notification
 
 __all__ = [
     "Organization",
@@ -32,6 +36,7 @@ __all__ = [
     "Shift",
     "Location",
     "Camera",
+    "CameraLog",
     "FaceEmbedding",
     "PresenceEvent",
     "AttendanceRecord",
@@ -46,6 +51,9 @@ __all__ = [
     "LPRHotlist",
     "LPRWhitelist",
     "Alert",
+    "FloorLog",
+    "Holiday",
+    "Notification",
 ]
 
 # Backwards-compat: some older code and migrations expect legacy models

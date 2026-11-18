@@ -31,7 +31,9 @@ class OrganizationSchema(Schema, TimestampMixin):
     )
     
     enabled_features = fields.Dict(load_default=dict)
-    
+    # Modules the backend enforces, resolved from enabled_features (app/utils/modules.py)
+    modules = fields.Method('get_modules', dump_only=True)
+
     organization_type = fields.String(
         load_default='office',
         validate=validate.OneOf([
@@ -52,6 +54,24 @@ class OrganizationSchema(Schema, TimestampMixin):
     departments_count = fields.Integer(dump_only=True, load_default=0)
     
     deleted_at = fields.DateTime(dump_only=True)
+
+    def get_modules(self, obj):
+        """
+        Enforced modules. The organization list dumps (Organization, counts...)
+        rows, so take the Organization out of the row; when no organization can
+        be found, say nothing rather than guess.
+        """
+        from ..utils.modules import modules_from_features
+        if isinstance(obj, dict):
+            return modules_from_features(obj.get('enabled_features')) if 'enabled_features' in obj else None
+        org = obj if hasattr(obj, 'enabled_features') else None
+        if org is None:
+            try:
+                first = obj[0]
+                org = first if hasattr(first, 'enabled_features') else None
+            except (TypeError, IndexError, KeyError):
+                org = None
+        return modules_from_features(org.enabled_features) if org is not None else None
 
 
 class OrganizationCreateSchema(Schema):

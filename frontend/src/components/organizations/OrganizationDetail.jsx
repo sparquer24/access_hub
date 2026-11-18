@@ -14,11 +14,15 @@ import OrganizationStatistics from './tabs/OrganizationStatistics';
 
 import OrganizationVisitors from './tabs/OrganizationVisitors';
 import OrganizationLPR from './tabs/OrganizationLPR';
-import { useSubscription } from '../../contexts/SubscriptionContext';
+import OnSiteRoster from './tabs/OnSiteRoster';
+import OrganizationAccessControl from './tabs/OrganizationAccessControl';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { visitorService } from '../../services/visitorService';
-import { ArrowLeft, Edit2, Ban, CheckCircle, Building2, Bell, LayoutGrid, Users, UserRoundCheck, CarFront, Camera, MapPin } from 'lucide-react';
+import {
+  getOrgModules, hasEmployeeDirectory, hasAlerts, hasPeopleModule, usesCameras,
+} from '../../utils/modules';
+import { ArrowLeft, Edit2, Ban, CheckCircle, Building2, Bell, LayoutGrid, Users, UserRoundCheck, CarFront, Camera, MapPin, ShieldCheck, Radio } from 'lucide-react';
 
 const OrganizationDetail = ({
   backPath = '/super-admin/organizations',
@@ -32,36 +36,22 @@ const OrganizationDetail = ({
   const [loading, setLoading] = useState(true);
   const [isAlertSidebarOpen, setIsAlertSidebarOpen] = useState(false);
   const [alertCount, setAlertCount] = useState(0);
-  const { hasFeature } = useSubscription();
   const { user, hasRole } = useAuth();
 
-  const extractAlertCount = (response) => {
-    const body = response?.data ? response.data : response;
-
-    if (Array.isArray(body)) {
-      return body.length;
-    }
-    if (Array.isArray(body?.alerts)) {
-      return body.alerts.length;
-    }
-    if (Array.isArray(body?.data)) {
-      return body.data.length;
-    }
-    if (Array.isArray(body?.data?.alerts)) {
-      return body.data.alerts.length;
-    }
-    return 0;
-  };
+  // What this organization has switched on (enforced by the backend too)
+  const modules = useMemo(() => getOrgModules(organization), [organization]);
+  const alertsOn = hasAlerts(modules);
 
   const refreshAlertCount = useCallback(async () => {
-    if (!id) return;
+    if (!id || !alertsOn) return;
 
     try {
+      // Only the number: the list (with photos) is loaded by the sidebar itself
       const response = await visitorService.getVisitorAlertsNew(id, {
         unacknowledged_only: true,
-        limit: 100
+        count_only: true
       });
-      const count = extractAlertCount(response);
+      const count = Number(response?.data?.count) || 0;
       setAlertCount(count);
       if (count > 0) {
         setIsAlertSidebarOpen(true);
@@ -70,13 +60,18 @@ const OrganizationDetail = ({
       console.error('Error loading alert count:', error);
       setAlertCount(0);
     }
-  }, [id]);
+  }, [id, alertsOn]);
 
   useEffect(() => {
+    if (!alertsOn) {
+      setAlertCount(0);
+      setIsAlertSidebarOpen(false);
+      return undefined;
+    }
     refreshAlertCount();
     const intervalId = setInterval(refreshAlertCount, 30000);
     return () => clearInterval(intervalId);
-  }, [refreshAlertCount]);
+  }, [refreshAlertCount, alertsOn]);
 
   const handleAlertCountChange = useCallback((count) => {
     setAlertCount(count);
@@ -112,6 +107,10 @@ const OrganizationDetail = ({
         return <Users className="w-4 h-4" />;
       case 'visitors':
         return <UserRoundCheck className="w-4 h-4" />;
+      case 'access':
+        return <ShieldCheck className="w-4 h-4" />;
+      case 'onsite':
+        return <Radio className="w-4 h-4" />;
       case 'lpr':
         return <CarFront className="w-4 h-4" />;
       case 'cameras':
@@ -140,8 +139,12 @@ const OrganizationDetail = ({
       default: 'list'
     },
     visitors: {
-      valid: ['activeVisitors', 'floorLogs', 'overview', 'checkin'],
+      valid: ['activeVisitors', 'preRegistration', 'floorLogs', 'overview', 'checkin'],
       default: 'activeVisitors'
+    },
+    access: {
+      valid: ['floorLogs', 'unauthorized'],
+      default: 'floorLogs'
     },
     lpr: {
       valid: ['overview', 'logs', 'manualEntry'],
@@ -167,62 +170,44 @@ const OrganizationDetail = ({
     navigateToTab(tabId, subTabId);
   };
 
-  // Get enabled features for this organization
-  const getEnabledFeatures = () => {
-    const defaults = {
-      visitor_management: hasFeature('visitor_management'),
-      employee_attendance: true,
-      advanced_analytics: hasFeature('advanced_analytics'),
-      camera_integration: hasFeature('camera_integration'),
-      multi_location: hasFeature('multi_location'),
-      api_access: hasFeature('api_access'),
-      mobile_app: hasFeature('mobile_app'),
-      custom_branding: hasFeature('custom_branding'),
-      lpr_integration: true // Default to true for dev/testing if not explicitly disabled
-    };
-
-    if (organization?.enabled_features) {
-      // Merge defaults with organization specific overrides
-      // This ensures new features (like lpr) appear even if not yet in DB record
-      return {
-        ...defaults,
-        ...organization.enabled_features,
-        // Ensure LPR is visible if the key is missing in DB but intended for this update
-        lpr_integration: organization.enabled_features.lpr_integration ?? true
-      };
-    }
-
-    return defaults;
-  };
-
-  const enabledFeatures = getEnabledFeatures();
-
-  // Define available tabs based on enabled features
+  // Tabs follow the organization's modules (any combination works on its own):
+  //  - Employee Directory: Employee Management, or Access Control (whose faces are authorized)
+  //  - Visitor Management / Access Control / License Plate Recognition: their module
+  //  - On Site Now: any module that tracks people
+  //  - Cameras: any module that uses cameras; Locations: always (cameras and visits need them)
+  const enabledFeatures = organization?.enabled_features || {};
   const getAvailableTabs = () => {
     const tabs = [
       { id: 'info', name: '◐ Organization Overview', component: 'info', alwaysShow: true }
     ];
 
-    if (enabledFeatures.employee_attendance) {
+    if (hasEmployeeDirectory(modules)) {
       tabs.push(
         { id: 'employees', name: '▣ Employee Directory', component: 'employees' }
       );
     }
 
-
-    if (enabledFeatures.visitor_management) {
+    if (modules.visitor_management) {
       tabs.push({ id: 'visitors', name: '◉ Visitor Management', component: 'visitors' });
     }
 
-    if (enabledFeatures.lpr_integration) {
+    if (modules.access_control) {
+      tabs.push({ id: 'access', name: 'Access Control', component: 'access' });
+    }
+
+    if (hasPeopleModule(modules)) {
+      tabs.push({ id: 'onsite', name: 'On Site Now', component: 'onsite' });
+    }
+
+    if (modules.lpr_integration) {
       tabs.push({ id: 'lpr', name: '~ License Plate Recognition', component: 'lpr' });
     }
 
-    if (enabledFeatures.camera_integration) {
+    if (usesCameras(modules) && enabledFeatures.camera_integration !== false) {
       tabs.push({ id: 'cameras', name: '⬢ Cameras', component: 'cameras' });
     }
 
-    if (enabledFeatures.multi_location) {
+    if (enabledFeatures.multi_location !== false) {
       tabs.push({ id: 'locations', name: '◈ Locations', component: 'locations' });
     }
 
@@ -311,7 +296,7 @@ const OrganizationDetail = ({
 
   if (loading) {
     return (
-      <div className={`flex flex-col items-center justify-center min-h-screen ${isDarkMode ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' : 'bg-gradient-to-br from-slate-100 via-cyan-50 to-teal-100'}`}>
+      <div className={`flex flex-col items-center justify-center min-h-screen ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
         <Loader size="large" text="Loading organization details..." />
       </div>
     );
@@ -322,121 +307,117 @@ const OrganizationDetail = ({
   }
 
   return (
-    <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' : 'bg-gradient-to-br from-slate-100 via-cyan-50 to-teal-100'}`}>
-      {/* Enhanced Page Header */}
-      <div className={`sticky top-0 z-30 backdrop-blur-sm shadow-lg border-b ${isDarkMode ? 'bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-600' : 'bg-gradient-to-r from-cyan-100/95 via-teal-100/95 to-slate-100/95 border-teal-200/50'}`}>
-        <div className="w-full px-2 sm:px-3 lg:px-4 py-1">
-          {/* Top Row - Back Button and Organization Name */}
-          <div className="flex items-center justify-between gap-2 flex-nowrap overflow-x-auto">
-            <div className="flex items-center gap-2.5 min-w-0 flex-nowrap">
+    <div className="flex-1 flex flex-col bg-canvas">
+      {/* Page header: identity, actions, tab bar */}
+      <div className="sticky top-0 z-30 bg-surface border-b border-line">
+        <div className="w-full px-3 sm:px-4 lg:px-6">
+          <div className="flex items-center justify-between gap-3 pt-3 pb-2">
+            <div className="flex items-center gap-3 min-w-0">
               <button
+                type="button"
                 onClick={() => navigate(backPath)}
-                className={`inline-flex items-center justify-center h-9 w-9 rounded-lg transition-all duration-200 shadow-sm hover:shadow shrink-0 ${isDarkMode ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-white/80 text-slate-700 hover:bg-white'}`}
+                className="ah-btn ah-btn-secondary ah-btn-sm w-9 px-0 shrink-0"
                 aria-label="Go back"
                 title="Back"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
-                <h1 className={`text-xl sm:text-2xl leading-tight font-extrabold truncate max-w-[32vw] border-b-2 pb-0.5 ${isDarkMode ? 'text-teal-400 border-teal-600' : 'text-teal-800 border-teal-200'}`}>
+              <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 items-center justify-center">
+                <Building2 className="w-[18px] h-[18px]" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg truncate leading-tight">
                   {organization.name}
                 </h1>
-                <div className="flex items-center gap-2 whitespace-nowrap">
-                  <div className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shrink-0 ${isDarkMode ? 'bg-slate-700' : 'bg-white/80'}`}>
-                    <Building2 className={`w-3.5 h-3.5 ${isDarkMode ? 'text-teal-400' : 'text-teal-600'}`} />
-                    <span className={`text-sm font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Code: <span className={`font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{organization.code}</span></span>
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${organization.is_active
-                    ? `${isDarkMode ? 'bg-emerald-900/50 text-emerald-400' : 'bg-emerald-100 text-emerald-700'}`
-                    : `${isDarkMode ? 'bg-red-900/50 text-red-400' : 'bg-red-100 text-red-700'}`
-                    }`}>
-                    {organization.is_active ? '✅ Active' : '❌ Inactive'}
+                <div className="mt-0.5 flex items-center gap-2 text-xs">
+                  <span className="text-fg-subtle">Code</span>
+                  <span className="font-mono font-semibold text-fg">{organization.code}</span>
+                  <span className="w-1 h-1 rounded-full bg-line-strong" aria-hidden="true" />
+                  <span className={`inline-flex items-center gap-1.5 font-semibold ${organization.is_active ? 'text-green-700' : 'text-red-700'}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${organization.is_active ? 'bg-green-500' : 'bg-red-500'}`} />
+                    {organization.is_active ? 'Active' : 'Inactive'}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-              <button
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg border flex items-center gap-1.5 text-sm ${isDarkMode ? 'bg-slate-700 text-teal-400 border-slate-600 hover:bg-slate-600' : 'bg-gradient-to-r from-white to-cyan-50 text-teal-800 hover:from-cyan-50 hover:to-teal-50 border-teal-200/50'}`}
-                onClick={handleEdit}
-              >
+            <div className="flex items-center gap-2 shrink-0">
+              <button type="button" className="ah-btn ah-btn-secondary ah-btn-sm" onClick={handleEdit}>
                 <Edit2 className="w-4 h-4" />
-                Edit
+                <span className="hidden sm:inline">Edit</span>
               </button>
               <button
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg border flex items-center gap-1.5 text-sm ${organization.is_active
-                  ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white border-red-400/50'
-                  : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white border-emerald-400/50'
+                type="button"
+                className={`ah-btn ah-btn-sm border ${organization.is_active
+                  ? 'bg-surface text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300'
+                  : 'bg-green-600 text-white border-green-600 hover:bg-green-700'
                   }`}
                 onClick={handleDisable}
               >
-                {organization.is_active ? (
-                  <Ban className="w-4 h-4" />
-                ) : (
-                  <CheckCircle className="w-4 h-4" />
-                )}
-                {organization.is_active ? 'Disable' : 'Enable'}
+                {organization.is_active ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                <span className="hidden sm:inline">{organization.is_active ? 'Disable' : 'Enable'}</span>
               </button>
             </div>
           </div>
 
-          {/* Unified Second Row - Tabs + Alerts */}
-          <div className="mt-1 pt-1">
-            <div className={`flex items-center gap-3 rounded-xl px-3 py-1.5 backdrop-blur-sm border shadow-sm ${isDarkMode ? 'bg-slate-800/80 border-slate-600/50' : 'bg-white/70 border-teal-200/40'}`}>
-              <div className="flex-1 overflow-x-auto">
-                <div className={`flex items-center gap-1 p-1 rounded-xl w-max min-w-full border ${isDarkMode ? 'bg-slate-700/60 border-slate-600/40' : 'bg-teal-50/60 border-teal-100/60'}`}>
-                  {availableTabs.map((tab) => (
+          {/* Tab bar + alerts */}
+          <div className="flex items-end gap-3">
+            <nav className="flex-1 min-w-0 overflow-x-auto no-scrollbar" aria-label="Organization sections">
+              <div role="tablist" className="flex items-center gap-1 w-max">
+                {availableTabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
                     <button
                       key={tab.id}
-                      className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap flex items-center gap-1 transition-all duration-200 ${activeTab === tab.id
-                        ? `${isDarkMode ? 'text-teal-400 bg-slate-600 shadow-md border-slate-500' : 'text-teal-800 bg-gradient-to-r from-white to-cyan-50 shadow-md border-teal-200/50'} font-semibold`
-                        : `${isDarkMode ? 'text-slate-400 bg-transparent hover:text-white hover:bg-slate-600' : 'text-slate-700 bg-transparent hover:text-slate-900 hover:bg-gradient-to-r hover:from-white hover:to-slate-50'}`
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`relative inline-flex items-center gap-1.5 h-11 px-3 text-sm whitespace-nowrap transition-colors duration-150 ${active
+                        ? 'text-fg font-semibold'
+                        : 'text-fg-muted font-medium hover:text-fg'
                         }`}
                       onClick={() => setActiveTab(tab.id)}
                     >
-                      {getTabIcon(tab.id)}
+                      <span className={active ? 'text-brand-600' : 'text-fg-subtle'}>{getTabIcon(tab.id)}</span>
                       <span>{getCleanTabLabel(tab.name)}</span>
+                      <span
+                        className={`absolute left-2 right-2 bottom-0 h-0.5 rounded-full bg-brand-600 transition-opacity duration-150 ${active ? 'opacity-100' : 'opacity-0'}`}
+                        aria-hidden="true"
+                      />
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </nav>
 
-              <button
-                onClick={() => {
-                  setIsAlertSidebarOpen(true);
-                }}
-                className={`relative inline-flex items-center justify-center p-2.5 rounded-xl text-xs font-medium transition-all duration-200 ${isAlertSidebarOpen && alertCount > 0
-                  ? `${isDarkMode ? 'bg-teal-900/50 text-teal-400 shadow-md border border-teal-600' : 'bg-gradient-to-r from-teal-100 to-cyan-100 text-teal-800 shadow-md border-teal-200/50'}`
-                  : `${isDarkMode ? 'bg-slate-700 text-slate-400 hover:bg-slate-600 hover:text-teal-400 shadow-sm border border-slate-600' : 'bg-gradient-to-r from-white to-slate-50 text-slate-600 hover:bg-gradient-to-r hover:from-slate-50 hover:to-teal-50 hover:text-teal-700 shadow-sm border border-slate-200/50'}`
-                  }`}
-                aria-label="Toggle alerts sidebar"
-              >
-                {alertCount > 0 && (
-                  <>
-                    <span className="absolute inline-flex h-8 w-8 rounded-full border-2 border-red-400/70 animate-ping" />
-                    <span className="absolute inline-flex h-10 w-10 rounded-full border border-red-300/60 animate-pulse" />
-                  </>
-                )}
-                <Bell className={`w-4 h-4 relative z-10 ${alertCount > 0 ? `${isDarkMode ? 'text-red-400' : 'text-red-600'} bell-alert-shake` : ''}`} />
-                {alertCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none shadow-sm">
-                    {alertCount}
-                  </span>
-                )}
-              </button>
-            </div>
+            {alertsOn && (
+            <button
+              type="button"
+              onClick={() => setIsAlertSidebarOpen(true)}
+              className={`relative mb-1.5 inline-flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-medium border transition-colors ${isAlertSidebarOpen
+                ? 'bg-brand-50 text-brand-700 border-brand-200'
+                : 'bg-surface text-fg-muted border-line hover:text-fg hover:border-line-strong'
+                }`}
+              aria-label={alertCount > 0 ? `Open alerts (${alertCount})` : 'Open alerts'}
+            >
+              <Bell className={`w-4 h-4 ${alertCount > 0 ? 'text-red-600 bell-alert-shake' : ''}`} />
+              <span className="hidden md:inline">Alerts</span>
+              {alertCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold flex items-center justify-center leading-none">
+                  {alertCount}
+                </span>
+              )}
+            </button>
+            )}
           </div>
         </div>
       </div>
 
-
       {/* Tabs + Right Sidebar Alerts */}
-      <div className="w-full px-2 sm:px-3 lg:px-4 py-1 flex-1 flex flex-col">
-        <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 transition-all duration-500 flex-1 ${isAlertSidebarOpen ? 'h-[calc(100vh-90px)]' : ''}`}>
-          <div className={`${isAlertSidebarOpen ? 'lg:col-span-10 h-full overflow-hidden' : 'lg:col-span-12 min-h-full'} min-w-0 transition-all duration-500 flex flex-col`}>
-            <div className={`rounded-lg shadow-md backdrop-blur-sm overflow-hidden ${isAlertSidebarOpen ? 'h-full' : 'min-h-full'} flex flex-col ${isDarkMode ? 'bg-slate-800/95 border border-slate-700' : 'bg-gradient-to-br from-white/95 via-cyan-50/90 to-teal-50/95 border border-white/50'}`}>
+      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 flex-1 flex flex-col">
+        <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 ${isAlertSidebarOpen ? 'h-[calc(100vh-90px)]' : ''}`}>
+          <div className={`${isAlertSidebarOpen ? 'lg:col-span-10 h-full overflow-hidden' : 'lg:col-span-12 min-h-full'} min-w-0 flex flex-col`}>
+            <div className={`ah-card overflow-hidden ${isAlertSidebarOpen ? 'h-full' : 'min-h-full'} flex flex-col`}>
               {/* Tab Content */}
               <div className="p-4 flex-1 flex flex-col">
                 {activeTab === 'info' && (
@@ -449,6 +430,7 @@ const OrganizationDetail = ({
                   <OrganizationEmployees
                     organizationId={id}
                     organization={organization}
+                    modules={modules}
                     isAlertSidebarOpen={isAlertSidebarOpen}
                     activeSubTab={activeSubTab}
                     onSubTabChange={(subTabId) => setActiveTab('employees', subTabId)}
@@ -487,6 +469,17 @@ const OrganizationDetail = ({
                     onSubTabChange={(subTabId) => setActiveTab('visitors', subTabId)}
                   />
                 )}
+                {activeTab === 'access' && (
+                  <OrganizationAccessControl
+                    organizationId={id}
+                    organization={organization}
+                    activeSubTab={activeSubTab}
+                    onSubTabChange={(subTabId) => setActiveTab('access', subTabId)}
+                  />
+                )}
+                {activeTab === 'onsite' && (
+                  <OnSiteRoster organizationId={id} />
+                )}
                 {activeTab === 'lpr' && (
                   <OrganizationLPR
                     organization={organization}
@@ -498,7 +491,7 @@ const OrganizationDetail = ({
             </div>
           </div>
 
-          {isAlertSidebarOpen && (
+          {isAlertSidebarOpen && alertsOn && (
             <aside className="lg:col-span-2 h-full transition-all duration-300 overflow-hidden">
               <div className="h-full">
                 <OrganizationAlerts
