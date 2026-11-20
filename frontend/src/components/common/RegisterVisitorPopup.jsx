@@ -140,7 +140,7 @@ const RegisterVisitorPopup = ({ visible, onClose }) => {
             </Form.Item>
           </Col>
         </Row>
-        <div className="flex justify-end gap-3 mt-2 pt-4 border-t border-slate-100">
+        <div className="flex justify-end gap-3 mt-2 pt-4 border-t border-ink-100">
           <Button onClick={onClose}>
             Cancel
           </Button>

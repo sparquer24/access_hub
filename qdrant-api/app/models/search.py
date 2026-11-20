@@ -1,14 +1,42 @@
-from pydantic import BaseModel
-from typing import List
+from pydantic import BaseModel, model_validator
+from typing import List, Optional
 
-class Data(BaseModel):
+
+class _PersonEmbeddings(BaseModel):
+    """
+    One or more face embeddings for a person. Send "embedding" for a single photo
+    or "embeddings" for several photos (e.g. frontal + left + right); either way
+    they replace every vector previously stored for that person.
+    """
+    embedding: Optional[List[float]] = None
+    embeddings: Optional[List[List[float]]] = None
+    # Stored in the vector payload so searches can be limited to one organization.
+    organization_id: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _require_vectors(self):
+        if not self.vectors():
+            raise ValueError("Embedding is missing or empty.")
+        if any(len(v) == 0 for v in self.vectors()):
+            raise ValueError("Embedding is missing or empty.")
+        return self
+
+    def vectors(self) -> List[List[float]]:
+        vectors = list(self.embeddings or [])
+        if self.embedding:
+            vectors.insert(0, self.embedding)
+        return vectors
+
+
+class Data(_PersonEmbeddings):
     visitor_id: str
-    embedding: List[float]
 
-class DataAMS(BaseModel):
+
+class DataAMS(_PersonEmbeddings):
     employee_id: str
-    embedding: List[float]
 
 
 class SearchRequest(BaseModel):
     embedding: List[float]
+    # When set, only people enrolled in this organization can match.
+    organization_id: Optional[str] = None

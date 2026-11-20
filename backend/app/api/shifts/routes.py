@@ -5,6 +5,8 @@ Shifts API routes (v2).
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 from ...utils.helpers import (
+    assert_org_access,
+    assert_record_org,
     success_response,
     error_response,
     paginate,
@@ -12,6 +14,7 @@ from ...utils.helpers import (
     validate_query,
     get_current_user
 )
+from ...models import Shift
 from ...utils.exceptions import NotFoundError, ForbiddenError
 from ...schemas.shift import (
     ShiftSchema,
@@ -86,6 +89,7 @@ def create_shift():
         description: Shift with this name already exists
     """
     data = request.validated_data
+    assert_org_access(data.get('organization_id'))
     shift = ShiftService.create_shift(data)
     
     schema = ShiftSchema()
@@ -260,6 +264,7 @@ def update_shift(shift_id):
         $ref: '#/responses/ForbiddenError'
     """
     data = request.validated_data
+    assert_record_org(Shift, shift_id, data.get('organization_id'))
     shift = ShiftService.update_shift(shift_id, data)
     
     schema = ShiftSchema()
@@ -298,6 +303,7 @@ def delete_shift(shift_id):
       403:
         $ref: '#/responses/ForbiddenError'
     """
+    assert_record_org(Shift, shift_id)
     ShiftService.delete_shift(shift_id)
     
     return success_response(message='Shift deleted successfully')

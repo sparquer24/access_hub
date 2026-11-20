@@ -21,6 +21,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { employeeDashboardAPI } from '../services/employeeServices';
 import StatCard from '../components/common/dashboard/StatCard';
 import QuickActionButton from '../components/common/dashboard/QuickActionButton';
+import { AlertTriangle as LuAlertTriangle, Sparkles as LuSparkles } from 'lucide-react';
 
 function EmployeeDashboard() {
   const { user } = useAuth();
@@ -109,10 +110,10 @@ function EmployeeDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 via-teal-50 to-teal-100">
+      <div className="min-h-screen flex items-center justify-center bg-brand-50">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
-          <p className="text-teal-700 font-medium">Loading your dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
+          <p className="text-brand-700 font-medium">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -121,21 +122,21 @@ function EmployeeDashboard() {
   return (
     <div className="min-h-screen bg-white pb-6">
       {/* Compact Header Section */}
-      <div className="sticky top-0 z-40 bg-gradient-to-r from-teal-500 to-cyan-600 shadow-md border-b border-teal-400/20">
+      <div className="sticky top-0 z-40 bg-brand-600 shadow-md border-b border-brand-400/20">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="py-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex-1">
-                <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1 drop-shadow flex items-center gap-2">
-                  <User className="w-6 h-6 text-teal-100" />
+                <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1 flex items-center gap-2">
+                  <User className="w-6 h-6 text-brand-100" />
                   Dashboard
                 </h1>
-                <p className="text-sm text-teal-50 font-medium">
+                <p className="text-sm text-brand-50 font-medium">
                   Welcome, <span className="font-bold">{profile?.user_info?.first_name || user?.username}</span>
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-teal-300/30 text-xs text-teal-50 font-medium">
+                <div className="bg-white/15 px-3 py-1.5 rounded-lg border border-brand-300/30 text-xs text-brand-50 font-medium">
                   <div className="opacity-75">Attendance</div>
                   <div className="text-xl font-bold text-white">{stats.attendancePercentage}%</div>
                 </div>
@@ -161,7 +162,7 @@ function EmployeeDashboard() {
             <div className="flex items-start gap-4">
               <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h3 className="font-bold text-red-900 mb-1">⚠️ Loading Error</h3>
+                <h3 className="font-bold text-red-900 mb-1"><LuAlertTriangle className="ah-icon" aria-hidden="true" /> Loading Error</h3>
                 <p className="text-red-700 text-sm">{error}</p>
                 <button
                   onClick={handleRefresh}
@@ -176,7 +177,7 @@ function EmployeeDashboard() {
 
         {/* Today's Status Banner */}
         {todayAttendance && (
-          <div className={`rounded-lg p-3 mb-4 border-l-4 shadow-sm bg-gray-50 transition-all duration-300 ${todayAttendance.status === 'present'
+          <div className={`rounded-lg p-3 mb-4 border-l-4 shadow-sm bg-ink-50 transition-all duration-300 ${todayAttendance.status === 'present'
             ? 'border-green-500'
             : 'border-yellow-500'
             }`}>
@@ -188,21 +189,21 @@ function EmployeeDashboard() {
                   <Clock className="h-5 w-5 text-yellow-600" />
                 )}
                 <div>
-                  <h3 className="text-xs font-bold text-gray-900">
+                  <h3 className="text-xs font-bold text-ink-900">
                     Status: <span className={todayAttendance.status === 'present' ? 'text-green-600' : 'text-yellow-600'}>
-                      {todayAttendance.status === 'present' ? 'Present ✓' : 'Not Checked'}
+                      {todayAttendance.status === 'present' ? 'Present ' : 'Not Checked'}
                     </span>
                   </h3>
                   {todayAttendance.check_in_time && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-ink-600">
                       {new Date(todayAttendance.check_in_time).toLocaleTimeString()}
                     </p>
                   )}
                 </div>
               </div>
               {todayAttendance.total_hours > 0 && (
-                <div className="text-right bg-gray-100 px-2.5 py-1 rounded">
-                  <p className="text-sm font-bold text-teal-600">{todayAttendance.total_hours}h</p>
+                <div className="text-right bg-ink-100 px-2.5 py-1 rounded">
+                  <p className="text-sm font-bold text-brand-600">{todayAttendance.total_hours}h</p>
                 </div>
               )}
             </div>
@@ -210,18 +211,18 @@ function EmployeeDashboard() {
         )}
 
         {/* AI Insight Card */}
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg p-3 mb-4 shadow-md relative overflow-hidden border border-teal-400/20">
+        <div className="bg-brand-600 rounded-lg p-3 mb-4 shadow-md relative overflow-hidden border border-brand-400/20">
           <div className="relative z-10 flex items-start gap-2">
             <div className="bg-white/20 p-1.5 rounded flex-shrink-0">
               <Sparkles className="h-3.5 w-3.5 text-white" />
             </div>
             <div>
               <h3 className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">
-                ✨ Insight
+                <LuSparkles className="ah-icon" aria-hidden="true" /> Insight
               </h3>
-              <p className="text-teal-50 text-xs leading-relaxed font-medium">
+              <p className="text-brand-50 text-xs leading-relaxed font-medium">
                 {stats.attendancePercentage >= 90
-                  ? "Your consistency is outstanding! Our AI models predict you're on track for a 'Top Performer' badge this month. Keep it up! 🚀"
+                  ? "Your consistency is outstanding! Our AI models predict you're on track for a 'Top Performer' badge this month. Keep it up! "
                   : "Based on your recent patterns, the AI suggests checking in 5 minutes earlier to maintain a perfect punctuality score this week."
                 }
               </p>
@@ -269,8 +270,8 @@ function EmployeeDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="mb-4 p-4 bg-teal-50 rounded-lg shadow-sm border border-teal-200">
-          <h2 className="text-sm font-bold text-gray-900 mb-3">Quick Actions</h2>
+        <div className="mb-4 p-4 bg-brand-50 rounded-lg shadow-sm border border-brand-200">
+          <h2 className="text-sm font-bold text-ink-900 mb-3">Quick Actions</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
             <QuickActionButton
               icon={<Clock className="w-5 h-5" />}
@@ -301,49 +302,49 @@ function EmployeeDashboard() {
 
         {/* Profile Summary */}
         {profile && (
-          <div className="bg-teal-50 rounded-lg shadow-sm border border-teal-200 p-4">
-            <h3 className="text-sm font-bold text-gray-900 mb-3">Profile</h3>
+          <div className="bg-brand-50 rounded-lg shadow-sm border border-brand-200 p-4">
+            <h3 className="text-sm font-bold text-ink-900 mb-3">Profile</h3>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <User className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <User className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Employee ID</p>
-                  <p className="text-xs font-bold text-gray-900">{profile.employee_info.employee_code || 'N/A'}</p>
+                  <p className="text-xs font-semibold text-ink-600">Employee ID</p>
+                  <p className="text-xs font-bold text-ink-900">{profile.employee_info.employee_code || 'N/A'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <Building className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <Building className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Department</p>
-                  <p className="text-xs font-bold text-gray-900">{profile.employee_info.department?.name || 'N/A'}</p>
+                  <p className="text-xs font-semibold text-ink-600">Department</p>
+                  <p className="text-xs font-bold text-ink-900">{profile.employee_info.department?.name || 'N/A'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <MapPin className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <MapPin className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Position</p>
-                  <p className="text-xs font-bold text-gray-900">{profile.employee_info.designation || 'N/A'}</p>
+                  <p className="text-xs font-semibold text-ink-600">Position</p>
+                  <p className="text-xs font-bold text-ink-900">{profile.employee_info.designation || 'N/A'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <Mail className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <Mail className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Email</p>
-                  <p className="text-xs font-bold text-gray-900 break-all">{profile.user_info.email}</p>
+                  <p className="text-xs font-semibold text-ink-600">Email</p>
+                  <p className="text-xs font-bold text-ink-900 break-all">{profile.user_info.email}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <Phone className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <Phone className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Phone</p>
-                  <p className="text-xs font-bold text-gray-900">{profile.employee_info.phone || 'N/A'}</p>
+                  <p className="text-xs font-semibold text-ink-600">Phone</p>
+                  <p className="text-xs font-bold text-ink-900">{profile.employee_info.phone || 'N/A'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-teal-200">
-                <Calendar className="h-4 w-4 text-teal-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-brand-200">
+                <Calendar className="h-4 w-4 text-brand-600 flex-shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-600">Hire Date</p>
-                  <p className="text-xs font-bold text-gray-900">
+                  <p className="text-xs font-semibold text-ink-600">Hire Date</p>
+                  <p className="text-xs font-bold text-ink-900">
                     {profile.employee_info.joining_date
                       ? new Date(profile.employee_info.joining_date).toLocaleDateString()
                       : 'N/A'

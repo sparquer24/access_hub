@@ -35012,3 +35012,409 @@ psycopg2.OperationalError: could not receive data from server: Software caused c
 [2026-05-26 00:28:41,789] INFO in db_realtime: Realtime DB listener started (channels: alerts_realtime, visitor_movement_realtime)
 [2026-05-26 00:29:51,838] INFO in db_realtime: Realtime DB listener started (channels: alerts_realtime, visitor_movement_realtime)
 [2026-05-26 00:30:31,274] INFO in db_realtime: Realtime DB listener started (channels: alerts_realtime, visitor_movement_realtime)
+[2026-11-03 07:13:32,602] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:32,902] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:32,908] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:33,312] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:33,316] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:33,647] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:33,651] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:33,984] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:33,988] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:34,233] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:34,237] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:34,617] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:34,622] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:34,653] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:35,007] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:35,015] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:35,365] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:35,370] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:35,711] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:35,717] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:36,072] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:36,076] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:36,416] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:36,420] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:36,725] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:36,772] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:36,777] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:37,005] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:37,010] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:37,361] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:37,366] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:37,730] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:37,735] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:38,075] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:38,079] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:38,445] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:38,450] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:38,782] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:38,803] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:38,808] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:39,165] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:39,170] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:39,387] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:39,393] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:39,748] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:39,752] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:40,108] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:40,113] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:40,539] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:40,544] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:40,866] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:40,935] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:40,940] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:41,312] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:41,318] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:41,582] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:41,586] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:41,972] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:41,976] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:42,361] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:42,367] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:42,762] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:42,767] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:42,937] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:43,252] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:43,257] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:43,663] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:43,668] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:13:43,922] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:13:43,927] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:14:05,287] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:14:24,279] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:14:59,652] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:14:59,931] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:14:59,935] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:00,168] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:00,172] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:00,485] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:00,490] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:00,824] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:00,829] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:01,077] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:01,084] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:01,437] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:01,441] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:01,670] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:01,759] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:01,762] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:02,078] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:02,083] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:02,301] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:02,305] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:02,618] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:02,623] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:02,960] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:02,965] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:03,221] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:03,227] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:03,561] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:03,566] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:03,840] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:03,903] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:03,907] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:04,097] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:04,101] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:04,416] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:04,420] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:04,731] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:04,735] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:05,046] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:05,051] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:05,257] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:05,263] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:05,594] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:05,598] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:05,888] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:05,938] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:05,943] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:06,154] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:06,158] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:06,504] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:06,509] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:06,880] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:06,886] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:07,124] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:07,128] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:07,477] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:07,481] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:07,784] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:07,788] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:08,033] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:08,107] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:08,112] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:08,336] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:08,341] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:08,676] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:08,681] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:09,078] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:09,083] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-03 07:15:09,312] INFO in __init__: CORS enabled for all origins: *
+[2026-11-03 07:15:09,317] INFO in __init__: Swagger UI available at: http://localhost:5001/api/docs/ (spec: /apispec.json)
+[2026-11-17 08:25:06,558] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error

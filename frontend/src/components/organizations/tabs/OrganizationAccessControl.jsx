@@ -1,21 +1,24 @@
 /**
- * Access Control module: who moved where (everyone the cameras, reception and
- * kiosk saw) and the unauthorized entries that raised alerts.
+ * Entry Log: the one central record of everyone the cameras, reception and kiosk
+ * saw (employees, visitors and unrecognised people). Organizations that raise
+ * unauthorized-entry alerts also get a focused "Unknown People" view.
  */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { ShieldCheck, MapPin, ShieldAlert } from 'lucide-react';
 import FloorLogs from './FloorLogs';
-import { getOrgModules } from '../../../utils/modules';
+import { getOrgModules, hasAlerts } from '../../../utils/modules';
 
+// Ids are URL segments (kept for old links); labels say what you see
 const SUB_TABS = [
-  { id: 'floorLogs', label: 'Floor Logs', icon: MapPin },
-  { id: 'unauthorized', label: 'Unauthorized Entries', icon: ShieldAlert },
+  { id: 'floorLogs', label: 'All Activity', icon: MapPin },
+  { id: 'unauthorized', label: 'Unknown People', icon: ShieldAlert, needsAlerts: true },
 ];
 
 const OrganizationAccessControl = ({ organizationId, organization, activeSubTab = 'floorLogs', onSubTabChange }) => {
   const modules = getOrgModules(organization);
-  const selected = SUB_TABS.some((t) => t.id === activeSubTab) ? activeSubTab : 'floorLogs';
+  const tabs = SUB_TABS.filter((t) => !t.needsAlerts || hasAlerts(modules));
+  const selected = tabs.some((t) => t.id === activeSubTab) ? activeSubTab : 'floorLogs';
 
   return (
     <div className="space-y-3 flex-1">
@@ -26,26 +29,28 @@ const OrganizationAccessControl = ({ organizationId, organization, activeSubTab 
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
                 <ShieldCheck className="w-[18px] h-[18px] text-brand-700" />
               </span>
-              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">Access Control</h2>
+              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">Entry Log</h2>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-ink-600">
-              Every entry, exit and floor sighting of employees, visitors and unrecognised people.
+              The one record of everyone who came in, went out or was seen by a camera: employees, visitors and unknown people.
             </p>
           </div>
-          <div className="ah-segmented overflow-x-auto no-scrollbar max-w-full" role="tablist" aria-label="Access control">
-            {SUB_TABS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected === id}
-                onClick={() => onSubTabChange?.(id)}
-                className={`ah-segment ${selected === id ? 'ah-segment-active' : 'ah-segment-idle'}`}
-              >
-                <Icon className="w-4 h-4" /> {label}
-              </button>
-            ))}
-          </div>
+          {tabs.length > 1 && (
+            <div className="ah-segmented overflow-x-auto no-scrollbar max-w-full" role="tablist" aria-label="Entry log views">
+              {tabs.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected === id}
+                  onClick={() => onSubTabChange?.(id)}
+                  className={`ah-segment ${selected === id ? 'ah-segment-active' : 'ah-segment-idle'}`}
+                >
+                  <Icon className="w-4 h-4" /> {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

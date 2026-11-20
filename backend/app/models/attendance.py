@@ -85,6 +85,22 @@ class AttendanceRecord(db.Model):
         db.Index("idx_emp_date", "employee_id", "date"),
     )
 
+    @property
+    def late_minutes(self):
+        """Minutes past shift start + grace (0 = on time, None = no shift or
+        no check-in). Same rule as the summary queries; times are the site's
+        local wall-clock time (utils/org_time.py)."""
+        shift = self.employee.shift if self.employee else None
+        if not self.check_in_time or not shift or not shift.start_time:
+            return None
+        start = datetime.combine(self.date or self.check_in_time.date(), shift.start_time)
+        over = (self.check_in_time - start).total_seconds() / 60 - (shift.grace_period_minutes or 0)
+        return int(over) if over > 0 else 0
+
+    @property
+    def is_late(self):
+        return bool(self.late_minutes)
+
     def to_dict(self, include_employee=False):
         """Convert attendance record to dictionary"""
         data = {
@@ -96,6 +112,8 @@ class AttendanceRecord(db.Model):
             "check_in_time": self.check_in_time.isoformat() if self.check_in_time else None,
             "check_out_time": self.check_out_time.isoformat() if self.check_out_time else None,
             "status": self.status,
+            "is_late": self.is_late,
+            "late_minutes": self.late_minutes,
             "work_hours": self.work_hours,
             "location_check_in": self.location_check_in,
             "location_check_out": self.location_check_out,

@@ -1,134 +1,73 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import renderIcon from '../../ui/renderIcon';
+
+// Icon tile tints. Legacy color names map onto the Aurora palette so callers
+// passing "indigo" / "teal" / "purple" keep working.
+const TONES = {
+  brand: 'bg-brand-50 text-brand-600 ring-brand-100',
+  iris: 'bg-iris-50 text-iris-600 ring-iris-100',
+  accent: 'bg-brand-50 text-brand-600 ring-brand-100',
+  blue: 'bg-ink-50 text-ink-600 ring-ink-100',
+  green: 'bg-green-50 text-green-600 ring-green-100',
+  orange: 'bg-orange-50 text-orange-600 ring-orange-100',
+  red: 'bg-red-50 text-red-600 ring-red-100',
+};
+const ALIASES = { indigo: 'brand', teal: 'brand', purple: 'iris', pink: 'accent', yellow: 'amber' };
 
 /**
- * A reusable statistic card with glassmorphism and hover effects.
- * 
- * @param {string|React.Component} title - The title of the card
- * @param {string|number} value - The main statistic value
- * @param {React.Component} icon - Icon component from lucide-react
- * @param {React.Component} secondaryIcon - Secondary icon component
- * @param {string} color - The theme color (indigo, purple, blue, green, etc.)
- * @param {string} subtitle - Secondary text string or a React node
- * @param {function} onClick - Click handler
- * @param {boolean} loading - Loading state
+ * KPI card: icon tile, label, large tabular value, optional subtitle.
+ *
+ * @param {string|React.ReactNode} title
+ * @param {string|number} value
+ * @param {React.Component|React.ReactNode} icon - lucide icon component (or element/text)
+ * @param {React.Component|React.ReactNode} secondaryIcon - replaces the corner arrow
+ * @param {string} color - brand | iris | accent | blue | green | orange | red (+ legacy names)
+ * @param {string|React.ReactNode} subtitle
+ * @param {function} onClick
+ * @param {boolean} loading - shows a skeleton in place of the value
  */
 const StatCard = ({
-    title,
-    value,
-    icon: IconComponent,
-    secondaryIcon: SecondaryIconComponent,
-    color = 'indigo',
-    subtitle,
-    onClick,
-    loading = false
+  title,
+  value,
+  icon: IconComponent,
+  secondaryIcon: SecondaryIconComponent,
+  color = 'brand',
+  subtitle,
+  onClick,
+  loading = false,
 }) => {
-    // Map color names to Tailwind classes
-    const colorMap = {
-        indigo: {
-            borderHover: 'hover:border-teal-400/50',
-            bgGradient: 'from-teal-500/5 to-teal-500/5',
-            iconBg: 'bg-teal-100 group-hover:bg-teal-200',
-            textGradient: 'from-teal-600 to-teal-600',
-            iconColor: 'text-teal-600',
-        },
-        purple: {
-            borderHover: 'hover:border-purple-400/50',
-            bgGradient: 'from-cyan-500/5 to-pink-500/5',
-            iconBg: 'bg-purple-100 group-hover:bg-purple-200',
-            textGradient: 'from-cyan-600 to-pink-600',
-            iconColor: 'text-purple-600',
-        },
-        blue: {
-            borderHover: 'hover:border-blue-400/50',
-            bgGradient: 'from-blue-500/5 to-cyan-500/5',
-            iconBg: 'bg-blue-100 group-hover:bg-blue-200',
-            textGradient: 'from-blue-600 to-cyan-600',
-            iconColor: 'text-blue-600',
-        },
-        green: {
-            borderHover: 'hover:border-emerald-400/50',
-            bgGradient: 'from-emerald-500/5 to-green-500/5',
-            iconBg: 'bg-green-100 group-hover:bg-green-200',
-            textGradient: 'from-green-600 to-emerald-600',
-            iconColor: 'text-green-600',
-        },
-        orange: {
-            borderHover: 'hover:border-orange-400/50',
-            bgGradient: 'from-orange-500/5 to-amber-500/5',
-            iconBg: 'bg-orange-100 group-hover:bg-orange-200',
-            textGradient: 'from-orange-600 to-amber-600',
-            iconColor: 'text-orange-600',
-        },
-        red: {
-            borderHover: 'hover:border-red-400/50',
-            bgGradient: 'from-red-500/5 to-orange-500/5',
-            iconBg: 'bg-red-100 group-hover:bg-red-200',
-            textGradient: 'from-red-600 to-orange-600',
-            iconColor: 'text-red-600',
-        },
-        pink: {
-            borderHover: 'hover:border-pink-400/50',
-            bgGradient: 'from-pink-500/5 to-rose-500/5',
-            iconBg: 'bg-pink-100 group-hover:bg-pink-200',
-            textGradient: 'from-pink-600 to-rose-600',
-            iconColor: 'text-pink-600',
-        },
-        teal: {
-            borderHover: 'hover:border-teal-400/50',
-            bgGradient: 'from-teal-500/5 to-emerald-500/5',
-            iconBg: 'bg-teal-100 group-hover:bg-teal-200',
-            textGradient: 'from-teal-600 to-emerald-600',
-            iconColor: 'text-teal-600',
-        }
-    };
+  const tone = TONES[ALIASES[color] || color] || TONES.brand;
+  const interactive = Boolean(onClick);
 
-    const theme = colorMap[color] || colorMap.indigo;
+  return (
+    <div
+      onClick={onClick}
+      onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e); } } : undefined}
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      className={`group relative ah-card p-5 sm:p-6 overflow-hidden ${interactive ? 'cursor-pointer ah-card-hover' : ''}`}
+    >
+      <div className="flex items-start justify-between mb-5">
+        <span className={`w-11 h-11 rounded-xl ring-1 ring-inset flex items-center justify-center ${tone}`}>
+          {IconComponent ? renderIcon(IconComponent, { size: 22, strokeWidth: 1.75 }) : <span className="w-2 h-2 rounded-full bg-current" />}
+        </span>
+        {(interactive || SecondaryIconComponent) && (
+          <span className="text-fg-subtle transition-all duration-200 group-hover:text-brand-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            {renderIcon(SecondaryIconComponent || ArrowUpRight, { size: 18 })}
+          </span>
+        )}
+      </div>
 
-    return (
-        <div
-            onClick={onClick}
-            className={`group bg-white backdrop-blur-xl p-8 rounded-2xl border border-slate-200/50 shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden relative ${onClick ? 'cursor-pointer hover:translate-y-[-8px]' : ''} ${theme.borderHover}`}
-        >
-            {/* Background Gradient Animation */}
-            <div className={`absolute inset-0 bg-gradient-to-br ${theme.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+      <p className="text-sm font-medium text-fg-muted mb-1.5">{title}</p>
 
-            <div className="relative z-10">
-                <div className="flex items-center justify-between mb-6">
-                    <div className={`${theme.iconColor} group-hover:scale-125 transition-transform duration-300`}>
-                        {IconComponent ? (
-                            <IconComponent size={48} strokeWidth={1.5} />
-                        ) : (
-                            <div className="text-4xl">●</div>
-                        )}
-                    </div>
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${theme.iconBg}`}>
-                        {SecondaryIconComponent ? (
-                            <SecondaryIconComponent size={20} strokeWidth={2} className={theme.iconColor} />
-                        ) : (
-                            <ArrowRight size={20} strokeWidth={2} className={theme.iconColor} />
-                        )}
-                    </div>
-                </div>
+      <div className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-fg tabular mb-1">
+        {loading ? <div className="ah-skeleton h-9 w-24 rounded-lg" /> : value}
+      </div>
 
-                <h3 className="text-xl font-bold text-slate-900 mb-2">{title}</h3>
-
-                <div className={`text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r ${theme.textGradient} mb-3`}>
-                    {loading ? (
-                        <div className="h-12 w-24 bg-slate-200 animate-pulse rounded"></div>
-                    ) : (
-                        value
-                    )}
-                </div>
-
-                {subtitle && (
-                    <div className="text-sm text-slate-600 font-medium">
-                        {subtitle}
-                    </div>
-                )}
-            </div>
-        </div>
-    );
+      {subtitle && <div className="text-sm text-fg-subtle">{subtitle}</div>}
+    </div>
+  );
 };
 
 export default StatCard;

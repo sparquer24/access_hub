@@ -2,8 +2,15 @@
 Employee schemas for request/response validation.
 """
 
-from marshmallow import Schema, fields, validate, validates, ValidationError
+from marshmallow import Schema, fields, validate, validates, ValidationError, pre_dump
 from . import TimestampMixin
+import inspect
+
+# Hook option to receive the whole page at once: marshmallow 4 renamed pass_many
+_WHOLE_PAGE = (
+    {'pass_collection': True} if 'pass_collection' in inspect.signature(pre_dump).parameters
+    else {'pass_many': True}
+)
 
 
 class EmployeeSchema(Schema, TimestampMixin):
@@ -30,6 +37,10 @@ class EmployeeSchema(Schema, TimestampMixin):
     )
     shift_id = fields.String(allow_none=True)
     is_active = fields.Boolean(load_default=True)
+    face_enrollment_status = fields.String(attribute="enrollment_state", dump_only=True)
+    face_enrollment_error = fields.String(attribute="enrollment_error", dump_only=True)
+    face_enrollment_updated_at = fields.DateTime(dump_only=True)
+    face_photos_enrolled = fields.Integer(dump_only=True)
     has_face_registered = fields.Boolean(dump_only=True)
     deleted_at = fields.DateTime(dump_only=True)
     
@@ -81,6 +92,9 @@ class EmployeeSchema(Schema, TimestampMixin):
                 'username': obj.user.username,
                 'email': obj.user.email,
                 'full_name': getattr(obj.user, 'full_name', None),
+                'role': obj.user.role.name if obj.user.role else None,
+                'login_enabled': bool(obj.user.is_active),
+                'last_login': obj.user.last_login.isoformat() if obj.user.last_login else None,
             }
         return None
     
@@ -104,6 +118,43 @@ class EmployeeSchema(Schema, TimestampMixin):
                 'end_time': obj.shift.end_time.isoformat() if hasattr(obj.shift, 'end_time') and obj.shift.end_time else None,
             }
         return None
+
+
+class EmployeeListItemSchema(EmployeeSchema):
+    """
+    Employee list rows: the primary photo only, loaded for the whole page in one query.
+    The full image gallery (every enrolled image) made a 13-row page ~1 MB.
+    """
+    class Meta:
+        exclude = ('images',)
+
+    @pre_dump(**_WHOLE_PAGE)
+    def _load_photos(self, data, many, **kwargs):
+        from ..models import Image
+        rows = data if many else [data]
+        ids = [e.id for e in rows]
+        images = Image.query.filter(
+            Image.entity_type == 'employee',
+            Image.entity_id.in_(ids),
+            Image.primary == True,  # noqa: E712
+            Image.deleted == False,  # noqa: E712
+            Image.is_active == True,  # noqa: E712
+        ).all() if ids else []
+        org_of = {e.id: e.organization_id for e in rows}
+        # Same match as Employee.get_primary_image: the employee's organization only
+        self._photos = {img.entity_id: img for img in images if img.organization_id == org_of.get(img.entity_id)}
+        return data
+
+    def _photo(self, obj):
+        return self._photos.get(obj.id) if hasattr(self, '_photos') else obj.get_primary_image()
+
+    def get_photo_id(self, obj):
+        photo = self._photo(obj)
+        return photo.id if photo else None
+
+    def get_photo_base64(self, obj):
+        photo = self._photo(obj)
+        return photo.image_base64 if photo else None
 
 
 class EmployeeCreateSchema(Schema):

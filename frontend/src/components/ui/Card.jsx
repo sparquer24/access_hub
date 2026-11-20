@@ -1,8 +1,8 @@
 import React from 'react';
 
 /**
- * Shared surface primitive matching the `bg-white rounded-2xl shadow-lg`
- * pattern already hand-rolled across most pages, so it has one home.
+ * Shared surface primitive. Uses semantic tokens, so it adapts to dark mode
+ * without per-page `isDarkMode` ternaries.
  */
 const Card = ({
   as: Component = 'div',
@@ -14,10 +14,9 @@ const Card = ({
   ...props
 }) => {
   const classes = [
-    glass ? 'bg-white/80 backdrop-blur-sm' : 'bg-white',
-    'rounded-2xl border border-slate-200/60 shadow-lg',
+    glass ? 'ah-glass border border-line rounded-2xl shadow-sm' : 'ah-card',
     padding,
-    hoverable ? 'transition-shadow duration-300 hover:shadow-xl' : '',
+    hoverable ? 'ah-card-hover' : '',
     className,
   ].join(' ');
 

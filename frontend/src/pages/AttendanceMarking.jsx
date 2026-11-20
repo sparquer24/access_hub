@@ -120,21 +120,21 @@ function AttendanceMarking() {
     };
 
     return (
-        <div className="min-h-screen bg-teal-50 p-4 sm:p-6">
+        <div className="min-h-screen bg-canvas p-4 sm:p-6">
             <div className="max-w-2xl mx-auto">
                 {/* Header */}
                 <div className="mb-6 flex items-center">
                     <button
                         onClick={() => navigate('/employee/dashboard')}
-                        className="mr-4 p-2 rounded-full hover:bg-gray-200 transition-colors"
+                        className="mr-4 p-2 rounded-full hover:bg-ink-200 transition-colors"
                     >
-                        <ArrowLeft className="h-6 w-6 text-gray-600" />
+                        <ArrowLeft className="h-6 w-6 text-ink-600" />
                     </button>
-                    <h1 className="text-2xl font-bold text-gray-900">Mark Attendance</h1>
+                    <h1 className="text-2xl font-bold text-ink-900">Mark Attendance</h1>
                 </div>
 
                 {/* Camera View */}
-                <div className="bg-teal-50/95 rounded-xl shadow-lg overflow-hidden mb-6 relative">
+                <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-6 relative">
                     <div className="aspect-video bg-black relative">
                         {!stream && !error && (
                             <div className="absolute inset-0 flex items-center justify-center text-white">
@@ -142,13 +142,13 @@ function AttendanceMarking() {
                             </div>
                         )}
                         {error && (
-                            <div className="absolute inset-0 flex items-center justify-center text-white bg-gray-900">
+                            <div className="absolute inset-0 flex items-center justify-center text-white bg-ink-900">
                                 <div className="text-center p-4">
                                     <XCircle className="h-12 w-12 text-red-500 mx-auto mb-2" />
                                     <p>{error}</p>
                                     <button
                                         onClick={startCamera}
-                                        className="mt-4 px-4 py-2 bg-blue-600 rounded text-sm hover:bg-blue-700"
+                                        className="mt-4 px-4 py-2 bg-ink-600 rounded text-sm hover:bg-ink-700"
                                     >
                                         Retry Camera
                                     </button>
@@ -189,7 +189,7 @@ function AttendanceMarking() {
                                 onClick={() => handleCapture('check-in')}
                                 disabled={loading || !stream}
                                 className={`flex-1 flex items-center justify-center px-6 py-3 rounded-lg text-white font-medium transition-all ${loading || !stream
-                                        ? 'bg-gray-400 cursor-not-allowed'
+                                        ? 'bg-ink-400 cursor-not-allowed'
                                         : 'bg-green-600 hover:bg-green-700 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                                     }`}
                             >
@@ -201,7 +201,7 @@ function AttendanceMarking() {
                                 onClick={() => handleCapture('check-out')}
                                 disabled={loading || !stream}
                                 className={`flex-1 flex items-center justify-center px-6 py-3 rounded-lg text-white font-medium transition-all ${loading || !stream
-                                        ? 'bg-gray-400 cursor-not-allowed'
+                                        ? 'bg-ink-400 cursor-not-allowed'
                                         : 'bg-red-600 hover:bg-red-700 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                                     }`}
                             >
@@ -210,7 +210,7 @@ function AttendanceMarking() {
                             </button>
                         </div>
 
-                        <p className="text-center text-sm text-gray-500 mt-4">
+                        <p className="text-center text-sm text-ink-500 mt-4">
                             Ensure your face is clearly visible within the frame.
                         </p>
                     </div>

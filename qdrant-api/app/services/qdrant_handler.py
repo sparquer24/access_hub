@@ -1,10 +1,10 @@
 import uuid
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from qdrant_client.models import PointStruct
 from fastapi import status
-from app.config import QDRANT_HOST, QDRANT_PORT, VECTOR_SIZE
+from app.config import QDRANT_HOST, QDRANT_PORT, VECTOR_SIZE, SCORE_THRESHOLD
 from app.utils.logger import setup_logger
 
 logger = setup_logger("QdrantHandler")
@@ -29,123 +29,175 @@ def create_collections(collection_name: str) -> bool:
             logger.info(f"Created collection '{collection_name}'")
         else:
             logger.info(f"Collection '{collection_name}' already exists.")
+        # Searches filter on organization_id; an index keeps that fast. Idempotent.
+        client.create_payload_index(
+            collection_name=collection_name,
+            field_name="organization_id",
+            field_schema=models.PayloadSchemaType.KEYWORD,
+        )
         return True
     except Exception as e:
         logger.error(f"Failed to create/check collection: {e}")
         return False
 
 
-def add_data(collection_name: str, visitor_id: str, vector: List[float], timestamp: str) -> dict:
+def _person_filter(key: str, value: str) -> models.Filter:
+    return models.Filter(must=[models.FieldCondition(key=key, match=models.MatchValue(value=value))])
+
+
+def _org_filter(organization_id: Optional[str]) -> Optional[models.Filter]:
+    """Limit a search to one organization's people; None searches everyone (legacy cameras)."""
+    return _person_filter("organization_id", organization_id) if organization_id else None
+
+
+def delete_person(collection_name: str, key: str, value: str) -> int:
     """
-    Add embedding vector with visitor_id and timestamp as payload.
+    Remove every vector stored for this person (key = "employee_id" / "visitor_id").
+    Returns how many vectors were removed.
     """
-    try:
-        point_id = str(uuid.uuid4())
-        payload = {
-            "visitor_id": visitor_id,
-            "timestamp": timestamp
-        }
-        point = PointStruct(id=point_id, vector=vector, payload=payload)
+    count = client.count(collection_name=collection_name, count_filter=_person_filter(key, value), exact=True).count
+    client.delete(
+        collection_name=collection_name,
+        points_selector=models.FilterSelector(filter=_person_filter(key, value)),
+    )
+    logger.info(f"Deleted {count} vector(s) for {key}={value} from '{collection_name}'")
+    return count
 
-        client.upsert(collection_name=collection_name, points=[point])
-        logger.info(f"Vector added with ID {point_id} for visitor {visitor_id}")
-        return {
-            "message": f"Vector added with ID {point_id}",
-            "status_code": status.HTTP_200_OK
-        }
 
-    except Exception as e:
-        logger.error(f"Failed to add data: {e}")
-        return {
-            "error": str(e),
-            "status_code": status.HTTP_500_INTERNAL_SERVER_ERROR
-        }
-
-def add_data_AMS(collection_name: str, employee_id: str, vector: List[float], timestamp: str) -> dict:
+def replace_person(collection_name: str, key: str, value: str, vectors: List[List[float]], timestamp: str,
+                   organization_id: Optional[str] = None) -> dict:
     """
-    Add embedding vector with employee_id and timestamp as payload.
+    Store a person's face vectors (one per enrollment photo), replacing whatever was
+    stored before, so an updated photo doesn't leave the old face matchable.
+    Raises on failure so the API answers with an error status.
     """
-    try:
-        point_id = str(uuid.uuid4())
-        #point_id = employee_id
-        payload = {
-            "employee_id": employee_id,
-            "timestamp": timestamp
-        }
-        point = PointStruct(id=point_id, vector=vector, payload=payload)
+    payload = {key: value, "timestamp": timestamp}
+    if organization_id:
+        payload["organization_id"] = organization_id
+    else:
+        logger.warning(f"Storing {key}={value} without organization_id; org-scoped searches won't match it")
+    points = [
+        PointStruct(id=str(uuid.uuid4()), vector=vector, payload=payload)
+        for vector in vectors
+    ]
+    delete_person(collection_name, key, value)
+    client.upsert(collection_name=collection_name, points=points)
+    ids = [p.id for p in points]
+    logger.info(f"Stored {len(points)} vector(s) for {key}={value} in '{collection_name}'")
+    return {
+        "message": f"Stored {len(points)} vector(s)",
+        "ids": ids,
+        "status_code": status.HTTP_200_OK
+    }
 
-        client.upsert(collection_name=collection_name, points=[point])
-        logger.info(f"Vector added with ID {point_id} for employee {employee_id}")
+
+def add_data(collection_name: str, visitor_id: str, vectors: List[List[float]], timestamp: str,
+             organization_id: Optional[str] = None) -> dict:
+    """Store a visitor's face vectors (replaces previous ones)."""
+    return replace_person(collection_name, "visitor_id", visitor_id, vectors, timestamp, organization_id)
+
+
+def add_data_AMS(collection_name: str, employee_id: str, vectors: List[List[float]], timestamp: str,
+                 organization_id: Optional[str] = None) -> dict:
+    """Store an employee's face vectors (replaces previous ones)."""
+    return replace_person(collection_name, "employee_id", employee_id, vectors, timestamp, organization_id)
+
+
+# Points fetched per search, so the best match of a *different* person can be reported too
+# (a person usually has several vectors, one per enrollment photo).
+SEARCH_LIMIT = 10
+_PERSON_KEYS = ("employee_id", "visitor_id")
+
+
+def _person(point):
+    payload = point.payload or {}
+    for key in _PERSON_KEYS:
+        if payload.get(key):
+            return key, payload[key]
+    return None, point.id
+
+
+def _runner_up_score(points) -> Optional[float]:
+    """Score of the best point that belongs to someone other than the top match, or None."""
+    if not points:
+        return None
+    best_person = _person(points[0])
+    for point in points[1:]:
+        if _person(point) != best_person:
+            return point.score
+    return None
+
+
+def _to_match(collection_name: str, points) -> Dict[str, Any]:
+    """
+    Turn the search results (best first) into a match response. A match requires the
+    best score to clear SCORE_THRESHOLD; best_score is always reported so the
+    threshold can be calibrated from logs. second_score is the best score of another
+    person: when it is close to score, the face is ambiguous (two look-alikes, or a
+    poor-quality face that resembles several people) and the caller should not trust it.
+    """
+    best = points[0] if points else None
+    best_score = best.score if best else None
+    second_score = _runner_up_score(points)
+
+    if best is None or best.score < SCORE_THRESHOLD:
+        logger.info(f"No match in '{collection_name}' (best_score={best_score}, threshold={SCORE_THRESHOLD})")
         return {
-            "message": f"Vector added with ID {point_id}",
-            "status_code": status.HTTP_200_OK
+            "match_found": False,
+            "id": None,
+            "score": None,
+            "best_score": best_score,
+            "second_score": second_score,
+            "payload": None
         }
 
-    except Exception as e:
-        logger.error(f"Failed to add data: {e}")
-        return {
-            "error": str(e),
-            "status_code": status.HTTP_500_INTERNAL_SERVER_ERROR
-        }
+    logger.info(f"Match in '{collection_name}' score={best.score:.3f}")
+    return {
+        "match_found": True,
+        "id": best.id,
+        "score": best.score,
+        "best_score": best_score,
+        "second_score": second_score,
+        "payload": best.payload
+    }
 
 
-def single_retrieval(collection_name: str, query_vector: List[float]) -> Dict[str, Any]:
+def single_retrieval(collection_name: str, query_vector: List[float],
+                     organization_id: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Return the closest vector if it clears SCORE_THRESHOLD.
+    With organization_id, only that organization's people are considered.
+    """
     try:
         results = client.query_points(
             collection_name=collection_name,
             query=query_vector,
-            limit=1,
-            score_threshold=0.1,
+            query_filter=_org_filter(organization_id),
+            limit=SEARCH_LIMIT,
             with_payload=True
         ).points
-
-        logger.info(f"Retrieved {len(results)} points for single retrieval")
-
-        if not results:
-            return {
-                "match_found": False,
-                "id": None,
-                "score": None,
-                "payload": None
-            }
-
-        point = results[0]
-        return {
-            "match_found": True,
-            "id": point.id,
-            "score": point.score,
-            "payload": point.payload
-        }
+        return _to_match(collection_name, results)
 
     except Exception:
         logger.exception("Single retrieval failed")
         raise
 
 
-
-def batch_retrieval(collection_name: str, query_vectors: List[List[float]]) -> List[List[dict]]:
+def batch_retrieval(collection_name: str, query_vectors: List[List[float]],
+                    organization_ids: Optional[List[Optional[str]]] = None) -> List[Dict[str, Any]]:
     """
-    Perform batch retrieval (top-1 for each vector).
+    Best-match lookup for several vectors in one Qdrant request (e.g. every face in a
+    frame). Returns one single_retrieval-style response per vector, in order.
+    organization_ids (aligned with query_vectors) scopes each query to one organization.
     """
     try:
+        organization_ids = organization_ids or [None] * len(query_vectors)
         batch_queries = [
-            models.QueryRequest(query=vector, limit=1, with_payload=True)
-            for vector in query_vectors
+            models.QueryRequest(query=vector, filter=_org_filter(org_id), limit=SEARCH_LIMIT, with_payload=True)
+            for vector, org_id in zip(query_vectors, organization_ids)
         ]
         results = client.query_batch_points(collection_name=collection_name, requests=batch_queries)
-
-        parsed = []
-        for result in results:
-            points = [
-                {
-                    "id": point.id,
-                    "score": point.score,
-                    "payload": point.payload
-                } for point in result.points
-            ]
-            parsed.append(points)
-
-        return parsed
+        return [_to_match(collection_name, result.points) for result in results]
 
     except Exception as e:
         logger.error(f"Batch retrieval failed: {e}")

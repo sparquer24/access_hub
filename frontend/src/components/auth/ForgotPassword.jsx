@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Mail, ArrowLeft, AlertCircle } from 'lucide-react';
-import { AIIcon } from '../icons/Icons';
+import { Link } from 'react-router-dom';
+import { Mail, ArrowLeft, Info, MailCheck } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
-import logoImage from '../../images/Group.png';
+import AuthShell from './AuthShell';
+import { Button, Input } from '../ui';
 
 /**
  * UI-only "forgot password" flow. There is no backend endpoint for this yet,
@@ -13,7 +13,6 @@ import logoImage from '../../images/Group.png';
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const navigate = useNavigate();
   const { info } = useToast();
 
   const handleSubmit = (e) => {
@@ -23,82 +22,62 @@ const ForgotPassword = () => {
     info('Password resets are handled by your organization administrator.');
   };
 
+  const backLink = (
+    <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-fg-muted hover:text-brand-600 transition-colors rounded">
+      <ArrowLeft className="w-4 h-4" /> Back to sign in
+    </Link>
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-teal-600 via-teal-500 to-cyan-600 relative overflow-hidden p-4">
-      <div className="absolute top-20 left-10 w-72 h-72 bg-teal-400/30 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-cyan-400/30 rounded-full blur-3xl animate-pulse delay-700"></div>
-
-      <div className="relative z-10 w-full max-w-sm bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 animate-fadeInUp">
-        <div className="flex items-center gap-2 mb-6">
-          <img src={logoImage} alt="AccessHub Logo" className="w-10 h-10" />
-          <span className="text-sm font-black tracking-wide text-teal-700 uppercase flex items-center gap-1">
-            AccessHub <AIIcon className="w-4 h-4" />
-          </span>
-        </div>
-
-        {submitted ? (
-          <div className="text-center py-4">
-            <div className="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-7 h-7 text-teal-600" />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Check with your admin</h2>
-            <p className="text-sm text-gray-600 mb-6">
-              AccessHub accounts are managed by your organization administrator. Reach out to them
-              to reset your password for <span className="font-semibold text-gray-800">{email}</span>.
-            </p>
-            <button
-              onClick={() => navigate('/login')}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-teal-600 hover:text-teal-700"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to login
-            </button>
+    <AuthShell>
+      {submitted ? (
+        <div key="done" className="animate-fadeInUp">
+          <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 flex items-center justify-center mb-6">
+            <MailCheck className="w-6 h-6" />
           </div>
-        ) : (
-          <>
-            <h2 className="text-2xl font-black text-gray-900 mb-2">Forgot password?</h2>
-            <p className="text-sm text-gray-600 mb-6">
+          <h1 className="font-display text-[28px] font-bold tracking-tight text-fg">Check with your admin</h1>
+          <p className="mt-3 text-sm text-fg-muted leading-relaxed">
+            AccessHub accounts are managed by your organization administrator. Reach out to them
+            to reset the password for <span className="font-semibold text-fg">{email}</span>.
+          </p>
+          <div className="mt-8">{backLink}</div>
+        </div>
+      ) : (
+        <div key="form" className="animate-fadeInUp">
+          <div className="mb-8">
+            <h1 className="font-display text-[28px] sm:text-3xl font-bold tracking-tight text-fg">Reset your password</h1>
+            <p className="mt-2 text-sm text-fg-muted">
               Enter your email and we'll point you to the right place to regain access.
             </p>
+          </div>
 
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 mb-6 flex items-start gap-2 text-teal-800 text-xs">
-              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              Self-service reset isn't available yet — this confirms who to contact.
-            </div>
+          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/70 px-3.5 py-3 text-[13px] text-brand-800">
+            <Info className="w-4 h-4 mt-0.5 shrink-0 text-brand-600" />
+            Self-service reset isn't available yet — this confirms who to contact.
+          </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="flex flex-col">
-                <label htmlFor="email" className="text-sm font-bold text-gray-800 mb-2">
-                  Email address
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-base bg-teal-50 transition-all duration-300 focus:outline-none focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
-                  placeholder="you@example.com"
-                  required
-                />
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <Input
+              id="email"
+              type="email"
+              label="Work email"
+              icon={Mail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.com"
+              required
+              autoComplete="email"
+              autoFocus
+            />
+            <Button type="submit" variant="primary" size="lg" fullWidth>
+              Continue
+            </Button>
+          </form>
 
-              <button
-                type="submit"
-                className="py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl text-base font-bold transition-all duration-300 hover:shadow-xl hover:shadow-teal-500/50 hover:-translate-y-0.5"
-              >
-                Continue
-              </button>
-            </form>
-
-            <button
-              onClick={() => navigate('/login')}
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-teal-600"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to login
-            </button>
-          </>
-        )}
-      </div>
-    </div>
+          <div className="mt-8 text-center">{backLink}</div>
+        </div>
+      )}
+    </AuthShell>
   );
 };
 

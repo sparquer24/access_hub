@@ -17,6 +17,7 @@ from app.models.camera import Camera
 from app.models.location import Location
 from app.utils.decorators import manager_required, team_access_required, tenant_required
 from flask_jwt_extended import jwt_required
+from app.utils.org_time import caller_org_today
 
 bp = Blueprint('manager', __name__, url_prefix='/api/v2/manager')
 
@@ -344,7 +345,7 @@ def get_team_stats():
         manager_department_id = claims.get('department_id')
         
         # Get current date range
-        today = datetime.utcnow().date()
+        today = caller_org_today()
         start_of_month = today.replace(day=1)
         
         # Count total team members in organization
@@ -687,12 +688,12 @@ def get_attendance_report():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)  # Start of current month
+            start_date = caller_org_today().replace(day=1)  # Start of current month
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         # Get team employees with organization filtering
         employees_query = Employee.query.filter_by(
@@ -810,12 +811,12 @@ def get_leaves_report():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)  # Start of current month
+            start_date = caller_org_today().replace(day=1)  # Start of current month
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         # Get leave records with organization filtering
         leaves_query = LeaveRequest.query.join(Employee).filter(
@@ -1030,12 +1031,12 @@ def get_team_performance_report():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)
+            start_date = caller_org_today().replace(day=1)
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         # Get organization details
         organization = Organization.query.get(organization_id)
@@ -1252,12 +1253,12 @@ def download_attendance_report():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)
+            start_date = caller_org_today().replace(day=1)
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         # Get attendance records
         attendance_records = AttendanceRecord.query.join(Employee).filter(
@@ -1311,12 +1312,12 @@ def download_leaves_report():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)
+            start_date = caller_org_today().replace(day=1)
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         # Get leave requests
         leaves = LeaveRequest.query.join(Employee).filter(
@@ -1344,6 +1345,84 @@ def download_leaves_report():
         }), 500
 
 
+@bp.route('/reports/payroll', methods=['GET'])
+@jwt_required()
+@tenant_required
+@manager_required
+def get_payroll_report():
+    """
+    Get team payroll report
+    """
+    try:
+        from app.services.reports_service import ReportsService
+        organization_id = g.organization_id
+        start_date = request.args.get('start_date')
+        end_date = request.args.get('end_date')
+        department_id = request.args.get('department_id')
+        
+        result = ReportsService.get_payroll_report_data(
+            organization_id=organization_id,
+            start_date=start_date,
+            end_date=end_date,
+            department_id=department_id
+        )
+        if not result['success']:
+            return jsonify({'status': 'error', 'message': result.get('error', 'Failed to generate payroll report')}), 500
+            
+        return jsonify({
+            'status': 'success',
+            'data': result['data']
+        }), 200
+    except Exception as e:
+        current_app.logger.error(f"Error generating payroll report: {str(e)}")
+        return jsonify({
+            'status': 'error',
+            'message': 'Failed to generate payroll report'
+        }), 500
+
+
+@bp.route('/reports/payroll/download', methods=['GET'])
+@jwt_required()
+@tenant_required
+@manager_required
+def download_payroll_report():
+    """
+    Download payroll report in CSV, Excel, or PDF format
+    """
+    try:
+        from app.services.reports_service import ReportsService
+        from app.utils.export import ReportGenerator
+        organization_id = g.organization_id
+        start_date = request.args.get('start_date')
+        end_date = request.args.get('end_date')
+        department_id = request.args.get('department_id')
+        file_format = request.args.get('format', 'csv').lower()
+        
+        if file_format not in ['csv', 'excel', 'xlsx', 'pdf', 'json']:
+            return jsonify({'status': 'error', 'message': 'Invalid format. Use csv, excel, pdf, or json'}), 400
+            
+        result = ReportsService.get_payroll_report_data(
+            organization_id=organization_id,
+            start_date=start_date,
+            end_date=end_date,
+            department_id=department_id
+        )
+        if not result['success']:
+            return jsonify({'status': 'error', 'message': result.get('error', 'Failed to fetch payroll data')}), 500
+            
+        employees = result['data']['employees']
+        s_date = start_date or result['data']['summary']['date_range']['start_date']
+        e_date = end_date or result['data']['summary']['date_range']['end_date']
+        return ReportGenerator.payroll_report(employees, str(s_date), str(e_date), file_format)
+    except Exception as e:
+        current_app.logger.error(f"Error downloading payroll report: {str(e)}")
+        current_app.logger.error(traceback.format_exc())
+        return jsonify({
+            'status': 'error',
+            'message': 'Failed to download payroll report'
+        }), 500
+
+
 # Legacy route wrapper - provides backward compatibility for /api/manager/ endpoints
 bp_legacy = Blueprint('manager_legacy', __name__, url_prefix='/api/manager')
 
@@ -1367,12 +1446,12 @@ def get_attendance_report_legacy():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)
+            start_date = caller_org_today().replace(day=1)
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         employees_query = Employee.query.filter_by(
             organization_id=organization_id,
@@ -1464,12 +1543,12 @@ def get_leaves_report_legacy():
         if start_date_str:
             start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
         else:
-            start_date = datetime.utcnow().date().replace(day=1)
+            start_date = caller_org_today().replace(day=1)
         
         if end_date_str:
             end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
         else:
-            end_date = datetime.utcnow().date()
+            end_date = caller_org_today()
         
         employees_query = Employee.query.filter_by(
             organization_id=organization_id,
@@ -1566,7 +1645,7 @@ def get_team_members_legacy():
         employees = employees_query.all()
         current_app.logger.info(f"Found {len(employees)} employees in team.")
         
-        today = datetime.utcnow().date()
+        today = caller_org_today()
         today_start = datetime.combine(today, datetime.min.time())
         today_end = datetime.combine(today + timedelta(days=1), datetime.min.time())
         

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Modal, Form, Input, Select, DatePicker, Switch, Pagination } from 'antd';
+import { Modal, Form, Input, Select, DatePicker, Switch } from 'antd';
 import { employeesService, EMPLOYMENT_TYPES, GENDER_OPTIONS, departmentsService, shiftsService, organizationsService } from '../../../services/organizationsService';
 import { faceService } from '../../../services/faceService';
 import api from '../../../services/api';
@@ -18,14 +18,16 @@ import html2pdf from 'html2pdf.js';
 import { ScanFace, Loader2, AlertTriangle, RotateCcw, KeyRound } from 'lucide-react';
 
 import { BarChart3 as LuBarChart3, CheckCircle2 as LuCheckCircle2, Folder as LuFolder, Plus as LuPlus, RefreshCw as LuRefreshCw, Search as LuSearch, Users as LuUsers } from 'lucide-react';
+import PaginationBar from '../../common/PaginationBar';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 // Face-recognition enrollment status from the backend (face_enrollment_status).
 // Enrollment runs in the background; failures used to show only in server logs.
 const FACE_STATUS = {
-  enrolled: { label: 'Face enrolled', cls: 'bg-green-50 text-green-700 ring-green-200', Icon: ScanFace },
-  processing: { label: 'Enrolling…', cls: 'bg-amber-50 text-amber-700 ring-amber-200', Icon: Loader2, spin: true },
-  failed: { label: 'Face failed', cls: 'bg-red-50 text-red-700 ring-red-200', Icon: AlertTriangle },
-  none: { label: 'No face data', cls: 'bg-ink-50 text-ink-600 ring-ink-200', Icon: ScanFace },
+  enrolled: { label: 'Face registered', cls: 'bg-green-50 text-green-700 ring-green-200', Icon: ScanFace },
+  processing: { label: 'Registering face…', cls: 'bg-amber-50 text-amber-700 ring-amber-200', Icon: Loader2, spin: true },
+  failed: { label: 'Face not registered', cls: 'bg-red-50 text-red-700 ring-red-200', Icon: AlertTriangle },
+  none: { label: 'No face photo yet', cls: 'bg-ink-50 text-ink-600 ring-ink-200', Icon: ScanFace },
 };
 
 const FaceStatus = ({ employee, onRetry, retrying }) => {
@@ -51,11 +53,11 @@ const FaceStatus = ({ employee, onRetry, retrying }) => {
           disabled={retrying}
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
         >
-          <RotateCcw className="w-3 h-3" aria-hidden="true" /> Retry
+          <RotateCcw className="w-3 h-3" aria-hidden="true" /> Try again
         </button>
       )}
       {key === 'failed' && employee.face_enrollment_error && (
-        <span className="basis-full text-[11px] text-red-600 leading-snug max-w-xs">{employee.face_enrollment_error}</span>
+        <span className="basis-full text-[11px] text-red-600 leading-snug max-w-xs">We could not register this face. Try again, or upload a clearer photo of them looking straight at the camera.</span>
       )}
     </div>
   );
@@ -124,14 +126,16 @@ const OrganizationEmployees = ({
   const calendarRef = React.useRef(null);
   const analyticsRef = React.useRef(null);
   const { success, error: showError } = useToast();
+  const listWrap = useStickyTableHead();
+  const recordsWrap = useStickyTableHead();
 
   const employeeTabs = [
-    { id: 'list', label: 'List', icon: Users },
-    { id: 'analytics', label: 'Overview', icon: BarChart3, attendance: true },
-    { id: 'logs', label: 'Logs', icon: ClipboardList, attendance: true },
-    { id: 'records', label: 'Records', icon: FileText, attendance: true },
+    { id: 'list', label: 'People', icon: Users },
+    { id: 'logs', label: 'Daily Attendance', icon: ClipboardList, attendance: true },
     { id: 'calendar', label: 'Calendar', icon: CalendarIcon, attendance: true },
-    { id: 'departments', label: 'Dept', icon: Building2 },
+    { id: 'records', label: 'Monthly Report', icon: FileText, attendance: true },
+    { id: 'analytics', label: 'Summary', icon: BarChart3, attendance: true },
+    { id: 'departments', label: 'Departments', icon: Building2 },
     { id: 'shifts', label: 'Shifts', icon: Clock, attendance: true }
   ].filter((tab) => attendanceOn || !tab.attendance);
 
@@ -192,7 +196,7 @@ const OrganizationEmployees = ({
     setRetryingId(employee.id);
     try {
       await faceService.retryEnrollment(employee.id);
-      success(`Re-enrolling ${employee.full_name}'s face`);
+      success(`Registering ${employee.full_name}'s face again`);
       fetchEmployees(true);
     } catch (err) {
       showError(err.response?.data?.error || err.response?.data?.message || 'Could not restart enrollment');
@@ -368,7 +372,7 @@ const OrganizationEmployees = ({
   const downloadEmployees = async (format = 'pdf') => {
     try {
       if (!organizationId) {
-        showError('Organization ID is missing');
+        showError('Something went wrong. Please refresh the page and try again.');
         return;
       }
 
@@ -745,7 +749,7 @@ const OrganizationEmployees = ({
 
     try {
       await employeesService.delete(employeeId, false);
-      success('Employee deleted successfully!');
+      success('Employee removed');
       fetchEmployees();
     } catch (error) {
       console.error('Error deleting employee:', error);
@@ -802,12 +806,12 @@ const OrganizationEmployees = ({
           ...(photoChanged ? { photo_base64: photoBase64Clean } : {}),
         };
         await employeesService.update(editingEmployee.id, payload);
-        success('Successfully updated');
+        success('Employee details saved');
         if (photoChanged) {
           try {
             await faceService.enrollFace(editingEmployee.id, employeePhoto);
           } catch (enrollmentError) {
-            showError('Saved, but face enrollment could not start. Use Retry on the employee.');
+            showError('Saved, but the face could not be registered yet. Tap "Try again" next to this employee.');
           }
         }
       } else {
@@ -835,12 +839,12 @@ const OrganizationEmployees = ({
           photo_base64: photoBase64Clean,
         };
         const createResponse = await employeesService.create(payload);
-        success('Successfully created');
+        success('Employee added');
         if (employeePhoto && createResponse.data?.id) {
           try {
             await faceService.enrollFace(createResponse.data.id, employeePhoto);
           } catch (enrollmentError) {
-            showError('Employee created, but face enrollment could not start. Use Retry on the employee.');
+            showError('Employee added, but the face could not be registered yet. Tap "Try again" next to this employee.');
           }
         }
       }
@@ -992,14 +996,14 @@ const OrganizationEmployees = ({
                 <Users className="w-[18px] h-[18px] text-brand-700" />
               </span>
               <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">
-                Employee Directory
+                Employees
               </h2>
               <span className="hidden sm:inline-flex items-center rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-semibold text-fg-muted">
                 {employees.length} total
               </span>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-ink-600">
-              Manage workforce, attendance, and department-level operations.
+              Add and manage your team, and see who came to work and when.
             </p>
           </div>
 
@@ -1113,10 +1117,10 @@ const OrganizationEmployees = ({
       {activeTab === 'records' && (
         <div className="space-y-6">
           {/* Monthly Attendance Records Table */}
-          <div className="ah-card overflow-hidden px-2 max-h-[calc(100vh-310px)] pb-16">
+          <div className="ah-card">
             {/* Title and Filters in one line */}
             <div className="p-4 border-b border-line flex flex-wrap gap-3 items-center justify-between">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <h3 className="ah-section-title whitespace-nowrap">Monthly Attendance Records</h3>
                 <Input
                   prefix={<span><LuSearch className="ah-icon" aria-hidden="true" /></span>}
@@ -1173,12 +1177,13 @@ const OrganizationEmployees = ({
                 <p className="text-sm text-fg-muted mb-5">Attendance data will appear here once employees check in</p>
               </div>
             ) : (
-            <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-370px)]">
+            <>
+            <div ref={recordsWrap.ref} className={recordsWrap.className}>
                 <table className="w-full">
                   <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">
-                        S.No
+                        #
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">
                         Employee
@@ -1187,19 +1192,19 @@ const OrganizationEmployees = ({
                         Department
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                        Present Days
+                        Days Present
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                        Absent Days
+                        Days Absent
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                        Leave Count
+                        Days on Leave
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                        Avg Hours/Day
+                        Average Hours per Day
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                        Attendance %
+                        Attendance Rate
                       </th>
                     </tr>
                   </thead>
@@ -1283,28 +1288,16 @@ const OrganizationEmployees = ({
                     ))}
                   </tbody>
                 </table>
-
-                {attendanceRecords.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-ink-200 bg-white">
-                    <div className="text-sm text-ink-600">
-                      Showing {attendanceRecords.length === 0 ? 0 : (recordsCurrentPage - 1) * recordsItemsPerPage + 1} to {Math.min(recordsCurrentPage * recordsItemsPerPage, attendanceRecords.length)} of {attendanceRecords.length} records
-                    </div>
-                    <Pagination
-                      current={recordsCurrentPage}
-                      pageSize={recordsItemsPerPage}
-                      total={attendanceRecords.length}
-                      showSizeChanger
-                      pageSizeOptions={[10, 20, 50, 100]}
-                      onChange={(page) => setRecordsCurrentPage(page)}
-                      onShowSizeChange={(_, size) => {
-                        setRecordsCurrentPage(1);
-                        setRecordsItemsPerPage(size);
-                      }}
-                      showLessItems
-                    />
-                  </div>
-                )}
-              </div>
+            </div>
+            <PaginationBar
+              page={recordsCurrentPage}
+              pageSize={recordsItemsPerPage}
+              total={attendanceRecords.length}
+              onPageChange={setRecordsCurrentPage}
+              onPageSizeChange={(size) => { setRecordsItemsPerPage(size); setRecordsCurrentPage(1); }}
+              itemLabel="records"
+            />
+            </>
             )}
           </div>
 
@@ -1378,7 +1371,8 @@ const OrganizationEmployees = ({
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto ah-card max-h-[calc(100vh-310px)] overflow-y-auto pb-16">
+            <div className="ah-card">
+            <div ref={listWrap.ref} className={listWrap.className}>
               <table className="w-full">
                 <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                   <tr>
@@ -1501,27 +1495,15 @@ const OrganizationEmployees = ({
                   ))}
                 </tbody>
               </table>
-
-              {filteredEmployees.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-ink-200 bg-white">
-                  <div className="text-sm text-ink-600">
-                    Showing {filteredEmployees.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredEmployees.length)} of {filteredEmployees.length} employees
-                  </div>
-                  <Pagination
-                    current={currentPage}
-                    pageSize={itemsPerPage}
-                    total={filteredEmployees.length}
-                    showSizeChanger
-                    pageSizeOptions={[10, 20, 50, 100]}
-                    onChange={(page) => setCurrentPage(page)}
-                    onShowSizeChange={(_, size) => {
-                      setCurrentPage(1);
-                      setItemsPerPage(size);
-                    }}
-                    showLessItems
-                  />
-                </div>
-              )}
+            </div>
+            <PaginationBar
+              page={currentPage}
+              pageSize={itemsPerPage}
+              total={filteredEmployees.length}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={(size) => { setItemsPerPage(size); setCurrentPage(1); }}
+              itemLabel="employees"
+            />
             </div>
           )}
 
@@ -1530,7 +1512,7 @@ const OrganizationEmployees = ({
             title={
               <div className="py-1">
                 <div className="font-display text-xl font-bold text-fg leading-tight">
-                  {editingEmployee ? 'Edit Employee' : 'Create New Employee'}
+                  {editingEmployee ? 'Edit Employee' : 'Add a New Employee'}
                 </div>
                 {!editingEmployee && (
                   <p className="text-sm text-ink-500 mt-2">
@@ -1559,14 +1541,14 @@ const OrganizationEmployees = ({
             >
               <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
                 <div className="rounded-xl border border-ink-200 p-5">
-                  <h3 className="text-[15px] font-semibold text-fg mb-4">Employee Information</h3>
+                  <h3 className="text-[15px] font-semibold text-fg mb-4">Employee details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Form.Item
                       name="full_name"
                       label="Full Name"
                       rules={[{ required: !editingEmployee, message: 'Please enter full name' }]}
                     >
-                      <Input placeholder="John Doe" />
+                      <Input placeholder="Full name" />
                     </Form.Item>
 
                     <Form.Item
@@ -1574,7 +1556,7 @@ const OrganizationEmployees = ({
                       label="Phone Number"
                       rules={[{ required: !editingEmployee, message: 'Please enter phone number' }]}
                     >
-                      <Input placeholder="+1234567890" />
+                      <Input placeholder="e.g. 9876543210" />
                     </Form.Item>
 
                     <Form.Item
@@ -1582,7 +1564,7 @@ const OrganizationEmployees = ({
                       label="Gender"
                       rules={[{ required: !editingEmployee, message: 'Please select gender' }]}
                     >
-                      <Select placeholder="Select gender">
+                      <Select placeholder="Choose one">
                         <Option value={GENDER_OPTIONS.MALE}>Male</Option>
                         <Option value={GENDER_OPTIONS.FEMALE}>Female</Option>
                         <Option value={GENDER_OPTIONS.OTHER}>Other</Option>
@@ -1599,10 +1581,10 @@ const OrganizationEmployees = ({
 
                     <Form.Item
                       name="designation"
-                      label="Designation"
-                      rules={[{ required: !editingEmployee, message: 'Please enter designation' }]}
+                      label="Job Title"
+                      rules={[{ required: !editingEmployee, message: 'Please enter their job title' }]}
                     >
-                      <Input placeholder="Software Engineer" />
+                      <Input placeholder="e.g. Accountant" />
                     </Form.Item>
 
                     <Form.Item
@@ -1610,7 +1592,7 @@ const OrganizationEmployees = ({
                       label="Employment Type"
                       rules={[{ required: !editingEmployee, message: 'Please select employment type' }]}
                     >
-                      <Select placeholder="Select employment type">
+                      <Select placeholder="Choose one">
                         <Option value={EMPLOYMENT_TYPES.FULL_TIME}>Full Time</Option>
                         <Option value={EMPLOYMENT_TYPES.PART_TIME}>Part Time</Option>
                         <Option value={EMPLOYMENT_TYPES.CONTRACT}>Contract</Option>
@@ -1623,7 +1605,7 @@ const OrganizationEmployees = ({
                       label="Department"
                       rules={[{ required: !editingEmployee, message: 'Please select department' }]}
                     >
-                      <Select placeholder="Select department" allowClear>
+                      <Select placeholder="Choose a department" allowClear>
                         {departments.map((d) => (
                           <Option key={d.id} value={d.id}>{d.name || d.department_name}{d.code ? ` — ${d.code}` : ''}</Option>
                         ))}
@@ -1640,11 +1622,11 @@ const OrganizationEmployees = ({
 
                     <Form.Item
                       name="shift_id"
-                      label="Shift"
+                      label="Work Shift"
                       className="md:col-span-2"
                       rules={[{ required: !editingEmployee, message: 'Please select shift' }]}
                     >
-                      <Select placeholder="Select shift" allowClear>
+                      <Select placeholder="Choose a shift" allowClear>
                         {shifts.map((s) => (
                           <Option key={s.id} value={s.id}>{s.shift_name || s.name} {s.start_time ? `(${s.start_time} - ${s.end_time})` : ''}</Option>
                         ))}
@@ -1663,7 +1645,7 @@ const OrganizationEmployees = ({
                     {editingEmployee && (
                       <Form.Item
                         name="is_active"
-                        label="Active Status"
+                        label="Currently working here"
                         valuePropName="checked"
                         className="md:col-span-2"
                       >
@@ -1674,7 +1656,8 @@ const OrganizationEmployees = ({
                 </div>
 
                 <div className="rounded-xl border border-ink-200 p-5 h-fit">
-                  <h3 className="text-[15px] font-semibold text-fg mb-4">Employee Photo</h3>
+                  <h3 className="text-[15px] font-semibold text-fg mb-1">Photo</h3>
+                  <p className="text-xs text-ink-500 mb-4">Use a clear photo of the person looking straight at the camera. The cameras use it to recognise them for attendance.</p>
 
                   <div className="space-y-4">
                     <input
@@ -1696,7 +1679,7 @@ const OrganizationEmployees = ({
                         onClick={() => setShowWebcam(true)}
                         className="w-full px-5 py-3 bg-brand-600 hover:brightness-95 text-white font-semibold rounded-xl transition-all duration-300"
                       >
-                        Capture Photo
+                        Take a Photo
                       </button>
                     )}
 
@@ -1724,7 +1707,7 @@ const OrganizationEmployees = ({
                         onImageCapture={(base64) => {
                           setEmployeePhoto(base64);
                           setShowWebcam(false);
-                          success('Employee photo captured successfully!');
+                          success('Photo taken');
                         }}
                       />
                     </div>
@@ -1734,7 +1717,7 @@ const OrganizationEmployees = ({
                     <div className="mt-4 bg-brand-50 rounded-lg p-4 border border-green-200">
                       <div className="mb-3 flex items-center gap-2">
                         <span className="text-2xl"><LuCheckCircle2 className="ah-icon" aria-hidden="true" /></span>
-                        <p className="text-green-700 font-semibold">Photo captured successfully</p>
+                        <p className="text-green-700 font-semibold">Photo taken. Looks good.</p>
                       </div>
                       <img
                         src={employeePhoto}
@@ -1773,7 +1756,7 @@ const OrganizationEmployees = ({
                     form.submit();
                   }}
                 >
-                  {editingEmployee ? 'Update Employee' : 'Create Employee'}
+                  {editingEmployee ? 'Save Changes' : 'Add Employee'}
                 </button>
               </div>
             </Form>

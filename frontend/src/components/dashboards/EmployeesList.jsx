@@ -2,10 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { employeesService } from '../../services/organizationsService';
-import { Users, TrendingUp, CheckCircle, Clock, Briefcase } from 'lucide-react';
+import { Users, TrendingUp, CheckCircle, Clock, Briefcase, Building2, Mail, CalendarDays, RefreshCw, Search, User, Users as LuUsers, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const EmployeesList = () => {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -24,22 +26,18 @@ const EmployeesList = () => {
     employmentTypes: {},
     newThisMonth: 0,
   });
-  const [, setStatsLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
 
   const fetchOverviewStats = useCallback(async () => {
     try {
       setStatsLoading(true);
-      
-      // Fetch all employees to calculate stats
       const response = await employeesService.list({
         page: 1,
-        per_page: 1000, // Get more employees for accurate stats
+        per_page: 1000,
       });
 
       const allEmployees = response.data.items || [];
-      
 
-      // Efficient statistics calculation
       let active = 0, inactive = 0;
       const deptMap = {};
       const empTypeMap = {};
@@ -61,7 +59,7 @@ const EmployeesList = () => {
           }
         }
       });
-      
+
       setOverviewStats({
         totalEmployees: response.data.pagination?.total_items || allEmployees.length,
         activeEmployees: active,
@@ -72,7 +70,6 @@ const EmployeesList = () => {
       });
     } catch (error) {
       console.error('Error fetching overview stats:', error);
-      // Non-blocking error
     } finally {
       setStatsLoading(false);
     }
@@ -95,7 +92,6 @@ const EmployeesList = () => {
       const response = await employeesService.list(params);
 
       if (response.success) {
-        // Client-side additional filtering for department and employment type
         let filtered = response.data.items || [];
 
         if (filterDepartment !== 'all') {
@@ -139,286 +135,283 @@ const EmployeesList = () => {
     return () => clearTimeout(timeoutId);
   }, [searchTerm, currentPage, fetchEmployees, fetchOverviewStats]);
 
-  const filteredEmployees = employees; // No need to filter here since API handles filtering
+  const getStatusConfig = (isActive) => ({
+    active: { label: 'Active', icon: CheckCircle, dotColor: 'bg-green-500', textColor: isDarkMode ? 'text-green-400' : 'text-green-700', bgColor: isDarkMode ? 'bg-green-900/30' : 'bg-green-100' },
+    inactive: { label: 'Inactive', icon: Clock, dotColor: 'bg-orange-500', textColor: isDarkMode ? 'text-orange-400' : 'text-orange-700', bgColor: isDarkMode ? 'bg-orange-900/30' : 'bg-orange-100' },
+  })[isActive ? 'active' : 'inactive'];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 pt-24 pb-12">
-      {/* Sticky Header */}
-      <div className="sticky top-20 bg-gradient-to-r from-teal-600 to-teal-600 text-white shadow-xl z-40">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between">
+    <div className={`ah-scroll flex-1 min-h-0 overflow-y-auto ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
+      {/* Page Header */}
+      <header className={`lg:sticky lg:top-0 z-30 border-b shadow-sm ${isDarkMode ? 'bg-ink-900/90 border-ink-700' : 'bg-white border-ink-200/60'}`}>
+        <div className="w-full lg:px-8 px-4 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold mb-2">👥 Employees Management</h1>
-              <p className="text-teal-100">Manage and view all employees ({totalItems} total)</p>
+              <h1 className="font-display text-xl font-bold text-ink-900 leading-tight flex items-center gap-2">
+                <Users className="w-6 h-6 text-brand-600" />
+                Employees
+              </h1>
+              <p className={`mt-1 ${isDarkMode ? 'text-ink-500' : 'text-ink-600'}`}>
+                Manage and view all employees ({totalItems} total)
+              </p>
             </div>
             <button
               onClick={() => navigate('/super-admin/dashboard')}
-              className="px-6 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white rounded-lg font-semibold transition-all duration-300"
+              className="ah-btn ah-btn-secondary ah-btn-sm"
             >
-              ← Back
+              <ChevronLeft className="w-4 h-4" />
+              Back
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
-        
-        {/* Overview Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {/* Total Employees Card */}
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl shadow-lg p-6 border border-blue-200 hover:shadow-xl transition-all">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 bg-blue-500 rounded-lg text-white">
-                <Users size={24} />
-              </div>
-              <span className="text-sm font-semibold text-blue-600">Total</span>
-            </div>
-            <h3 className="text-4xl font-bold text-slate-900 mb-1">{overviewStats.totalEmployees}</h3>
-            <p className="text-sm text-slate-600">Total Employees</p>
-          </div>
-
-          {/* Active Employees Card */}
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl shadow-lg p-6 border border-green-200 hover:shadow-xl transition-all">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 bg-green-500 rounded-lg text-white">
-                <CheckCircle size={24} />
-              </div>
-              <span className="text-sm font-semibold text-green-600">Active</span>
-            </div>
-            <h3 className="text-4xl font-bold text-slate-900 mb-1">{overviewStats.activeEmployees}</h3>
-            <p className="text-sm text-slate-600">
-              {overviewStats.totalEmployees > 0 
-                ? `${Math.round((overviewStats.activeEmployees / overviewStats.totalEmployees) * 100)}% of total`
-                : 'No employees'
-              }
-            </p>
-          </div>
-
-          {/* Inactive Employees Card */}
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl shadow-lg p-6 border border-orange-200 hover:shadow-xl transition-all">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 bg-orange-500 rounded-lg text-white">
-                <Clock size={24} />
-              </div>
-              <span className="text-sm font-semibold text-orange-600">Inactive</span>
-            </div>
-            <h3 className="text-4xl font-bold text-slate-900 mb-1">{overviewStats.inactiveEmployees}</h3>
-            <p className="text-sm text-slate-600">Inactive Employees</p>
-          </div>
-
-          {/* New This Month Card */}
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl shadow-lg p-6 border border-purple-200 hover:shadow-xl transition-all">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 bg-purple-500 rounded-lg text-white">
-                <TrendingUp size={24} />
-              </div>
-              <span className="text-sm font-semibold text-purple-600">New</span>
-            </div>
-            <h3 className="text-4xl font-bold text-slate-900 mb-1">{overviewStats.newThisMonth}</h3>
-            <p className="text-sm text-slate-600">Joined This Month</p>
-          </div>
-        </div>
-
-        {/* Department & Employment Type Breakdown */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          {/* Top Departments */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-200">
-            <div className="flex items-center mb-6">
-              <Briefcase size={24} className="text-teal-600 mr-3" />
-              <h3 className="text-xl font-bold text-slate-900">Top Departments</h3>
-            </div>
-            {overviewStats.departments.length > 0 ? (
-              <div className="space-y-3">
-                {overviewStats.departments.slice(0, 5).map((dept, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-all">
-                    <span className="font-medium text-slate-700">{dept.name}</span>
-                    <span className="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-sm font-semibold">
-                      {dept.count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-slate-500 text-center py-4">No department data available</p>
-            )}
-          </div>
-
-          {/* Employment Type Breakdown */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-200">
-            <div className="flex items-center mb-6">
-              <Briefcase size={24} className="text-purple-600 mr-3" />
-              <h3 className="text-xl font-bold text-slate-900">Employment Types</h3>
-            </div>
-            {Object.keys(overviewStats.employmentTypes).length > 0 ? (
-              <div className="space-y-3">
-                {Object.entries(overviewStats.employmentTypes).map(([type, count], idx) => (
-                  <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-all">
-                    <span className="font-medium text-slate-700 capitalize">
-                      {type.replace(/_/g, ' ')}
-                    </span>
-                    <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold">
-                      {count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-slate-500 text-center py-4">No employment type data available</p>
-            )}
-          </div>
-        </div>
-
-        {/* Search and Filter */}
-        <div className="bg-teal-50/95 rounded-2xl shadow-lg p-6 mb-8 border border-slate-200">
-          <h3 className="text-lg font-bold text-slate-900 mb-6">🔍 Search & Filter</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Name / Email</label>
+      {/* Toolbar: Search, Filter */}
+      <div className={`border-b sticky top-20 z-20 shadow-sm ${isDarkMode ? 'bg-ink-900/50 border-ink-700' : 'bg-white/50 border-ink-200'}`}>
+        <div className="w-full lg:px-8 px-4 py-3">
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+            {/* Search */}
+            <div className="relative flex-1 max-w-xl">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                className={`w-full h-11 pl-10 pr-4 rounded-xl border transition-all text-sm ${
+                  isDarkMode
+                    ? 'bg-ink-800 border-ink-600 text-white placeholder-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100'
+                    : 'bg-white border-ink-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100'
+                } shadow-sm`}
               />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Status</label>
+
+            {/* Filters */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Status Filter */}
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                className={`h-10 px-3.5 rounded-lg text-sm font-medium border transition-all ${
+                  isDarkMode
+                    ? 'bg-ink-800 border-ink-600 text-white focus:border-brand-500'
+                    : 'bg-white border-ink-200 text-ink-900 focus:border-brand-500'
+                }`}
               >
-                <option value="all">All</option>
+                <option value="all">All Status</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Department</label>
+
+              {/* Department Filter */}
               <select
                 value={filterDepartment}
                 onChange={(e) => setFilterDepartment(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                className={`h-10 px-3.5 rounded-lg text-sm font-medium border transition-all ${
+                  isDarkMode
+                    ? 'bg-ink-800 border-ink-600 text-white focus:border-brand-500'
+                    : 'bg-white border-ink-200 text-ink-900 focus:border-brand-500'
+                }`}
               >
-                <option value="all">All</option>
+                <option value="all">All Departments</option>
                 {overviewStats.departments.map((dept, idx) => (
                   <option key={idx} value={dept.name}>{dept.name}</option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Employment Type</label>
+
+              {/* Employment Type Filter */}
               <select
                 value={filterEmploymentType}
                 onChange={(e) => setFilterEmploymentType(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                className={`h-10 px-3.5 rounded-lg text-sm font-medium border transition-all ${
+                  isDarkMode
+                    ? 'bg-ink-800 border-ink-600 text-white focus:border-brand-500'
+                    : 'bg-white border-ink-200 text-ink-900 focus:border-brand-500'
+                }`}
               >
-                <option value="all">All</option>
+                <option value="all">All Types</option>
                 {Object.keys(overviewStats.employmentTypes).map((type, idx) => (
                   <option key={idx} value={type}>{type.replace(/_/g, ' ')}</option>
                 ))}
               </select>
-            </div>
-            <div className="flex items-end">
+
               <button
                 onClick={fetchEmployees}
-                className="w-full px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+                className="ah-btn ah-btn-secondary ah-btn-sm"
               >
-                🔄 Refresh
+                <RefreshCw className="w-4 h-4" />
+                Refresh
               </button>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="w-full lg:px-8 px-4 py-6">
+        {/* Overview Stats Cards */}
+        <section aria-label="Employee overview" className="mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="ah-card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 bg-brand-100 rounded-xl">
+                  <Users className="w-5 h-5 text-brand-600" />
+                </div>
+              </div>
+              <p className="font-display text-3xl font-bold text-ink-900 tabular">{overviewStats.totalEmployees}</p>
+              <p className="text-sm text-ink-500 mt-1">Total Employees</p>
+            </div>
+
+            <div className="ah-card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 bg-green-100 rounded-xl">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                </div>
+              </div>
+              <p className="font-display text-3xl font-bold text-green-700 tabular">{overviewStats.activeEmployees}</p>
+              <p className="text-sm text-ink-500 mt-1">
+                {overviewStats.totalEmployees > 0
+                  ? `${Math.round((overviewStats.activeEmployees / overviewStats.totalEmployees) * 100)}% of total`
+                  : 'No employees'}
+              </p>
+            </div>
+
+            <div className="ah-card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 bg-orange-100 rounded-xl">
+                  <Clock className="w-5 h-5 text-orange-600" />
+                </div>
+              </div>
+              <p className="font-display text-3xl font-bold text-orange-700 tabular">{overviewStats.inactiveEmployees}</p>
+              <p className="text-sm text-ink-500 mt-1">Inactive Employees</p>
+            </div>
+
+            <div className="ah-card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 bg-iris-100 rounded-xl">
+                  <TrendingUp className="w-5 h-5 text-iris-600" />
+                </div>
+              </div>
+              <p className="font-display text-3xl font-bold text-iris-700 tabular">{overviewStats.newThisMonth}</p>
+              <p className="text-sm text-ink-500 mt-1">Joined This Month</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Department & Employment Type Breakdown */}
+        <section aria-label="Breakdown" className="mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="ah-card p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <Briefcase className="w-5 h-5 text-brand-600" />
+                <h3 className="font-semibold text-ink-800">Top Departments</h3>
+              </div>
+              {overviewStats.departments.length > 0 ? (
+                <div className="space-y-3">
+                  {overviewStats.departments.slice(0, 5).map((dept, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-ink-50/50 hover:bg-ink-100/50 transition-colors">
+                      <span className="font-medium text-ink-700">{dept.name}</span>
+                      <span className="px-3 py-1 bg-brand-100 text-brand-700 rounded-full text-sm font-semibold">{dept.count}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-ink-500 text-center py-4">No department data available</p>
+              )}
+            </div>
+
+            <div className="ah-card p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <Briefcase className="w-5 h-5 text-iris-600" />
+                <h3 className="font-semibold text-ink-800">Employment Types</h3>
+              </div>
+              {Object.keys(overviewStats.employmentTypes).length > 0 ? (
+                <div className="space-y-3">
+                  {Object.entries(overviewStats.employmentTypes).map(([type, count], idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-ink-50/50 hover:bg-ink-100/50 transition-colors">
+                      <span className="font-medium text-ink-700 capitalize">{type.replace(/_/g, ' ')}</span>
+                      <span className="px-3 py-1 bg-iris-100 text-iris-700 rounded-full text-sm font-semibold">{count}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-ink-500 text-center py-4">No employment type data available</p>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Employees Grid */}
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <div className="text-center">
-              <div className="text-4xl mb-4">⏳</div>
-              <p className="text-slate-600 font-semibold">Loading employees...</p>
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
+              </div>
+              <p className="text-ink-600 font-semibold">Loading employees...</p>
             </div>
           </div>
-        ) : filteredEmployees.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEmployees.map(emp => (
-              <div
+        ) : employees.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {employees.map(emp => {
+              const statusConfig = getStatusConfig(emp.is_active);
+              const StatusIcon = statusConfig.icon;
+              return (
+              <article
                 key={emp.id}
-                className="bg-white rounded-2xl shadow-lg p-6 border border-slate-200 hover:shadow-2xl hover:border-teal-300 transition-all duration-300 group"
+                className="ah-card ah-card-hover p-5"
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="text-4xl">👤</div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    emp.is_active 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-orange-100 text-orange-700'
-                  }`}>
-                    {emp.is_active ? '✓ Active' : '⊘ Inactive'}
+                  <div className="text-3xl">
+                    <User className="w-8 h-8 text-ink-300" />
+                  </div>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                    <StatusIcon className="w-3.5 h-3.5" />
+                    {statusConfig.label}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{emp.full_name || emp.name}</h3>
-                
-                <div className="space-y-2 mb-4 text-sm text-slate-600">
-                  <p className="flex items-center">
-                    <span className="mr-2">📧</span>
-                    <span className="truncate">{emp.user?.email || 'N/A'}</span>
-                  </p>
-                  <p className="flex items-center">
-                    <span className="mr-2">🏢</span>
-                    <span>{emp.department?.name || 'N/A'}</span>
-                  </p>
-                  <p className="flex items-center">
-                    <span className="mr-2">🆔</span>
-                    <span>{emp.employee_code || 'N/A'}</span>
-                  </p>
-                  <p className="flex items-center">
-                    <span className="mr-2">📅</span>
-                    <span>{emp.joining_date || 'N/A'}</span>
-                  </p>
-                  <p className="flex items-center">
-                    <span className="mr-2">💼</span>
-                    <span className="capitalize">{emp.employment_type?.replace(/_/g, ' ') || 'N/A'}</span>
-                  </p>
+                <h3 className="font-display text-lg font-bold text-ink-900 mb-3">{emp.full_name || emp.name}</h3>
+
+                <div className="space-y-2 mb-4 text-sm text-ink-600">
+                  <p className="flex items-center gap-2"><Mail className="w-4 h-4 text-ink-400 shrink-0" /> <span className="truncate">{emp.user?.email || 'N/A'}</span></p>
+                  <p className="flex items-center gap-2"><Building2 className="w-4 h-4 text-ink-400 shrink-0" /> <span>{emp.department?.name || 'N/A'}</span></p>
+                  <p className="flex items-center gap-2"><span className="w-4 h-4 text-ink-400 shrink-0">🆔</span> <span>{emp.employee_code || 'N/A'}</span></p>
+                  <p className="flex items-center gap-2"><CalendarDays className="w-4 h-4 text-ink-400 shrink-0" /> <span>{emp.joining_date || 'N/A'}</span></p>
+                  <p className="flex items-center gap-2"><Briefcase className="w-4 h-4 text-ink-400 shrink-0" /> <span className="capitalize">{emp.employment_type?.replace(/_/g, ' ') || 'N/A'}</span></p>
                   {emp.shift?.name && (
-                    <p className="flex items-center">
-                      <span className="mr-2">⏰</span>
-                      <span>{emp.shift.name}</span>
-                    </p>
+                    <p className="flex items-center gap-2"><Clock className="w-4 h-4 text-ink-400 shrink-0" /> <span>{emp.shift.name}</span></p>
                   )}
                 </div>
-                
+
                 <button
                   onClick={() => message.info('Employee detail view coming soon')}
-                  className="w-full px-4 py-2 bg-gradient-to-r from-teal-500 to-teal-500 text-white rounded-lg font-semibold hover:shadow-lg transition-all group-hover:translate-y-[-2px]"
+                  className="w-full px-4 py-2 ah-btn ah-btn-primary ah-btn-sm"
                 >
                   View Details
                 </button>
-              </div>
-            ))}
+              </article>
+              );
+            })}
           </div>
         ) : (
-          <div className="bg-white rounded-2xl shadow-lg p-12 text-center border border-slate-200">
-            <p className="text-slate-600 text-lg">No employees found matching your filters</p>
+          <div className="ah-card p-12 text-center">
+            <p className="text-ink-600 text-lg">No employees found matching your filters</p>
           </div>
         )}
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center space-x-2 mt-8">
+          <div className="flex justify-center items-center gap-2 mt-8">
             <button
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className={`px-4 py-2 rounded-lg font-semibold transition-all ${
-                currentPage === 1
-                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-teal-600 hover:bg-teal-50 border border-teal-200'
-              }`}
+              className={`ah-btn ah-btn-sm ${currentPage === 1 ? 'ah-btn-secondary opacity-50 cursor-not-allowed' : 'ah-btn-secondary'}`}
             >
-              ← Previous
+              <ChevronLeft className="w-4 h-4" />
+              Previous
             </button>
-            
-            <div className="flex space-x-1">
+
+            <div className="flex gap-1">
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                 let pageNumber;
                 if (totalPages <= 5) {
@@ -430,15 +423,15 @@ const EmployeesList = () => {
                 } else {
                   pageNumber = currentPage - 2 + i;
                 }
-                
+
                 return (
                   <button
                     key={pageNumber}
                     onClick={() => setCurrentPage(pageNumber)}
-                    className={`px-3 py-2 rounded-lg font-semibold transition-all ${
+                    className={`w-10 h-10 rounded-xl font-semibold transition-all ${
                       currentPage === pageNumber
-                        ? 'bg-teal-600 text-white'
-                        : 'bg-white text-teal-600 hover:bg-teal-50 border border-teal-200'
+                        ? 'bg-brand-600 text-white shadow-lg'
+                        : 'bg-surface text-brand-600 hover:bg-brand-50 border border-line'
                     }`}
                   >
                     {pageNumber}
@@ -446,17 +439,14 @@ const EmployeesList = () => {
                 );
               })}
             </div>
-            
+
             <button
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className={`px-4 py-2 rounded-lg font-semibold transition-all ${
-                currentPage === totalPages
-                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-teal-600 hover:bg-teal-50 border border-teal-200'
-              }`}
+              className={`ah-btn ah-btn-sm ${currentPage === totalPages ? 'ah-btn-secondary opacity-50 cursor-not-allowed' : 'ah-btn-secondary'}`}
             >
-              Next →
+              Next
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         )}

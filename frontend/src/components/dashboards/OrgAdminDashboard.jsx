@@ -11,6 +11,7 @@ import Loader from '../common/Loader';
 import { useToast } from '../../contexts/ToastContext';
 import { API_BASE } from '../../config';
 import { getThemeClasses } from '../../utils/roleBasedTheme';
+import { AlertTriangle as LuAlertTriangle, BarChart3 as LuBarChart3, Briefcase as LuBriefcase, Building2 as LuBuilding2, Car as LuCar, Check as LuCheck, CheckCircle2 as LuCheckCircle2, ClipboardList as LuClipboardList, Construction as LuConstruction, FileText as LuFileText, Hand as LuHand, Map as LuMap, MapPin as LuMapPin, Plus as LuPlus, Search as LuSearch, ShieldCheck as LuShieldCheck, Users as LuUsers, Video as LuVideo, Zap as LuZap } from 'lucide-react';
 
 const API_BASE_URL = API_BASE;
 
@@ -108,7 +109,7 @@ const OrgAdminDashboard = () => {
         {error && (
           <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
             <div className="flex items-center">
-              <div className="text-red-500 text-xl mr-3">⚠️</div>
+              <div className="text-red-500 text-xl mr-3"><LuAlertTriangle className="ah-icon" aria-hidden="true" /></div>
               <div>
                 <h3 className="text-red-800 font-semibold">Error Loading Data</h3>
                 <p className="text-red-600">{error}</p>
@@ -124,7 +125,7 @@ const OrgAdminDashboard = () => {
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center h-80 bg-white/40 backdrop-blur-md rounded-3xl border border-white/50 shadow-xl mx-auto max-w-lg">
+          <div className="flex flex-col items-center justify-center h-80 bg-white/40 rounded-2xl border border-white/50 shadow-xl mx-auto max-w-lg">
             <Loader size="large" text="Syncing dashboard data..." />
           </div>
         ) : (
@@ -133,7 +134,7 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Departments"
                 value={stats.departments}
-                icon="🏢"
+                icon={LuBuilding2}
                 secondaryIcon="→"
                 color="indigo"
                 subtitle="Active departments"
@@ -143,8 +144,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Employees"
                 value={stats.employees}
-                icon="👥"
-                secondaryIcon="👫"
+                icon={LuUsers}
+                secondaryIcon={LuUsers}
                 color="purple"
                 subtitle="Total employees"
                 onClick={() => navigate('/org-admin/employees')}
@@ -153,8 +154,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Present Today"
                 value={stats.presentToday}
-                icon="✅"
-                secondaryIcon="✓"
+                icon={LuCheckCircle2}
+                secondaryIcon={LuCheck}
                 color="green"
                 subtitle="Marked attendance"
                 onClick={() => navigate('/org-admin/attendance')}
@@ -163,8 +164,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Leave Requests"
                 value={stats.leaveRequests}
-                icon="📋"
-                secondaryIcon="📄"
+                icon={LuClipboardList}
+                secondaryIcon={LuFileText}
                 color="orange"
                 subtitle="Pending approval"
                 onClick={() => navigate('/org-admin/leaves')}
@@ -176,8 +177,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Security Cameras"
                 value={stats.cameras}
-                icon="📹"
-                secondaryIcon="🎥"
+                icon={LuVideo}
+                secondaryIcon={LuVideo}
                 color="blue"
                 subtitle="Active cameras"
                 onClick={() => navigate('/org-admin/cameras')}
@@ -186,8 +187,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Locations"
                 value={stats.locations}
-                icon="📍"
-                secondaryIcon="🗺️"
+                icon={LuMapPin}
+                secondaryIcon={LuMap}
                 color="teal"
                 subtitle="Monitored locations"
                 onClick={() => navigate('/org-admin/locations')}
@@ -196,8 +197,8 @@ const OrgAdminDashboard = () => {
               <StatCard
                 title="Visitors"
                 value={'N/A'}
-                icon="👨‍💼"
-                secondaryIcon="👋"
+                icon={LuBriefcase}
+                secondaryIcon={LuHand}
                 color="pink"
                 subtitle="Visitor management"
                 onClick={() => navigate('/org-admin/visitors')}
@@ -207,14 +208,14 @@ const OrgAdminDashboard = () => {
             {/* LPR & Advanced Features Section */}
             {stats.organization?.enabled_features?.lpr_integration && (
               <div className="mt-6">
-                <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">🚗</span> License Plate Recognition
+                <h3 className="text-xl font-bold text-ink-800 mb-4 flex items-center gap-2">
+                  <span className="text-2xl"><LuCar className="ah-icon" aria-hidden="true" /></span> License Plate Recognition
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <StatCard
                     title="LPR Dashboard"
                     value="Live"
-                    icon="📹"
+                    icon={LuVideo}
                     secondaryIcon="→"
                     color="blue"
                     subtitle="Monitor Vehicle Entry"
@@ -225,8 +226,8 @@ const OrgAdminDashboard = () => {
                     <StatCard
                       title="Smart Search"
                       value="Find"
-                      icon="🔍"
-                      secondaryIcon="⚡"
+                      icon={LuSearch}
+                      secondaryIcon={LuZap}
                       color="indigo"
                       subtitle="Search by Plate/Time"
                       onClick={() => navigate('/org-admin/lpr/search')}
@@ -237,8 +238,8 @@ const OrgAdminDashboard = () => {
                     <StatCard
                       title="Security Alerts"
                       value="Safe"
-                      icon="🛡️"
-                      secondaryIcon="⚠️"
+                      icon={LuShieldCheck}
+                      secondaryIcon={LuAlertTriangle}
                       color="red"
                       subtitle="Blacklist & Alerts"
                       onClick={() => navigate('/org-admin/lpr/alerts')}
@@ -250,29 +251,29 @@ const OrgAdminDashboard = () => {
 
             {/* Quick Actions Section */}
             <div className="mt-12">
-              <h2 className="text-3xl font-black text-slate-900 mb-6">Quick Actions</h2>
+              <h2 className="text-3xl font-bold text-ink-900 mb-6">Quick Actions</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <QuickActionButton
                   title="Add Employee"
-                  icon="➕"
+                  icon={LuPlus}
                   color="indigo"
                   onClick={() => navigate('/org-admin/employees/create')}
                 />
                 <QuickActionButton
                   title="Manage Departments"
-                  icon="🏢"
+                  icon={LuBuilding2}
                   color="purple"
                   onClick={() => navigate('/org-admin/departments')}
                 />
                 <QuickActionButton
                   title="View Reports"
-                  icon="📊"
+                  icon={LuBarChart3}
                   color="blue"
                   onClick={() => navigate('/org-admin/analytics')}
                 />
                 <QuickActionButton
                   title="Attendance Overview"
-                  icon="👥"
+                  icon={LuUsers}
                   color="green"
                   onClick={() => navigate('/org-admin/attendance')}
                 />
@@ -280,18 +281,18 @@ const OrgAdminDashboard = () => {
             </div>
 
             {/* Under Development Info */}
-            <div className="mt-12 bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-2xl p-8">
-              <h3 className="text-2xl font-bold text-yellow-900 mb-3">🚧 Under Development</h3>
+            <div className="mt-12 bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-8">
+              <h3 className="text-2xl font-bold text-yellow-900 mb-3"><LuConstruction className="ah-icon" aria-hidden="true" /> Under Development</h3>
               <p className="text-lg text-yellow-800 mb-6">
                 Department and Employee management features coming in Phase 3!
               </p>
-              <div className="bg-teal-50/95 rounded-xl p-6 border border-yellow-300">
-                <h4 className="text-xl font-bold text-slate-900 mb-4">Your Profile</h4>
-                <div className="space-y-2 text-slate-700">
-                  <p><strong className="text-teal-600">Email:</strong> {user?.email}</p>
-                  <p><strong className="text-teal-600">Username:</strong> {user?.username}</p>
-                  <p><strong className="text-teal-600">Role:</strong> {user?.role?.name}</p>
-                  <p><strong className="text-teal-600">Organization:</strong> {user?.organization_id || 'Not assigned'}</p>
+              <div className="bg-white rounded-xl p-6 border border-yellow-300">
+                <h4 className="text-xl font-bold text-ink-900 mb-4">Your Profile</h4>
+                <div className="space-y-2 text-ink-700">
+                  <p><strong className="text-brand-600">Email:</strong> {user?.email}</p>
+                  <p><strong className="text-brand-600">Username:</strong> {user?.username}</p>
+                  <p><strong className="text-brand-600">Role:</strong> {user?.role?.name}</p>
+                  <p><strong className="text-brand-600">Organization:</strong> {user?.organization_id || 'Not assigned'}</p>
                 </div>
               </div>
             </div>

@@ -69,3 +69,5 @@ Email: deepak.nayak@indiaittpark.com | Password: Test@123
 | arjun.patel@indiaittpark.com    | arjun_patel    | Test@123       |
 | shreya.chopra@indiaittpark.com  | shreya_chopra  | Test@123       |
 | deepak.nayak@indiaittpark.com   | deepak_nayak   | Test@123       |
+| ramesh.iyer@indiaitpark.com    | ramesh_iyer_iit| Test@123       |
+| guard@indiaitpark.com          | guard_iit      | Test@123       |

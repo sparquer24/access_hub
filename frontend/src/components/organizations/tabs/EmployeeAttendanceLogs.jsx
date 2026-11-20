@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { DatePicker, Input, Select, Table, Tag, Button, TimePicker } from 'antd';
+import { DatePicker, Input, Select, Table, Tag, Button, TimePicker, Popconfirm } from 'antd';
 import { useToast } from '../../../contexts/ToastContext';
 import moment from 'moment';
 import { attendanceService } from '../../../services/organizationsService';
 import Loader from '../../common/Loader';
+import AttendanceLogDetail from './AttendanceLogDetail';
+import { RefreshCw as LuRefreshCw, Search as LuSearch } from 'lucide-react';
+import PaginationBar from '../../common/PaginationBar';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -25,8 +29,11 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
     const [editingId, setEditingId] = useState(null);
     const [editForm, setEditForm] = useState({});
     const [avatarErrors, setAvatarErrors] = useState({});
+    // Log whose camera captures (time + snapshot) are shown
+    const [detailRecord, setDetailRecord] = useState(null);
     const currentPage = pagination.current;
     const currentPageSize = pagination.pageSize;
+    const tableWrap = useStickyTableHead();
 
     useEffect(() => {
         setPagination(prev => (
@@ -171,6 +178,17 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
         }
     };
 
+    const deleteLog = async (id) => {
+        try {
+            await attendanceService.delete(id);
+            success('Attendance log deleted');
+            fetchLogs();
+        } catch (error) {
+            console.error('Error deleting attendance:', error);
+            showError(error.response?.status === 403 ? "You don't have permission to delete logs." : 'Failed to delete attendance log');
+        }
+    };
+
     const columns = [
         {
             title: 'S.No',
@@ -179,7 +197,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
             render: (_, __, index) => {
                 const currentPage = pagination.current || 1;
                 const pageSize = pagination.pageSize || 10;
-                return <span className="text-gray-600">{((currentPage - 1) * pageSize) + index + 1}</span>;
+                return <span className="text-ink-600">{((currentPage - 1) * pageSize) + index + 1}</span>;
             }
         },
         {
@@ -194,25 +212,29 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                 return (
                     <div
                         className="flex items-center gap-3 cursor-pointer group"
-                        onClick={() => onEmployeeClick?.(employee?.id)}
+                        onClick={(e) => {
+                            // Opens the employee, not the log's captures
+                            e.stopPropagation();
+                            onEmployeeClick?.(employee?.id);
+                        }}
                     >
                         {showImage ? (
                             <img
                                 src={imageSrc}
                                 alt={employee?.full_name || 'Employee'}
-                                className="w-8 h-8 rounded-full object-cover border border-teal-100"
+                                className="w-8 h-8 rounded-full object-cover border border-brand-100"
                                 onError={() => handleAvatarError(avatarKey)}
                             />
                         ) : (
-                            <div className="w-8 h-8 bg-teal-100 group-hover:bg-teal-200 transition-colors rounded-full flex items-center justify-center text-teal-600 font-bold text-xs">
+                            <div className="w-8 h-8 bg-brand-100 group-hover:bg-brand-200 transition-colors rounded-full flex items-center justify-center text-brand-600 font-bold text-xs">
                                 {employee?.full_name?.charAt(0).toUpperCase()}
                             </div>
                         )}
                         <div>
-                            <div className="font-medium text-gray-900 group-hover:text-teal-600 transition-colors">
+                            <div className="font-medium text-ink-900 group-hover:text-brand-600 transition-colors">
                                 {employee?.full_name || 'Unknown'}
                             </div>
-                            <div className="text-xs text-gray-500">{employee?.employee_code || 'N/A'}</div>
+                            <div className="text-xs text-ink-500">{employee?.employee_code || 'N/A'}</div>
                         </div>
                     </div>
                 );
@@ -222,7 +244,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
             title: 'Date',
             dataIndex: 'date',
             key: 'date',
-            render: (text) => <span className="text-gray-600">{moment(text).format('MMM DD, YYYY')}</span>
+            render: (text) => <span className="text-ink-600">{moment(text).format('MMM DD, YYYY')}</span>
         },
         {
             title: 'Check In',
@@ -240,7 +262,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                     );
                 }
                 return text ? (
-                    <span className="font-mono text-gray-700 bg-teal-50 px-2 py-0.5 rounded border border-gray-200 text-xs">
+                    <span className="font-mono text-ink-700 bg-brand-50 px-2 py-0.5 rounded border border-ink-200 text-xs">
                         {moment(text).format('HH:mm:ss')}
                     </span>
                 ) : '-'
@@ -262,7 +284,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                     );
                 }
                 return text ? (
-                    <span className="font-mono text-gray-700 bg-teal-50 px-2 py-0.5 rounded border border-gray-200 text-xs">
+                    <span className="font-mono text-ink-700 bg-brand-50 px-2 py-0.5 rounded border border-ink-200 text-xs">
                         {moment(text).format('HH:mm:ss')}
                     </span>
                 ) : (
@@ -322,7 +344,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                                 type="primary"
                                 size="small"
                                 onClick={() => saveEditing(record.id)}
-                                className="bg-teal-600 hover:bg-teal-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                             >
                                 Save
                             </Button>
@@ -336,13 +358,29 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                     );
                 }
                 return (
-                    <Button
-                        size="small"
-                        onClick={() => startEditing(record)}
-                        className="text-teal-600 border-teal-600 hover:text-teal-700 hover:border-teal-700"
-                    >
-                        Edit
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button size="small" onClick={() => setDetailRecord(record)}>
+                            View
+                        </Button>
+                        <Button
+                            size="small"
+                            onClick={() => startEditing(record)}
+                            className="text-brand-600 border-brand-600 hover:text-brand-700 hover:border-brand-700"
+                        >
+                            Edit
+                        </Button>
+                        <Popconfirm
+                            title="Delete this attendance log?"
+                            description="Its camera captures and snapshots are deleted too."
+                            okText="Delete"
+                            okButtonProps={{ danger: true }}
+                            onConfirm={() => deleteLog(record.id)}
+                        >
+                            <Button size="small" danger>
+                                Delete
+                            </Button>
+                        </Popconfirm>
+                    </div>
                 );
             }
         }
@@ -359,10 +397,10 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
     return (
         <div className="space-y-3">
             {/* Filters */}
-            <div className="bg-teal-50/95 p-3 rounded-lg shadow-sm border border-gray-200 flex flex-wrap gap-3 items-center justify-between">
+            <div className="bg-white p-3 rounded-lg shadow-sm border border-ink-200 flex flex-wrap gap-3 items-center justify-between">
                 <div className="flex gap-3 flex-1 min-w-[300px]">
                     <Input
-                        prefix={<span>🔍</span>}
+                        prefix={<span><LuSearch className="ah-icon" aria-hidden="true" /></span>}
                         placeholder="Search..."
                         value={searchText}
                         onChange={e => setSearchText(e.target.value)}
@@ -402,32 +440,53 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                 </div>
                 <button
                     onClick={fetchLogs}
-                    className="text-teal-600 hover:text-teal-800 font-medium text-xs flex items-center gap-1"
+                    className="text-brand-600 hover:text-brand-800 font-medium text-xs flex items-center gap-1"
                 >
-                    🔄 Refresh
+                    <LuRefreshCw className="ah-icon" aria-hidden="true" /> Refresh
                 </button>
             </div>
 
             {/* Table */}
-            <div className="bg-teal-50/95 rounded-lg shadow-sm border border-gray-200 overflow-hidden max-h-[calc(100vh-310px)] pb-16">
-                <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-370px)]">
+            <div className="ah-card">
+                <div ref={tableWrap.ref} className={tableWrap.className}>
                     <Table
                     className="attendance-logs-table"
                     dataSource={logs}
                     columns={columns}
                     rowKey="id"
-                    pagination={{
-                        ...pagination,
-                        showSizeChanger: true,
-                        pageSizeOptions: ['10', '20', '50'],
-                        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    }}
+                    pagination={false}
                     loading={loading}
                     onChange={handleTableChange}
                     size="small"
+                    onRow={(record) => ({
+                        // Clicking a log shows its capture times and snapshots;
+                        // clicks on its controls (and their popups) do their own thing
+                        onClick: (e) => {
+                            if (isEditing(record)) return;
+                            if (e.target.closest('button, a, input, .ant-select, .ant-picker, .ant-popover')) return;
+                            setDetailRecord(record);
+                        },
+                        className: 'cursor-pointer',
+                    })}
                 />
                 </div>
+                <PaginationBar
+                    page={pagination.current}
+                    pageSize={pagination.pageSize}
+                    total={pagination.total}
+                    onPageChange={(current) => setPagination((prev) => ({ ...prev, current }))}
+                    onPageSizeChange={(pageSize) => setPagination((prev) => ({ ...prev, current: 1, pageSize }))}
+                    pageSizeOptions={[10, 20, 50]}
+                    itemLabel="attendance logs"
+                />
             </div>
+
+            <AttendanceLogDetail
+                record={detailRecord}
+                open={!!detailRecord}
+                onClose={() => setDetailRecord(null)}
+                onDeleted={fetchLogs}
+            />
         </div>
     );
 };

@@ -4,6 +4,7 @@
  */
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { authAPI } from '../services/api';
+import { getRoleKey } from '../utils/dashboardRoute';
 
 const AuthContext = createContext(null);
 
@@ -93,8 +94,13 @@ export const AuthProvider = ({ children }) => {
             saveUserData(userData);
           }
         } catch (error) {
-          // Token might be expired, try to refresh
-          await refreshToken();
+          // Token might be expired, try to refresh. refreshToken() clears the
+          // session on failure; swallow the error so loading still finishes.
+          try {
+            await refreshToken();
+          } catch {
+            /* signed out */
+          }
         }
       }
 
@@ -115,12 +121,6 @@ export const AuthProvider = ({ children }) => {
         // Save tokens and user data
         saveTokens(access_token, refresh_token);
         saveUserData(userData);
-        
-        console.log('--- Dev Login Success ---');
-        console.log('User:', userData.username);
-        console.log('Role:', userData.role?.name || userData.role);
-        console.log('Permissions:', userData.role?.permissions || 'None');
-        console.log('--------------------------');
         
         setUser(userData);
         setIsAuthenticated(true);
@@ -200,8 +200,8 @@ export const AuthProvider = ({ children }) => {
   const getDefaultRoute = () => {
     if (!user || !user.role) return '/';
     
-    // Use role.id first, then fallback to role.name
-    const roleName = user.role.id || user.role.name || user.role;
+    // role.id may be a UUID; getRoleKey picks the field holding the role key
+    const roleName = getRoleKey(user);
     console.log('Determining default route for role:', {roleName, userRole: user.role});
     switch (roleName) {
       case 'super_admin':

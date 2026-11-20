@@ -6,6 +6,10 @@ import {
 } from '../../../services/organizationsService';
 import Loader from '../../common/Loader';
 import { useToast } from '../../../contexts/ToastContext';
+import { DoorOpen as LuDoorOpen, Footprints as LuFootprints, MapPin as LuMapPin, Plus as LuPlus, RefreshCw as LuRefreshCw } from 'lucide-react';
+import PaginationBar from '../../common/PaginationBar';
+import usePagination from '../../common/usePagination';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -32,7 +36,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
       setLocations(response.data?.items || []);
     } catch (error) {
       console.error('Error fetching locations:', error);
-      showError(error.response?.data?.message || 'Failed to load locations');
+      showError(error.response?.data?.message || 'Could not load your sites and areas. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -64,11 +68,11 @@ const OrganizationLocations = ({ organizationId, organization }) => {
 
     try {
       await locationsService.delete(locationId, false);
-      success('Location deleted successfully');
+      success('Removed');
       fetchLocations();
     } catch (error) {
       console.error('Error deleting location:', error);
-      showError(error.response?.data?.message || 'Failed to delete location');
+      showError(error.response?.data?.message || 'Could not remove this. Please try again.');
     }
   };
 
@@ -80,11 +84,11 @@ const OrganizationLocations = ({ organizationId, organization }) => {
       await locationsService.update(location.id, {
         is_active: !location.is_active,
       });
-      success(`Location ${location.is_active ? 'disabled' : 'enabled'} successfully`);
+      success(`Switched ${location.is_active ? 'off' : 'on'}`);
       fetchLocations();
     } catch (error) {
       console.error('Error updating location status:', error);
-      showError(error.response?.data?.message || 'Failed to update location status');
+      showError(error.response?.data?.message || 'Could not change this. Please try again.');
     }
   };
 
@@ -97,10 +101,10 @@ const OrganizationLocations = ({ organizationId, organization }) => {
 
       if (editingLocation) {
         await locationsService.update(editingLocation.id, payload);
-        success('Location updated successfully');
+        success('Changes saved');
       } else {
         await locationsService.create(payload);
-        success('Location created successfully');
+        success('Added');
       }
 
       setShowModal(false);
@@ -108,7 +112,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
       fetchLocations();
     } catch (error) {
       console.error('Error saving location:', error);
-      showError(error.response?.data?.message || 'Failed to save location');
+      showError(error.response?.data?.message || 'Could not save. Please check the details and try again.');
     }
   };
 
@@ -121,6 +125,12 @@ const OrganizationLocations = ({ organizationId, organization }) => {
     const matchesType = filterType === 'all' || loc.location_type === filterType;
     return matchesSearch && matchesStatus && matchesType;
   });
+
+  const { page, setPage, pageSize, setPageSize, total: locationTotal, offset, pageItems: pagedLocations } = usePagination(filteredLocations, {
+    initialPageSize: 25,
+    resetKey: `${searchTerm}|${filterStatus}|${filterType}`,
+  });
+  const tableWrap = useStickyTableHead();
 
   const handleHeaderFilterChange = (value) => {
     setHeaderFilter(value);
@@ -157,18 +167,18 @@ const OrganizationLocations = ({ organizationId, organization }) => {
 
   const getLocationTypeIcon = (type) => {
     const icons = {
-      [LOCATION_TYPES.ENTRY]: '🚪',
-      [LOCATION_TYPES.EXIT]: '🚶',
-      [LOCATION_TYPES.BOTH]: '🔄',
+      [LOCATION_TYPES.ENTRY]: <LuDoorOpen className="ah-icon" aria-hidden="true" />,
+      [LOCATION_TYPES.EXIT]: <LuFootprints className="ah-icon" aria-hidden="true" />,
+      [LOCATION_TYPES.BOTH]: <LuRefreshCw className="ah-icon" aria-hidden="true" />,
     };
-    return icons[type] || '📍';
+    return icons[type] || <LuMapPin className="ah-icon" aria-hidden="true" />;
   };
 
   const getLocationTypeBadge = (type) => {
     const config = {
       [LOCATION_TYPES.ENTRY]: { bg: 'bg-green-100', text: 'text-green-700', label: 'Entry' },
       [LOCATION_TYPES.EXIT]: { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Exit' },
-      [LOCATION_TYPES.BOTH]: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Both' },
+      [LOCATION_TYPES.BOTH]: { bg: 'bg-ink-100', text: 'text-ink-700', label: 'Entry & exit' },
     };
     const typeConfig = config[type] || config[LOCATION_TYPES.BOTH];
     return (
@@ -189,40 +199,40 @@ const OrganizationLocations = ({ organizationId, organization }) => {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="rounded-xl border border-teal-100/70 bg-gradient-to-r from-white via-teal-50/60 to-cyan-50/60 shadow-sm overflow-visible relative">
-        <div className="px-4 py-2.5 sm:px-5 sm:py-3 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between relative z-30">
+      <div className="ah-card overflow-visible relative">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between relative z-30">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 ring-1 ring-teal-200">
-                <svg className="w-4.5 h-4.5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
+                <svg className="w-[18px] h-[18px] text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10m-13 9h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v11a2 2 0 002 2z" />
                 </svg>
               </span>
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-                Location Management
+              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">
+                Sites &amp; Areas
               </h2>
             </div>
-            <p className="mt-1 text-xs sm:text-sm text-slate-600">
-              Manage entry and exit points with real-time location status.
+            <p className="mt-1 text-xs sm:text-sm text-ink-600">
+              The gates, floors and rooms your cameras watch. Add them here first, then place cameras in them.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 xl:justify-end w-full xl:w-auto">
             <div className="relative w-full sm:w-64 md:w-72">
-              <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-ink-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M16 10.5A5.5 5.5 0 115 10.5a5.5 5.5 0 0111 0z" />
               </svg>
               <input
                 type="text"
-                placeholder="Search by location name..."
+                placeholder="Search by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full h-10 pl-9 pr-3 text-sm border border-slate-300 rounded-lg bg-white hover:border-teal-300 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200 ease-out"
+                className="ah-input h-10 pl-9 pr-3"
               />
             </div>
 
             <div className="relative min-w-[180px]">
-              <svg className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-ink-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h18M6 10h12M10 16h4" />
               </svg>
               <Select
@@ -231,7 +241,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                 className="camera-filter-ant-select w-[190px]"
                 dropdownClassName="camera-filter-ant-dropdown"
                 suffixIcon={(
-                  <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 )}
@@ -240,16 +250,16 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                   { value: 'active', label: 'Active' },
                   { value: 'inactive', label: 'Inactive' },
                   { value: 'all_types', label: 'All Types' },
-                  { value: 'entry', label: 'Entry' },
-                  { value: 'exit', label: 'Exit' },
-                  { value: 'both', label: 'Both' },
+                  { value: 'entry', label: 'Entry points' },
+                  { value: 'exit', label: 'Exit points' },
+                  { value: 'both', label: 'Entry & exit' },
                 ]}
               />
             </div>
 
             <button
               onClick={handleCreateLocation}
-              className="px-4 py-2.5 text-sm rounded-lg font-semibold transition-all duration-200 ease-out border bg-teal-600 text-white border-teal-600 hover:bg-teal-700 hover:border-teal-700 hover:shadow-lg hover:-translate-y-0.5"
+              className="px-4 py-2.5 text-sm rounded-lg font-semibold transition-all duration-200 ease-out border bg-brand-600 text-white border-brand-600 hover:bg-brand-700 hover:border-brand-700 hover:shadow-lg hover:-translate-y-0.5"
             >
               <span className="inline-flex items-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -264,10 +274,10 @@ const OrganizationLocations = ({ organizationId, organization }) => {
 
       {/* Locations Table */}
       {filteredLocations.length === 0 ? (
-        <div className="text-center py-12 bg-teal-50 rounded-xl">
-          <div className="text-6xl mb-4">📍</div>
-          <h3 className="text-xl font-bold text-gray-900 mb-2">No locations found</h3>
-          <p className="text-gray-600 mb-6">
+        <div className="ah-card text-center py-14 px-6">
+          <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl"><LuMapPin className="ah-icon" aria-hidden="true" /></div>
+          <h3 className="text-base font-semibold text-fg mb-1">No sites or areas found</h3>
+          <p className="text-sm text-fg-muted mb-5">
             {searchTerm || filterStatus !== 'all' || filterType !== 'all'
               ? 'Try adjusting your search or filters'
               : 'Get started by adding your first location'}
@@ -275,37 +285,37 @@ const OrganizationLocations = ({ organizationId, organization }) => {
           {!searchTerm && filterStatus === 'all' && filterType === 'all' && (
             <button
               onClick={handleCreateLocation}
-              className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+              className="px-6 py-3 bg-brand-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
             >
-              ➕ Add Location
+              <LuPlus className="ah-icon" aria-hidden="true" /> Add Location
             </button>
           )}
         </div>
       ) : (
-        <div className="bg-teal-50/95 rounded-xl border border-gray-200 shadow-md overflow-hidden max-h-[60vh]">
-          <div className="overflow-x-auto overflow-y-auto max-h-[55vh]">
+        <div className="ah-card">
+          <div ref={tableWrap.ref} className={tableWrap.className}>
             <table className="min-w-full">
-              <thead className="bg-gradient-to-r from-teal-500/10 to-teal-500/10 border-b border-gray-200">
+              <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">S.No.</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Building</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Floor</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Area</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Cameras</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wide">Actions</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">#</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Type</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Building</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Floor</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Area</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Cameras</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredLocations.map((location, idx) => (
-                  <tr key={location.id} className="hover:bg-teal-500/5 transition-colors">
-                    <td className="px-4 py-3 text-gray-700 font-semibold">{idx + 1}</td>
+              <tbody className="divide-y divide-ink-100">
+                {pagedLocations.map((location, idx) => (
+                  <tr key={location.id} className="hover:bg-ink-50/70 transition-colors">
+                    <td className="px-4 py-3 text-ink-700 font-semibold">{offset + idx + 1}</td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900">{location.name}</div>
+                      <div className="font-semibold text-ink-900">{location.name}</div>
                       {location.description && (
-                        <div className="text-sm text-gray-600 truncate max-w-xs">{location.description}</div>
+                        <div className="text-sm text-ink-600 truncate max-w-xs">{location.description}</div>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -314,10 +324,10 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                         {getLocationTypeBadge(location.location_type)}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-700 font-medium">{location.building || '-'}</td>
-                    <td className="px-4 py-3 text-gray-700 font-medium">{location.floor || '-'}</td>
-                    <td className="px-4 py-3 text-gray-700 font-medium">{location.area || '-'}</td>
-                    <td className="px-4 py-3 text-teal-600 font-semibold">{location.camera_count || 0}</td>
+                    <td className="px-4 py-3 text-ink-700 font-medium">{location.building || '-'}</td>
+                    <td className="px-4 py-3 text-ink-700 font-medium">{location.floor || '-'}</td>
+                    <td className="px-4 py-3 text-ink-700 font-medium">{location.area || '-'}</td>
+                    <td className="px-4 py-3 text-brand-600 font-semibold">{location.camera_count || 0}</td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => handleToggleStatus(location)}
@@ -326,7 +336,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                             : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
                           }`}
                       >
-                        {location.is_active ? '✓ Enabled' : '⊘ Disabled'}
+                        {location.is_active ? 'Enabled' : '⊘ Disabled'}
                       </button>
                     </td>
                     <td className="px-4 py-3">
@@ -335,7 +345,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                           onClick={() => handleEditLocation(location)}
                           aria-label="Edit location"
                           title="Edit"
-                          className="p-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all"
+                          className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-fg-subtle hover:text-brand-600 hover:bg-brand-50 transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -345,7 +355,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                           onClick={() => handleDeleteLocation(location.id, location.name)}
                           aria-label="Delete location"
                           title="Delete"
-                          className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all"
+                          className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-fg-subtle hover:text-red-600 hover:bg-red-50 transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
@@ -358,14 +368,15 @@ const OrganizationLocations = ({ organizationId, organization }) => {
               </tbody>
             </table>
           </div>
+          <PaginationBar page={page} pageSize={pageSize} total={locationTotal} onPageChange={setPage} onPageSizeChange={setPageSize} itemLabel="sites & areas" />
         </div>
       )}
 
       {/* Create/Edit Modal */}
       <Modal
         title={
-          <div className="text-xl font-bold text-gray-900">
-            {editingLocation ? 'Edit Location' : 'Create New Location'}
+          <div className="text-xl font-bold text-ink-900">
+            {editingLocation ? 'Edit Site or Area' : 'Add a Site or Area'}
           </div>
         }
         open={showModal}
@@ -380,21 +391,21 @@ const OrganizationLocations = ({ organizationId, organization }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Form.Item
               name="name"
-              label="Location Name"
-              rules={[{ required: true, message: 'Please enter location name' }]}
+              label="Name"
+              rules={[{ required: true, message: 'Please enter a name' }]}
             >
               <Input placeholder="Main Gate" />
             </Form.Item>
 
             <Form.Item
               name="location_type"
-              label="Location Type"
-              rules={[{ required: true, message: 'Please select location type' }]}
+              label="What is it used for?"
+              rules={[{ required: true, message: 'Please choose one' }]}
             >
-              <Select placeholder="Select location type">
-                <Option value={LOCATION_TYPES.ENTRY}>🚪 Entry</Option>
-                <Option value={LOCATION_TYPES.EXIT}>🚶 Exit</Option>
-                <Option value={LOCATION_TYPES.BOTH}>🔄 Both</Option>
+              <Select placeholder="Choose one">
+                <Option value={LOCATION_TYPES.ENTRY}><LuDoorOpen className="ah-icon" aria-hidden="true" /> Entry point (people come in)</Option>
+                <Option value={LOCATION_TYPES.EXIT}><LuFootprints className="ah-icon" aria-hidden="true" /> Exit point (people leave)</Option>
+                <Option value={LOCATION_TYPES.BOTH}><LuRefreshCw className="ah-icon" aria-hidden="true" /> Both entry and exit</Option>
               </Select>
             </Form.Item>
 
@@ -406,14 +417,17 @@ const OrganizationLocations = ({ organizationId, organization }) => {
               <Input placeholder="Ground Floor" />
             </Form.Item>
 
-            <Form.Item name="area" label="Area/Zone">
+            <Form.Item name="area" label="Area or zone">
               <Input placeholder="Reception" />
             </Form.Item>
 
-            <Form.Item name="description" label="Description" className="md:col-span-2">
-              <TextArea rows={3} placeholder="Enter location description" />
+            <Form.Item name="description" label="Notes (optional)" className="md:col-span-2">
+              <TextArea rows={3} placeholder="Anything helpful, for example: next to the reception desk" />
             </Form.Item>
 
+            <details className="md:col-span-2 rounded-lg border border-ink-200 px-4 py-2">
+              <summary className="cursor-pointer text-sm font-medium text-fg-muted hover:text-fg">Map position (optional)</summary>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <Form.Item name="latitude" label="Latitude">
               <InputNumber className="w-full" placeholder="12.9716" step={0.000001} />
             </Form.Item>
@@ -421,9 +435,11 @@ const OrganizationLocations = ({ organizationId, organization }) => {
             <Form.Item name="longitude" label="Longitude">
               <InputNumber className="w-full" placeholder="77.5946" step={0.000001} />
             </Form.Item>
+              </div>
+            </details>
 
             {editingLocation && (
-              <Form.Item name="is_active" label="Location Enabled" valuePropName="checked" className="md:col-span-2">
+              <Form.Item name="is_active" label="Switched on" valuePropName="checked" className="md:col-span-2">
                 <Switch />
               </Form.Item>
             )}
@@ -436,15 +452,15 @@ const OrganizationLocations = ({ organizationId, organization }) => {
                 setShowModal(false);
                 form.resetFields();
               }}
-              className="px-6 py-2 bg-teal-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all font-semibold"
+              className="px-6 py-2 bg-brand-100 text-ink-700 rounded-lg hover:bg-ink-200 transition-all font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-gradient-to-r from-teal-600 to-teal-600 text-white rounded-lg hover:shadow-lg transition-all font-semibold"
+              className="px-6 py-2 bg-brand-600 text-white rounded-lg hover:shadow-lg transition-all font-semibold"
             >
-              {editingLocation ? 'Update Location' : 'Create Location'}
+              {editingLocation ? 'Save Changes' : 'Add'}
             </button>
           </div>
         </Form>

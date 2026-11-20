@@ -1,4 +1,5 @@
 from ..extensions import db
+from ..utils.url_safety import mask_url, safe_source_config
 from datetime import datetime
 import uuid
 
@@ -48,7 +49,7 @@ class Camera(db.Model):
     
     # Attendance Management Features
     attendance_enabled = db.Column(db.Boolean, default=True)  # Enable attendance tracking
-    visitor_tracking_enabled = db.Column(db.Boolean, default=False)  # Enable visitor management
+    visitor_tracking_enabled = db.Column(db.Boolean, default=True)  # Enable visitor management
     people_logs_enabled = db.Column(db.Boolean, default=True)  # Enable people coming/going logs
     
     # Attendance Management Type - defines primary purpose
@@ -61,12 +62,30 @@ class Camera(db.Model):
     auto_check_out_hours = db.Column(db.Integer, default=12)  # Auto check-out after X hours
     require_manual_approval = db.Column(db.Boolean, default=False)  # Require manual approval for entries
     notification_enabled = db.Column(db.Boolean, default=True)  # Send notifications for events
-    
+
+    # Live view in the web app
+    live_view_enabled = db.Column(db.Boolean, nullable=False, default=True)  # Feed can be watched in the UI
+    face_overlay_enabled = db.Column(db.Boolean, nullable=False, default=True)  # Draw detected faces on the feed
+    overlay_show_names = db.Column(db.Boolean, nullable=False, default=True)  # Label recognised faces with names
+    overlay_show_confidence = db.Column(db.Boolean, nullable=False, default=False)  # Show match scores
+
+    # Processing controls. is_active is the master switch: a disabled camera's stream isn't
+    # opened at all. While enabled, these turn off face detection (frames are still read for
+    # the preview and health check) or recognition (faces are detected but never matched,
+    # so no attendance / visitor events).
+    detection_enabled = db.Column(db.Boolean, nullable=False, default=True)
+    recognition_enabled = db.Column(db.Boolean, nullable=False, default=True)
+
     # Status and monitoring
     is_active = db.Column(db.Boolean, nullable=False, default=True)
-    last_heartbeat = db.Column(db.DateTime)  # Last time camera was active
-    status = db.Column(db.String(20), default="offline")  # online, offline, error
+    last_heartbeat = db.Column(db.DateTime)  # Last report from the camera manager
+    # Reported by the camera manager: connecting, online, disconnected, error, offline.
+    # The API derives the shown status from this plus live frame times (camera_runtime_service).
+    status = db.Column(db.String(20), default="offline")
+    status_changed_at = db.Column(db.DateTime)
     error_message = db.Column(db.Text)
+    last_frame_at = db.Column(db.DateTime)     # last frame read from the stream (persisted copy)
+    last_activity_at = db.Column(db.DateTime)  # last recognition event (attendance / visitor alert)
     
     # Audit timestamps
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
@@ -76,9 +95,11 @@ class Camera(db.Model):
     # Relationships
     presence_events = db.relationship("PresenceEvent", back_populates="camera")
     
-    # Unique constraint: org_id + name
+    # Names are unique per organization among non-deleted cameras (a deleted camera's
+    # name can be reused)
     __table_args__ = (
-        db.UniqueConstraint("organization_id", "name", name="uq_org_camera_name"),
+        db.Index("uq_org_camera_name_active", "organization_id", "name", unique=True,
+                 postgresql_where=db.text("deleted_at IS NULL")),
     )
 
     def to_dict(self, include_location=True):
@@ -90,8 +111,13 @@ class Camera(db.Model):
             "name": self.name,
             "camera_type": self.camera_type,
             "source_type": self.source_type,
-            "source_url": self.source_url,
-            "source_config": self.source_config,
+            # Credentials stay server-side; the pipeline reads the real URL via /api/internal
+            "source_url_masked": mask_url(self.source_url),
+            "source_config": safe_source_config(self.source_config),
+            "detection_enabled": self.detection_enabled,
+            "recognition_enabled": self.recognition_enabled,
+            "last_frame_at": self.last_frame_at.isoformat() if self.last_frame_at else None,
+            "last_activity_at": self.last_activity_at.isoformat() if self.last_activity_at else None,
             "fps": self.fps,
             "resolution": self.resolution,
             "confidence_threshold": self.confidence_threshold,
@@ -103,7 +129,10 @@ class Camera(db.Model):
             "auto_check_out_hours": self.auto_check_out_hours,
             "require_manual_approval": self.require_manual_approval,
             "notification_enabled": self.notification_enabled,
-            "liveness_check_enabled": self.liveness_check_enabled,
+            "live_view_enabled": self.live_view_enabled,
+            "face_overlay_enabled": self.face_overlay_enabled,
+            "overlay_show_names": self.overlay_show_names,
+            "overlay_show_confidence": self.overlay_show_confidence,
             "is_active": self.is_active,
             "status": self.status,
             "last_heartbeat": self.last_heartbeat.isoformat() if self.last_heartbeat else None,

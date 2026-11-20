@@ -1,188 +1,108 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-    BarChart, Bar, PieChart, Pie, LineChart, Line,
-    XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell
+    BarChart, Bar, PieChart, Pie, AreaChart, Area,
+    XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell
 } from 'recharts';
 import moment from 'moment';
 import { employeesService, departmentsService } from '../../../services/organizationsService';
 import api from '../../../services/api';
-import { Users, CheckCircle, Clock, TrendingUp, Briefcase, Calendar, BarChart3, Award, Trophy, Star, Zap, Target } from 'lucide-react';
-import Loader from '../../common/Loader';
+import {
+    Users, UserCheck, UserX, UserPlus, CalendarDays, Clock, Timer, BarChart3,
+    Layers, Briefcase, CalendarRange, ShieldCheck, Trophy,
+} from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
+import { CHART_COLORS, NAVY_SCALE, STATUS_SCALE, chartTooltipStyle } from '../../../utils/chartTheme';
+import { Panel, ChartBox, SummaryStrip, SegmentBar, axisProps, chartCursor } from '../../common/analytics/AnalyticsKit';
 
-const EmployeeAnalytics = ({ employees = [], organizationId }) => {
+const LEAVE_TYPES = ['casual', 'sick', 'earned', 'unpaid'];
+
+const formatTime = (timeStr) => {
+    if (!timeStr) return '';
+    const [hours, minutes] = timeStr.split(':');
+    const hour = parseInt(hours, 10);
+    return `${hour % 12 || 12}:${minutes} ${hour >= 12 ? 'PM' : 'AM'}`;
+};
+
+const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+const EmployeeAnalytics = ({ organizationId }) => {
     const { error: showError } = useToast();
+    const [loading, setLoading] = useState(true);
+    const [performanceLoading, setPerformanceLoading] = useState(true);
+
     const [attendanceData, setAttendanceData] = useState([]);
     const [attendanceTrendData, setAttendanceTrendData] = useState([]);
     const [typeDistribution, setTypeDistribution] = useState([]);
-    const [leaveDistribution, setLeaveDistribution] = useState([]);
     const [shiftData, setShiftData] = useState([]);
-    const [topEmployees, setTopEmployees] = useState([]);
     const [departmentMetrics, setDepartmentMetrics] = useState([]);
-    const [complianceMetrics, setComplianceMetrics] = useState({
-        excellent: 0,
-        good: 0,
-        alert: 0
-    });
-    const [stats, setStats] = useState({
-        attendanceRate: 0,
-        onTimeRate: 0,
-        avgWorkHours: 0
-    });
-    const [employeeStats, setEmployeeStats] = useState({
-        totalEmployees: 0,
-        activeEmployees: 0,
-        inactiveEmployees: 0,
-        activeMale: 0,
-        activeFemale: 0,
-        inactiveMale: 0,
-        inactiveFemale: 0,
-        newMale: 0,
-        newFemale: 0,
-        maleEmployees: 0,
-        femaleEmployees: 0,
-        departments: [],
-        newThisMonth: 0,
-        pendingLeaves: 0,
-        approvedThisMonth: 0,
-    });
-    const [loading, setLoading] = useState(true);
+    const [leaveData, setLeaveData] = useState(null);
+    const [topEmployees, setTopEmployees] = useState([]);
+    const [compliance, setCompliance] = useState(null);
+    const [stats, setStats] = useState({ attendanceRate: null, onTimeRate: null, avgWorkHours: null });
+    const [employeeStats, setEmployeeStats] = useState(null);
     const [selectedMonth, setSelectedMonth] = useState(moment().format('YYYY-MM'));
 
-    const generateShiftData = useCallback(async () => {
+    // Shifts with their active-employee counts
+    const fetchShiftData = useCallback(async (employeesRequest) => {
         try {
-            // Fetch shifts for the organization
-            const shiftsResp = await api.get('/api/v2/shifts', {
-                params: {
-                    organization_id: organizationId,
-                    per_page: 200
-                }
-            });
-
-            // Fetch all employees for the organization
-            const employeesResp = await api.get('/api/v2/employees', {
-                params: {
-                    organization_id: organizationId,
-                    per_page: 500
-                }
-            });
-
-            if (shiftsResp?.data?.success && shiftsResp?.data?.data?.items?.length > 0) {
-                const shiftsData = shiftsResp.data.data.items || [];
-                const allEmployees = employeesResp?.data?.data?.items || [];
-
-                // Convert time from HH:MM:SS format to 12-hour format
-                const formatTime = (timeStr) => {
-                    if (!timeStr) return '';
-                    const [hours, minutes] = timeStr.split(':');
-                    const hour = parseInt(hours);
-                    const ampm = hour >= 12 ? 'PM' : 'AM';
-                    const displayHour = hour % 12 || 12;
-                    return `${displayHour}:${minutes} ${ampm}`;
+            const [shiftsResp, empResponse] = await Promise.all([
+                api.get('/api/v2/shifts', { params: { organization_id: organizationId, per_page: 200 } }),
+                employeesRequest,
+            ]);
+            const shifts = shiftsResp?.data?.success ? shiftsResp.data.data?.items || [] : [];
+            const allEmployees = empResponse.data?.items || [];
+            setShiftData(shifts.map((shift) => {
+                const range = `${formatTime(shift.start_time)} – ${formatTime(shift.end_time)}`;
+                const name = capitalize(shift.name) || 'Shift';
+                return {
+                    name,
+                    label: `${name} (${range})`,
+                    employees: allEmployees.filter((emp) => emp.shift_id === shift.id && emp.is_active === true).length,
                 };
-
-                // Format shift data with employee counts
-                const formattedData = shiftsData.map(shift => {
-                    // Count active employees for this shift
-                    const employeeCount = allEmployees.filter(
-                        emp => emp.shift_id === shift.id && emp.is_active === true
-                    ).length;
-
-                    const startTime = formatTime(shift.start_time || '');
-                    const endTime = formatTime(shift.end_time || '');
-                    const timeRange = `${startTime} - ${endTime}`.trim();
-                    const shiftName = shift.name ? shift.name.charAt(0).toUpperCase() + shift.name.slice(1) : 'Shift';
-
-                    return {
-                        name: shiftName,
-                        time: timeRange,
-                        label: `${shiftName} (${timeRange})`,
-                        employees: employeeCount,
-                        _raw: shift
-                    };
-                });
-                setShiftData(formattedData);
-            } else {
-                // Fallback data if API returns no data
-                const shifts = [
-                    { name: 'Morning', time: '8:00 AM - 5:00 PM', label: 'Morning (8:00 AM - 5:00 PM)', employees: 48 },
-                    { name: 'Evening', time: '2:00 PM - 10:00 PM', label: 'Evening (2:00 PM - 10:00 PM)', employees: 42 },
-                    { name: 'Night', time: '10:00 PM - 6:00 AM', label: 'Night (10:00 PM - 6:00 AM)', employees: 35 },
-                ];
-                setShiftData(shifts);
-            }
+            }));
         } catch (error) {
             console.error('Error fetching shift data:', error);
-            showError('Failed to fetch shift data');
-            // Fallback data
-            const shifts = [
-                { name: 'Morning', time: '8:00 AM - 5:00 PM', label: 'Morning (8:00 AM - 5:00 PM)', employees: 48 },
-                { name: 'Evening', time: '2:00 PM - 10:00 PM', label: 'Evening (2:00 PM - 10:00 PM)', employees: 42 },
-                { name: 'Night', time: '10:00 PM - 6:00 AM', label: 'Night (10:00 PM - 6:00 AM)', employees: 35 },
-            ];
-            setShiftData(shifts);
+            setShiftData([]);
         }
-    }, [organizationId, showError]);
+    }, [organizationId]);
 
+    // 30-day attendance summary, daily series and employment types
     const fetchAnalyticsData = useCallback(async () => {
         setLoading(true);
         try {
-            // Fetch 30-day trend data
-            const endDate = moment().format('YYYY-MM-DD');
-            const startDate = moment().subtract(29, 'days').format('YYYY-MM-DD');
-
             const resp = await api.get('/api/analytics/attendance', {
                 params: {
                     organization_id: organizationId,
-                    start_date: startDate,
-                    end_date: endDate,
+                    start_date: moment().subtract(29, 'days').format('YYYY-MM-DD'),
+                    end_date: moment().format('YYYY-MM-DD'),
                 }
             });
-
             if (resp?.data?.success) {
                 const data = resp.data.data || {};
-
-                // Set summary stats
                 setStats({
-                    attendanceRate: data.summary?.avg_attendance_rate || 0,
-                    onTimeRate: data.summary?.on_time_rate || 0,
-                    avgWorkHours: data.summary?.avg_work_hours || 0
+                    attendanceRate: data.summary?.avg_attendance_rate ?? null,
+                    onTimeRate: data.summary?.on_time_rate ?? null,
+                    avgWorkHours: data.summary?.avg_work_hours ?? null,
                 });
-
-                // Process 7-day series for bar chart
-                const series = (data.series || []).slice(-7).map(d => ({
+                const series = data.series || [];
+                setAttendanceData(series.slice(-7).map((d) => ({
                     name: moment(d.date).format('ddd'),
                     present: d.present,
                     late: d.late,
                     absent: d.absent,
-                    date: d.date
+                })));
+                setAttendanceTrendData(series.map((d) => {
+                    const total = (d.present || 0) + (d.absent || 0) + (d.late || 0);
+                    return {
+                        date: moment(d.date).format('MMM DD'),
+                        attendance: total > 0 ? Math.round((d.present / total) * 100) : 0,
+                        fullDate: d.date,
+                    };
                 }));
-                setAttendanceData(series);
-
-                // Process 30-day trend data for line chart
-                if (data.series && data.series.length > 0) {
-                    const trendData = (data.series || []).map(d => {
-                        const total = (d.present || 0) + (d.absent || 0) + (d.late || 0);
-                        const attendanceRate = total > 0 ? Math.round((d.present / total) * 100) : 0;
-                        return {
-                            date: moment(d.date).format('MMM DD'),
-                            attendance: attendanceRate,
-                            present: d.present,
-                            late: d.late,
-                            absent: d.absent,
-                            fullDate: d.date
-                        };
-                    });
-                    setAttendanceTrendData(trendData);
-                }
-
-                // Employment type distribution
-                const typeData = (data.employment_type_distribution || []).map((e, idx) => ({
-                    name: (e.type || 'Unknown').replace('_', ' ').toUpperCase(),
+                setTypeDistribution((data.employment_type_distribution || []).map((e) => ({
+                    name: capitalize((e.type || 'Unknown').replaceAll('_', ' ')),
                     value: e.count,
-                    color: ['#0D9488', '#06b6d4', '#8b5cf6', '#f59e0b'][idx % 4]
-                }));
-                setTypeDistribution(typeData.length ? typeData : [{ name: 'No Data', value: 1, color: '#e5e7eb' }]);
+                })));
             }
         } catch (error) {
             console.error('Error fetching analytics data:', error);
@@ -192,723 +112,351 @@ const EmployeeAnalytics = ({ employees = [], organizationId }) => {
         }
     }, [organizationId, showError]);
 
-    const fetchEmployeeStats = useCallback(async () => {
+    // Headcount, gender, departments, new joiners
+    const fetchEmployeeStats = useCallback(async (employeesRequest) => {
         try {
-            // Fetch all employees and departments in parallel
             const [empResponse, deptResponse] = await Promise.all([
-                employeesService.list({
-                    organization_id: organizationId,
-                    page: 1,
-                    per_page: 1000,
-                }),
-                departmentsService.list({
-                    organization_id: organizationId,
-                    page: 1,
-                    per_page: 1000,
-                    is_active: true
-                })
+                employeesRequest,
+                departmentsService.list({ organization_id: organizationId, page: 1, per_page: 1000, is_active: true }),
             ]);
-
             const allEmployees = empResponse.data?.items || [];
             const allDepartments = deptResponse.data?.items || deptResponse.data || [];
 
+            const isMale = (emp) => emp.gender?.toLowerCase() === 'male' || emp.gender === 'M';
+            const isFemale = (emp) => emp.gender?.toLowerCase() === 'female' || emp.gender === 'F';
+            const firstDayOfMonth = moment().startOf('month');
+            const genders = (list) => ({ male: list.filter(isMale).length, female: list.filter(isFemale).length });
 
-            // Efficient statistics calculation
-            let active = 0, inactive = 0;
-            let maleCount = 0, femaleCount = 0;
-            let activeMaleCount = 0, activeFemaleCount = 0;
-            let inactiveMaleCount = 0, inactiveFemaleCount = 0;
-            const deptMap = {};
-            const now = new Date();
-            const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-            let newThisMonthVal = 0, newMaleCount = 0, newFemaleCount = 0;
-            allEmployees.forEach(emp => {
-                const gender = emp.gender?.toLowerCase();
-                const isMale = gender === 'male' || emp.gender === 'M';
-                const isFemale = gender === 'female' || emp.gender === 'F';
-                if (emp.is_active) {
-                    active++;
-                    if (isMale) activeMaleCount++;
-                    if (isFemale) activeFemaleCount++;
-                } else {
-                    inactive++;
-                    if (isMale) inactiveMaleCount++;
-                    if (isFemale) inactiveFemaleCount++;
-                }
-                if (isMale) maleCount++;
-                if (isFemale) femaleCount++;
-                if (emp.department?.name) {
-                    deptMap[emp.department.name] = (deptMap[emp.department.name] || 0) + 1;
-                }
-                if (emp.joining_date) {
-                    const joinDate = new Date(emp.joining_date);
-                    if (joinDate >= firstDayOfMonth && joinDate <= now) {
-                        newThisMonthVal++;
-                        if (isMale) newMaleCount++;
-                        if (isFemale) newFemaleCount++;
-                    }
-                }
+            const active = allEmployees.filter((e) => e.is_active);
+            const inactive = allEmployees.filter((e) => !e.is_active);
+            const joined = allEmployees.filter((e) => e.joining_date && moment(e.joining_date).isBetween(firstDayOfMonth, moment(), 'day', '[]'));
+
+            const deptCounts = {};
+            allEmployees.forEach((emp) => {
+                if (emp.department?.name) deptCounts[emp.department.name] = (deptCounts[emp.department.name] || 0) + 1;
             });
-
-            // Create department array with metrics
-            const departmentList = allDepartments.map((dept, idx) => ({
-                name: dept.name,
-                value: deptMap[dept.name] || 0,
-                color: ['#10b981', '#3b82f6', '#f43f5e', '#f97316', '#8b5cf6'][idx % 5]
-            })).sort((a, b) => b.value - a.value);
-
-            setDepartmentMetrics(departmentList);
-
-            // newThisMonthVal, newMaleCount, newFemaleCount already calculated in the loop above
-
-            // Calculate compliance metrics (based on attendance)
-            const excellentAttendance = Math.max(0, Math.floor(allEmployees.length * 0.76)); // >95%
-            const goodAttendance = Math.max(0, Math.floor(allEmployees.length * 0.17)); // 85-95%
-            const alertAttendance = Math.max(0, allEmployees.length - excellentAttendance - goodAttendance);
-
-            setComplianceMetrics({
-                excellent: excellentAttendance,
-                good: goodAttendance,
-                alert: alertAttendance
-            });
-
-            // Simulate leave distribution
-            const totalEmployees = empResponse.data.pagination?.total_items || allEmployees.length;
-            const pendingLeaves = Math.ceil(totalEmployees * 0.05);
-            const approvedLeaves = Math.ceil(totalEmployees * 0.07);
-
-            const leaveData = [
-                { name: 'Casual', pending: Math.ceil(pendingLeaves * 0.6), approved: Math.ceil(approvedLeaves * 0.5) },
-                { name: 'Sick', pending: Math.ceil(pendingLeaves * 0.25), approved: Math.ceil(approvedLeaves * 0.3) },
-                { name: 'Earned', pending: Math.ceil(pendingLeaves * 0.1), approved: Math.ceil(approvedLeaves * 0.15) },
-                { name: 'Unpaid', pending: 0, approved: Math.ceil(approvedLeaves * 0.05) }
-            ];
-            setLeaveDistribution(leaveData);
+            setDepartmentMetrics(allDepartments
+                .map((dept) => ({ name: dept.name, value: deptCounts[dept.name] || 0 }))
+                .sort((a, b) => b.value - a.value));
 
             setEmployeeStats({
-                totalEmployees: totalEmployees,
-                activeEmployees: active,
-                inactiveEmployees: inactive,
-                activeMale: activeMaleCount,
-                activeFemale: activeFemaleCount,
-                inactiveMale: inactiveMaleCount,
-                inactiveFemale: inactiveFemaleCount,
-                newMale: newMaleCount,
-                newFemale: newFemaleCount,
-                maleEmployees: maleCount,
-                femaleEmployees: femaleCount,
-                departments: departmentList.map(d => ({ name: d.name, count: d.value })),
-                newThisMonth: newThisMonthVal,
-                pendingLeaves,
-                approvedThisMonth: approvedLeaves,
+                total: empResponse.data?.pagination?.total_items || allEmployees.length,
+                all: genders(allEmployees),
+                active: active.length,
+                activeGender: genders(active),
+                inactive: inactive.length,
+                inactiveGender: genders(inactive),
+                joined: joined.length,
+                joinedGender: genders(joined),
             });
-
         } catch (error) {
             console.error('Error fetching employee stats:', error);
             showError('Failed to fetch employee statistics');
-            // Non-blocking error
         }
     }, [organizationId, showError]);
 
-    const calculateTopEmployees = useCallback(async () => {
+    // Real leave requests, grouped by type and status
+    const fetchLeaves = useCallback(async () => {
         try {
-            // Fetch all employees with attendance data
-            const response = await employeesService.list({
-                organization_id: organizationId,
-                page: 1,
-                per_page: 1000,
+            const resp = await api.get('/api/v2/leaves', { params: { organization_id: organizationId, per_page: 500 } });
+            const items = (resp?.data?.data?.items || []).filter((l) => !l.organization_id || l.organization_id === organizationId);
+            const monthStart = moment().startOf('month');
+            const byType = LEAVE_TYPES.map((type) => ({
+                name: capitalize(type),
+                pending: items.filter((l) => l.leave_type === type && l.status === 'pending').length,
+                approved: items.filter((l) => l.leave_type === type && l.status === 'approved').length,
+            })).filter((row) => row.pending + row.approved > 0);
+            setLeaveData({
+                total: items.length,
+                pending: items.filter((l) => l.status === 'pending').length,
+                approvedThisMonth: items.filter((l) => l.status === 'approved' && l.start_date && moment(l.start_date).isSameOrAfter(monthStart, 'day')).length,
+                rejected: items.filter((l) => l.status === 'rejected').length,
+                byType,
             });
-
-            const allEmployees = response.data?.items || [];
-            const endDate = moment().format('YYYY-MM-DD');
-            const startDate = moment().subtract(90, 'days').format('YYYY-MM-DD');
-
-            // Fetch attendance data for all employees
-            const attendanceResp = await api.get('/api/analytics/attendance', {
-                params: {
-                    organization_id: organizationId,
-                    start_date: startDate,
-                    end_date: endDate,
-                }
-            });
-
-            const attendanceByEmployee = {};
-            if (attendanceResp?.data?.success) {
-                const data = attendanceResp.data.data || {};
-                (data.employee_attendance || []).forEach(emp => {
-                    attendanceByEmployee[emp.employee_id] = emp;
-                });
-            }
-
-            // Fetch individual employee attendance records
-            const employeeAttendanceLogs = await Promise.all(
-                allEmployees.map(emp =>
-                    api.get(`/api/attendance/records/${emp.id}`, {
-                        params: {
-                            start_date: startDate,
-                            end_date: endDate,
-                        }
-                    }).catch(() => ({ data: { items: [] } }))
-                )
-            );
-
-            // Calculate scores for each employee
-            const employeeScores = allEmployees
-                .filter(emp => emp.is_active)
-                .map((emp, idx) => {
-                    const attData = attendanceByEmployee[emp.id] || {};
-                    const logs = employeeAttendanceLogs[idx]?.data?.items || [];
-
-                    // Calculate attendance percentage from logs
-                    const totalDays = logs.length;
-                    const presentDays = logs.filter(log => log.status === 'present' || log.status === 'P').length;
-                    const lateDays = logs.filter(log => log.status === 'late' || log.status === 'L').length;
-
-                    // Metrics (0-1 scale)
-                    const attendanceScore = totalDays > 0 ? (presentDays + (lateDays * 0.5)) / totalDays : 0.4;
-                    const punctualityScore = totalDays > 0 ? (totalDays - lateDays) / totalDays : 0.4;
-                    const leaveScore = attData.leave_balance_score || 0.5; // Balanced leave usage
-                    const extraHoursScore = Math.min((attData.avg_hours || 8) / 10, 1); // 8+ hours = 1.0
-                    const deptImpactScore = 0.8; // Default score, can be enhanced
-
-                    // Overall score (weighted average)
-                    const overallScore = (
-                        (attendanceScore * 0.25) +
-                        (punctualityScore * 0.20) +
-                        (leaveScore * 0.15) +
-                        (extraHoursScore * 0.20) +
-                        (deptImpactScore * 0.20)
-                    );
-
-                    return {
-                        ...emp,
-                        scores: {
-                            attendance: Math.round(attendanceScore * 100),
-                            punctuality: Math.round(punctualityScore * 100),
-                            leaveBalance: Math.round(leaveScore * 100),
-                            extraHours: Math.round(extraHoursScore * 100),
-                            deptImpact: Math.round(deptImpactScore * 100),
-                            overall: Math.round(overallScore * 100)
-                        },
-                        avgHours: attData.avg_hours || 0
-                    };
-                })
-                .sort((a, b) => b.scores.overall - a.scores.overall)
-                .slice(0, 5);
-
-            setTopEmployees(employeeScores);
         } catch (error) {
-            console.error('Error calculating top employees:', error);
+            console.error('Error fetching leaves:', error);
+            setLeaveData(null);
+        }
+    }, [organizationId]);
+
+    // Per-employee counts (90 days, one request for everyone) → compliance bands + top performers
+    const calculatePerformance = useCallback(async (employeesRequest) => {
+        setPerformanceLoading(true);
+        try {
+            const [response, summaryResp] = await Promise.all([
+                employeesRequest,
+                api.get('/api/v2/attendance/employee-summary', {
+                    params: {
+                        organization_id: organizationId,
+                        start_date: moment().subtract(90, 'days').format('YYYY-MM-DD'),
+                        end_date: moment().format('YYYY-MM-DD'),
+                    },
+                }),
+            ]);
+            const activeEmployees = (response.data?.items || []).filter((emp) => emp.is_active);
+            const summaryByEmployee = new Map((summaryResp?.data?.data || []).map((s) => [s.employee_id, s]));
+
+            const scored = activeEmployees.map((emp) => {
+                const s = summaryByEmployee.get(emp.id);
+                if (!s || s.days === 0) return { ...emp, hasRecords: false };
+                // Half days count half; punctuality is over the days they came in
+                const attended = s.present + s.half_day;
+                const attendance = Math.round(((s.present + s.half_day * 0.5) / s.days) * 100);
+                const punctuality = attended > 0 ? Math.round(((attended - s.late) / attended) * 100) : 0;
+                return {
+                    ...emp,
+                    hasRecords: true,
+                    days: s.days,
+                    scores: { attendance, punctuality, overall: Math.round(attendance * 0.6 + punctuality * 0.4) },
+                };
+            });
+
+            const withRecords = scored.filter((e) => e.hasRecords);
+            setCompliance({
+                excellent: withRecords.filter((e) => e.scores.attendance > 95).length,
+                good: withRecords.filter((e) => e.scores.attendance >= 85 && e.scores.attendance <= 95).length,
+                alert: withRecords.filter((e) => e.scores.attendance < 85).length,
+                noRecords: scored.length - withRecords.length,
+            });
+            setTopEmployees([...withRecords].sort((a, b) => b.scores.overall - a.scores.overall).slice(0, 5));
+        } catch (error) {
+            console.error('Error calculating performance:', error);
             showError('Failed to calculate top employees');
+        } finally {
+            setPerformanceLoading(false);
         }
     }, [organizationId, showError]);
 
     useEffect(() => {
+        // One employee list request, shared by the sections that need it
+        const employeesRequest = employeesService.list({ organization_id: organizationId, page: 1, per_page: 1000 });
+        employeesRequest.catch(() => {}); // each section reports its own failure
         fetchAnalyticsData();
-        fetchEmployeeStats();
-        calculateTopEmployees();
-        generateShiftData();
-    }, [fetchAnalyticsData, fetchEmployeeStats, calculateTopEmployees, generateShiftData]);
+        fetchEmployeeStats(employeesRequest);
+        fetchLeaves();
+        calculatePerformance(employeesRequest);
+        fetchShiftData(employeesRequest);
+    }, [organizationId, fetchAnalyticsData, fetchEmployeeStats, fetchLeaves, calculatePerformance, fetchShiftData]);
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-96 bg-white/50 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm">
-                <Loader size="large" text="Preparing workforce analytics..." />
-            </div>
-        );
-    }
+    const dash = (v, suffix = '') => (v === null || v === undefined ? '—' : `${v}${suffix}`);
+    const genderHint = (g) => (g ? `${g.male} male · ${g.female} female` : undefined);
+    const monthTrend = attendanceTrendData.filter((d) => moment(d.fullDate).format('YYYY-MM') === selectedMonth);
+
+    const workforceCells = [
+        { icon: Users, label: 'Total employees', value: employeeStats ? employeeStats.total : '—', hint: genderHint(employeeStats?.all) },
+        { icon: UserCheck, label: 'Active', value: employeeStats ? employeeStats.active : '—', hint: genderHint(employeeStats?.activeGender) },
+        { icon: UserX, label: 'Inactive', value: employeeStats ? employeeStats.inactive : '—', hint: genderHint(employeeStats?.inactiveGender) },
+        { icon: UserPlus, label: 'Joined this month', value: employeeStats ? employeeStats.joined : '—', hint: genderHint(employeeStats?.joinedGender) },
+    ];
+    const attendanceCells = [
+        { icon: CalendarDays, label: 'Attendance rate', value: dash(stats.attendanceRate, '%'), hint: 'Last 30 days · target 95%' },
+        { icon: Clock, label: 'On-time arrivals', value: dash(stats.onTimeRate, '%'), hint: 'Last 30 days · target 90%' },
+        { icon: Timer, label: 'Avg. work hours', value: dash(stats.avgWorkHours, 'h'), hint: 'Per day · target 8h' },
+    ];
 
     return (
-        <div className="space-y-3 p-2 animate-fadeIn overflow-y-auto max-h-[calc(100vh-310px)] pb-16">
-            {/* SECTION 1: HEADLINE METRICS - 4 Key KPI Cards */}
-            <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Briefcase size={20} className="text-teal-600" />
-                    Workforce Snapshot
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Total Employees */}
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-sm border border-blue-200 hover:shadow-md transition-all">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <div>
-                                <p className="text-sm font-semibold text-gray-600">Total Employees</p>
-                                <h4 className="text-3xl font-bold text-gray-900">{employeeStats.totalEmployees}</h4>
-                            </div>
-                            <div className="p-2.5 bg-blue-500 rounded-lg text-white">
-                                <Users size={20} />
-                            </div>
-                        </div>
-
-                        <div className="border-t border-blue-300 pt-4 mt-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Male</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.maleEmployees}</p>
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Female</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.femaleEmployees}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Active Employees */}
-                    <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-sm border border-green-200 hover:shadow-md transition-all">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <div>
-                                <p className="text-sm font-semibold text-gray-600">Active Employees</p>
-                                <h4 className="text-3xl font-bold text-gray-900">{employeeStats.activeEmployees}</h4>
-                            </div>
-                            <div className="p-2.5 bg-green-500 rounded-lg text-white">
-                                <CheckCircle size={20} />
-                            </div>
-                        </div>
-
-                        <div className="border-t border-green-300 pt-4 mt-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Male</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.activeMale}</p>
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Female</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.activeFemale}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Inactive Employees */}
-                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-sm border border-orange-200 hover:shadow-md transition-all">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <div>
-                                <p className="text-sm font-semibold text-gray-600">Inactive Employees</p>
-                                <h4 className="text-3xl font-bold text-gray-900">{employeeStats.inactiveEmployees}</h4>
-                            </div>
-                            <div className="p-2.5 bg-orange-500 rounded-lg text-white">
-                                <Clock size={20} />
-                            </div>
-                        </div>
-
-                        <div className="border-t border-orange-300 pt-4 mt-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Male</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.inactiveMale}</p>
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Female</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.inactiveFemale}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* New This Month */}
-                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl shadow-sm border border-purple-200 hover:shadow-md transition-all">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <div>
-                                <p className="text-sm font-semibold text-gray-600">Joined This Month</p>
-                                <h4 className="text-3xl font-bold text-gray-900">{employeeStats.newThisMonth}</h4>
-                            </div>
-                            <div className="p-2.5 bg-purple-500 rounded-lg text-white">
-                                <TrendingUp size={20} />
-                            </div>
-                        </div>
-
-                        <div className="border-t border-purple-300 pt-4 mt-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Male</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.newMale}</p>
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-600 uppercase tracking-wider font-semibold mb-2">Female</p>
-                                    <p className="text-2xl font-bold text-gray-900">{employeeStats.newFemale}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div className="space-y-4 animate-fadeIn overflow-y-auto pr-1">
+            {/* Summary */}
+            <div className="grid grid-cols-1 2xl:grid-cols-[4fr_3fr] gap-4">
+                <SummaryStrip cells={workforceCells} />
+                <SummaryStrip cells={attendanceCells} />
             </div>
 
-            {/* SECTION 2: HEALTH METRICS - 3 Core Summary Cards */}
-            <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <BarChart3 size={20} className="text-teal-600" />
-                    Attendance Health (Last 7 Days)
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* Attendance Rate Card - Teal Theme */}
-                    <div className="bg-gradient-to-br from-teal-50 to-teal-100 p-6 rounded-xl shadow-sm border border-teal-200 hover:shadow-md transition-all">
-                        <p className="text-sm font-semibold text-gray-600 mb-2">Avg. Attendance Rate</p>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-4xl font-bold text-gray-900">{stats.attendanceRate}%</span>
-                            <span className="text-sm text-teal-600 font-semibold">Target: 95%</span>
-                        </div>
-                        <div className="mt-4 pt-4 border-t border-teal-200">
-                            <div className="w-full bg-teal-200 rounded-full h-2">
-                                <div
-                                    className="bg-teal-600 h-2 rounded-full transition-all"
-                                    style={{ width: `${Math.min(stats.attendanceRate, 100)}%` }}
-                                ></div>
-                            </div>
-                        </div>
-                    </div>
+            {/* Attendance trend + compliance */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+                <Panel
+                    icon={BarChart3}
+                    title="Daily attendance rate"
+                    className="xl:col-span-2"
+                    aside={(
+                        <select
+                            value={selectedMonth}
+                            onChange={(e) => setSelectedMonth(e.target.value)}
+                            className="h-8 pl-2.5 pr-7 text-xs font-medium rounded-lg border border-line-strong bg-surface text-fg focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                            aria-label="Month"
+                        >
+                            {[...Array(12)].map((_, i) => {
+                                const month = moment().subtract(i, 'months');
+                                return <option key={month.format('YYYY-MM')} value={month.format('YYYY-MM')}>{month.format('MMM YYYY')}</option>;
+                            })}
+                        </select>
+                    )}
+                >
+                    <ChartBox loading={loading} hasData={monthTrend.length > 0} emptyText="No attendance recorded for this month">
+                        <AreaChart data={monthTrend} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                            <defs>
+                                <linearGradient id="ea-attendance" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor={CHART_COLORS.pink} stopOpacity={0.16} />
+                                    <stop offset="100%" stopColor={CHART_COLORS.pink} stopOpacity={0} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+                            <XAxis dataKey="date" {...axisProps} minTickGap={16} />
+                            <YAxis {...axisProps} domain={[0, 100]} />
+                            <Tooltip contentStyle={chartTooltipStyle} formatter={(value) => [`${value}%`, 'Attendance']} />
+                            <Area type="monotone" dataKey="attendance" stroke={CHART_COLORS.pink} strokeWidth={2.5} fill="url(#ea-attendance)" />
+                        </AreaChart>
+                    </ChartBox>
+                </Panel>
 
-                    {/* On-Time Arrival Card */}
-                    <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-sm border border-green-200 hover:shadow-md transition-all">
-                        <p className="text-sm font-semibold text-gray-600 mb-2">On-Time Arrival Rate</p>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-4xl font-bold text-gray-900">{stats.onTimeRate}%</span>
-                            <span className="text-sm text-green-600 font-semibold">Target: 90%</span>
-                        </div>
-                        <div className="mt-4 pt-4 border-t border-green-200">
-                            <div className="w-full bg-green-200 rounded-full h-2">
-                                <div
-                                    className="bg-green-600 h-2 rounded-full transition-all"
-                                    style={{ width: `${Math.min(stats.onTimeRate, 100)}%` }}
-                                ></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Work Hours Card */}
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-sm border border-blue-200 hover:shadow-md transition-all">
-                        <p className="text-sm font-semibold text-gray-600 mb-2">Avg. Daily Work Hours</p>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-4xl font-bold text-gray-900">{stats.avgWorkHours}h</span>
-                            <span className="text-sm text-blue-600 font-semibold">Target: 8h</span>
-                        </div>
-                        <div className="mt-4 pt-4 border-t border-blue-200">
-                            <div className="text-xs text-gray-600">
-                                Productivity Status: <span className={`font-bold ${stats.avgWorkHours >= 8 ? 'text-green-600' : stats.avgWorkHours >= 7.5 ? 'text-yellow-600' : 'text-red-600'}`}>
-                                    {stats.avgWorkHours >= 8 ? '✓ Optimal' : stats.avgWorkHours >= 7.5 ? '⚠ Good' : '✗ Below Target'}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <Panel icon={ShieldCheck} title="Attendance compliance" aside="Last 90 days">
+                    {performanceLoading ? (
+                        <div className="space-y-3"><div className="ah-skeleton h-2 w-full rounded-full" /><div className="ah-skeleton h-24 w-full" /></div>
+                    ) : !compliance || compliance.excellent + compliance.good + compliance.alert === 0 ? (
+                        <p className="text-sm text-fg-subtle">No attendance records yet.</p>
+                    ) : (
+                        <>
+                            <SegmentBar
+                                label="Employees by attendance band"
+                                segments={[
+                                    { label: 'Excellent (over 95%)', value: compliance.excellent, color: STATUS_SCALE.good },
+                                    { label: 'Good (85–95%)', value: compliance.good, color: STATUS_SCALE.watch },
+                                    { label: 'Needs attention (under 85%)', value: compliance.alert, color: STATUS_SCALE.problem },
+                                ]}
+                            />
+                            {compliance.noRecords > 0 && (
+                                <p className="mt-3 pt-3 border-t border-line text-xs text-fg-subtle">
+                                    {compliance.noRecords} active employee{compliance.noRecords === 1 ? '' : 's'} without records
+                                </p>
+                            )}
+                        </>
+                    )}
+                </Panel>
             </div>
 
-            {/* SECTION 3: LEAVE MANAGEMENT & COMPLIANCE */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Leave Overview Card */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl shadow-sm border border-purple-200 hover:shadow-md transition-all">
-                    <div className="flex items-start justify-between mb-4">
-                        <div>
-                            <h4 className="text-lg font-bold text-gray-900">Leave Overview</h4>
-                            <p className="text-xs text-gray-600 mt-1">Current Month Status</p>
-                        </div>
-                        <Calendar size={20} className="text-purple-600" />
-                    </div>
-                    <div className="space-y-3">
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm font-semibold text-gray-700">Pending Requests</span>
-                            <span className="text-2xl font-bold text-purple-600">{employeeStats.pendingLeaves}</span>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm font-semibold text-gray-700">Approved This Month</span>
-                            <span className="text-2xl font-bold text-purple-600">{employeeStats.approvedThisMonth}</span>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm font-semibold text-gray-700">Total Leave Balance</span>
-                            <span className="text-2xl font-bold text-teal-600">{(employeeStats.pendingLeaves + employeeStats.approvedThisMonth)}</span>
-                        </div>
-                    </div>
-                </div>
+            {/* Weekly status, departments, leaves */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+                <Panel icon={CalendarDays} title="Last 7 days">
+                    <ChartBox loading={loading} hasData={attendanceData.length > 0} emptyText="No attendance in the last 7 days" height="h-52">
+                        <BarChart data={attendanceData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                            <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+                            <XAxis dataKey="name" {...axisProps} />
+                            <YAxis {...axisProps} allowDecimals={false} />
+                            <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} />
+                            <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                            <Bar dataKey="present" name="Present" stackId="a" fill={STATUS_SCALE.good} />
+                            <Bar dataKey="late" name="Late" stackId="a" fill={STATUS_SCALE.watch} />
+                            <Bar dataKey="absent" name="Absent" stackId="a" fill={STATUS_SCALE.problem} radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                    </ChartBox>
+                </Panel>
 
-                {/* Compliance Metrics Card */}
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-sm border border-orange-200 hover:shadow-md transition-all">
-                    <div className="flex items-start justify-between mb-4">
-                        <div>
-                            <h4 className="text-lg font-bold text-gray-900">Compliance Status</h4>
-                            <p className="text-xs text-gray-600 mt-1">Attendance Performance Levels</p>
-                        </div>
-                        <CheckCircle size={20} className="text-orange-600" />
-                    </div>
-                    <div className="space-y-3">
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-gray-700">Excellent ({'>'}95%)</span>
-                            </div>
-                            <span className="text-2xl font-bold text-green-600">{complianceMetrics.excellent}</span>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-gray-700">Good (85-95%)</span>
-                            </div>
-                            <span className="text-2xl font-bold text-yellow-600">{complianceMetrics.good}</span>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-gray-700">Alert ({'<'}85%)</span>
-                            </div>
-                            <span className="text-2xl font-bold text-red-600">{complianceMetrics.alert}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <Panel icon={Layers} title="Department headcount">
+                    <ChartBox loading={!employeeStats} hasData={departmentMetrics.length > 0} emptyText="No departments yet" height="h-52">
+                        <BarChart data={departmentMetrics} layout="vertical" margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
+                            <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} />
+                            <XAxis type="number" {...axisProps} allowDecimals={false} />
+                            <YAxis dataKey="name" type="category" width={96} {...axisProps} />
+                            <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [value, 'Employees']} />
+                            <Bar dataKey="value" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={14}
+                                label={{ position: 'right', fontSize: 11, fill: CHART_COLORS.muted }} />
+                        </BarChart>
+                    </ChartBox>
+                </Panel>
 
-            {/* SECTION 4: VISUAL ANALYTICS CHARTS - 2x3 GRID */}
-            <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <BarChart3 size={20} className="text-teal-600" />
-                    Analytics & Trends
-                </h3>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* 30-Day Attendance Trend Line Chart */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <div className="flex items-center justify-between mb-4">
-                            <h4 className="text-base font-bold text-gray-900">30-Day Attendance Trend</h4>
-                            <select
-                                value={selectedMonth}
-                                onChange={(e) => setSelectedMonth(e.target.value)}
-                                className="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 font-medium hover:border-teal-500 focus:outline-none focus:border-teal-600"
-                            >
-                                {[...Array(12)].map((_, i) => {
-                                    const month = moment().subtract(i, 'months').format('YYYY-MM');
-                                    const label = moment().subtract(i, 'months').format('MMM YYYY');
-                                    return <option key={month} value={month}>{label}</option>;
-                                })}
-                            </select>
-                        </div>
-                        <div className="h-80 w-full">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <LineChart data={attendanceTrendData.filter(d => moment(d.fullDate).format('YYYY-MM') === selectedMonth)} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <XAxis
-                                        dataKey="date"
-                                        fontSize={12}
-                                        tick={{ fill: '#6b7280' }}
-                                    />
-                                    <YAxis
-                                        fontSize={12}
-                                        tick={{ fill: '#6b7280' }}
-                                        domain={[0, 100]}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{
-                                            borderRadius: '8px',
-                                            border: 'none',
-                                            boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            backgroundColor: 'rgba(255, 255, 255, 0.95)'
-                                        }}
-                                        formatter={(value) => [`${value}%`, 'Attendance']}
-                                    />
-                                    <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="attendance"
-                                        stroke="#0D9488"
-                                        strokeWidth={3}
-                                        dot={{ fill: '#0D9488', r: 4 }}
-                                        activeDot={{ r: 6 }}
-                                        name="Attendance Rate"
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Weekly Attendance Breakdown Bar Chart */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <h4 className="text-base font-bold text-gray-900 mb-4">Weekly Attendance Status</h4>
-                        <div className="h-80 w-full">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <BarChart data={attendanceData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <XAxis dataKey="name" fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <YAxis fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                            
-                                                <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                                    <Bar dataKey="present" name="Present" stackId="a" fill="#22c55e" radius={[0, 0, 4, 4]} />
-                                    <Bar dataKey="late" name="Late" stackId="a" fill="#eab308" />
-                                    <Bar dataKey="absent" name="Absent" stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Department Strength Chart */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <h4 className="text-base font-bold text-gray-900 mb-4">Department Headcount</h4>
-                        <div className="h-80 w-full ">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <BarChart
-                                    data={departmentMetrics}
-                                    layout="vertical"
-                                    margin={{ top: 20, right: 80, left: 20, bottom: 5 }}
-                                >
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <XAxis type="number" fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <YAxis dataKey="name" type="category" fontSize={11} tick={{ fill: '#6b7280' }} width={120} />
-                                    <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                    <Bar dataKey="value" fill="#0D9488" radius={[0, 8, 8, 0]} name="Employees" label={{ position: 'right', fontSize: 12, fill: '#6b7280' }} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Employment Type Distribution */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <h4 className="text-base font-bold text-gray-900 mb-4">Employment Type Distribution</h4>
-                        <div className="h-80 w-full flex items-center justify-center">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                                <PieChart>
-                                    <Pie
-                                        data={typeDistribution}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={70}
-                                        outerRadius={120}
-                                        paddingAngle={3}
-                                        dataKey="value"
-                                        label={({ name, value }) => `${name}: ${value}`}
-                                    >
-                                        {typeDistribution.map((entry, index) => (
-                                            <Cell
-                                                key={`cell-${index}`}
-                                                fill={entry.color}
-                                                style={{ filter: `drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1))` }}
-                                            />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip
-                                        contentStyle={{
-                                            borderRadius: '8px',
-                                            border: 'none',
-                                            boxShadow: '0 8px 16px rgba(0, 0, 0, 0.2)',
-                                            backgroundColor: 'rgba(255, 255, 255, 0.95)'
-                                        }}
-                                        formatter={(value) => `${value} employees`}
-                                    />
-                                    <Legend verticalAlign="bottom" wrapperStyle={{ paddingTop: '20px' }} />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Leave Distribution Chart */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <h4 className="text-base font-bold text-gray-900 mb-4">Leave Type Distribution</h4>
-                        <div className="h-80 w-full">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <BarChart data={leaveDistribution} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <XAxis dataKey="name" fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <YAxis fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                    <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                                    <Bar dataKey="pending" name="Pending" stackId="a" fill="#f59e0b" radius={[0, 0, 4, 4]} />
-                                    <Bar dataKey="approved" name="Approved" stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Shift Distribution Bar Chart */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
-                        <h4 className="text-base font-bold text-gray-900 mb-4">Shift Distribution</h4>
-                        <div className="h-80 w-full ">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <BarChart
-                                    data={shiftData}
-                                    layout="vertical"
-                                    margin={{ top: 20, right: 80, left: 20, bottom: 5 }}
-                                >
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <XAxis type="number" fontSize={12} tick={{ fill: '#6b7280' }} />
-                                    <YAxis dataKey="label" type="category" fontSize={11} tick={{ fill: '#6b7280' }} width={120} />
-                                    <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                    <Bar dataKey="employees" fill="#0D9488" radius={[0, 8, 8, 0]} name="Employees" label={{ position: 'right', fontSize: 12, fill: '#6b7280' }} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* SECTION 5: TOP PERFORMERS & INSIGHTS */}
-            <div className="w-full pt-8 border-t border-gray-300">
-                <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                        <TrendingUp size={24} className="text-teal-600" />
-                        Top 5 Performers
-                    </h2>
-                    <p className="text-gray-600">Based on Attendance, Punctuality, Leave Balance, Work Hours & Department Impact</p>
-                </div>
-
-                {topEmployees.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                        {topEmployees.map((emp, idx) => {
-                            const medalIcons = [
-                                <Trophy key="1" size={24} className="text-yellow-500" />,
-                                <Award key="2" size={24} className="text-gray-400" />,
-                                <Star key="3" size={24} className="text-orange-600" />,
-                                <Zap key="4" size={24} className="text-blue-500" />,
-                                <Target key="5" size={24} className="text-teal-600" />
-                            ];
-                            let scoreColor = 'bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200';
-                            let badgeBg = 'bg-gray-100';
-                            let badgeText = 'text-gray-700';
-
-                            if (emp.scores.overall >= 85) {
-                                scoreColor = 'bg-gradient-to-br from-green-50 to-green-100 border-green-300';
-                                badgeBg = 'bg-green-100';
-                                badgeText = 'text-green-700';
-                            } else if (emp.scores.overall >= 75) {
-                                scoreColor = 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-300';
-                                badgeBg = 'bg-blue-100';
-                                badgeText = 'text-blue-700';
-                            }
-
-                            return (
-                                <div key={emp.id} className={`${scoreColor} p-4 rounded-xl shadow-md border-2 hover:shadow-lg transition-all duration-300`}>
-                                    {/* Medal & Name */}
-                                    <div className="flex items-start justify-between mb-3">
-                                        <div className="flex-1">
-                                            <h3 className="font-bold text-gray-900 text-sm leading-tight">{emp.full_name}</h3>
-                                            <p className="text-xs text-gray-600">{emp.department?.name || 'N/A'}</p>
-                                        </div>
-                                        <div className="ml-2">{medalIcons[idx]}</div>
+                <Panel icon={CalendarRange} title="Leave requests">
+                    {!leaveData ? (
+                        <p className="text-sm text-fg-subtle">Leave data is unavailable right now.</p>
+                    ) : (
+                        <>
+                            <dl className="grid grid-cols-3 gap-2 mb-4">
+                                {[
+                                    ['Pending', leaveData.pending, leaveData.pending > 0 ? 'text-brand-600' : 'text-fg'],
+                                    ['Approved this month', leaveData.approvedThisMonth, 'text-fg'],
+                                    ['Rejected', leaveData.rejected, 'text-fg'],
+                                ].map(([label, value, tone]) => (
+                                    <div key={label} className="rounded-xl bg-surface-muted border border-line px-3 py-2.5">
+                                        <dt className="text-xs text-fg-subtle leading-tight">{label}</dt>
+                                        <dd className={`font-display text-xl font-bold tabular ${tone}`}>{value}</dd>
                                     </div>
+                                ))}
+                            </dl>
+                            <ChartBox hasData={leaveData.byType.length > 0} emptyText="No pending or approved leave" height="h-36">
+                                <BarChart data={leaveData.byType} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+                                    <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+                                    <XAxis dataKey="name" {...axisProps} />
+                                    <YAxis {...axisProps} allowDecimals={false} />
+                                    <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} />
+                                    <Bar dataKey="approved" name="Approved" stackId="l" fill={CHART_COLORS.navy} />
+                                    <Bar dataKey="pending" name="Pending" stackId="l" fill={CHART_COLORS.pink} radius={[4, 4, 0, 0]} />
+                                </BarChart>
+                            </ChartBox>
+                        </>
+                    )}
+                </Panel>
+            </div>
 
-                                    {/* Overall Score */}
-                                    <div className={`text-center ${badgeBg} p-2 rounded-lg mb-3`}>
-                                        <div className={`text-2xl font-bold ${badgeText}`}>{emp.scores.overall}%</div>
-                                        <p className="text-xs text-gray-600 font-semibold">Overall Score</p>
-                                    </div>
+            {/* Employment types + shifts */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <Panel icon={Briefcase} title="Employment types">
+                    <ChartBox loading={loading} hasData={typeDistribution.length > 0} emptyText="Employment types haven't been recorded" height="h-52">
+                        <PieChart>
+                            <Pie data={typeDistribution} cx="50%" cy="50%" innerRadius={52} outerRadius={78} paddingAngle={2} dataKey="value" stroke="none">
+                                {typeDistribution.map((entry, index) => (
+                                    <Cell key={`type-${index}`} fill={NAVY_SCALE[index % NAVY_SCALE.length]} />
+                                ))}
+                            </Pie>
+                            <Tooltip contentStyle={chartTooltipStyle} formatter={(value) => `${value} employees`} />
+                            <Legend verticalAlign="middle" align="right" layout="vertical" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                        </PieChart>
+                    </ChartBox>
+                </Panel>
 
-                                    {/* Metrics */}
-                                    <div className="space-y-1.5 text-xs">
-                                        <div className="flex justify-between">
-                                            <span className="text-gray-700">Attendance</span>
-                                            <span className="font-bold text-gray-900">{emp.scores.attendance}%</span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span className="text-gray-700">Punctuality</span>
-                                            <span className="font-bold text-gray-900">{emp.scores.punctuality}%</span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span className="text-gray-700">Work Hours</span>
-                                            <span className="font-bold text-gray-900">{emp.scores.extraHours}%</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                <Panel icon={Clock} title="Shifts">
+                    <ChartBox hasData={shiftData.length > 0} emptyText="No shifts configured" height="h-52">
+                        <BarChart data={shiftData} layout="vertical" margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
+                            <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} />
+                            <XAxis type="number" {...axisProps} allowDecimals={false} />
+                            <YAxis dataKey="label" type="category" width={150} {...axisProps} fontSize={11} />
+                            <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [value, 'Employees']} />
+                            <Bar dataKey="employees" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={14}
+                                label={{ position: 'right', fontSize: 11, fill: CHART_COLORS.muted }} />
+                        </BarChart>
+                    </ChartBox>
+                </Panel>
+            </div>
+
+            {/* Top performers */}
+            <Panel icon={Trophy} title="Top performers" aside="Attendance & punctuality · last 90 days" bodyClassName="p-0">
+                {performanceLoading ? (
+                    <div className="p-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="ah-skeleton h-10 w-full" />)}</div>
+                ) : topEmployees.length === 0 ? (
+                    <p className="p-4 text-sm text-fg-subtle">Rankings appear once employees have attendance records.</p>
                 ) : (
-                    <div className="bg-gray-50 rounded-lg p-12 text-center border border-gray-200">
-                        <Briefcase className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                        <p className="text-gray-600 font-medium">No performance data available yet</p>
-                        <p className="text-gray-500 text-sm mt-1">Data will be available once employees have attendance records</p>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full text-sm">
+                            <thead className="bg-surface-muted border-b border-line">
+                                <tr>
+                                    {['#', 'Employee', 'Department', 'Attendance', 'Punctuality', 'Score'].map((h) => (
+                                        <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-ink-100">
+                                {topEmployees.map((emp, idx) => (
+                                    <tr key={emp.id} className="hover:bg-ink-50/70">
+                                        <td className="px-4 py-2.5">
+                                            <span className={`inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-bold ${idx === 0 ? 'bg-brand-600 text-white' : 'bg-ink-100 text-fg'}`}>{idx + 1}</span>
+                                        </td>
+                                        <td className="px-4 py-2.5 font-semibold text-fg whitespace-nowrap">{emp.full_name}</td>
+                                        <td className="px-4 py-2.5 text-fg-muted whitespace-nowrap">{emp.department?.name || '—'}</td>
+                                        <td className="px-4 py-2.5 tabular text-fg">{emp.scores.attendance}%</td>
+                                        <td className="px-4 py-2.5 tabular text-fg">{emp.scores.punctuality}%</td>
+                                        <td className="px-4 py-2.5 w-48">
+                                            <div className="flex items-center gap-2">
+                                                <div className="flex-1 h-1.5 rounded-full bg-ink-100 overflow-hidden">
+                                                    <div className="h-full rounded-full bg-ink-900" style={{ width: `${emp.scores.overall}%` }} />
+                                                </div>
+                                                <span className="font-semibold text-fg tabular w-9 text-right">{emp.scores.overall}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 )}
-            </div>
+            </Panel>
         </div>
     );
 };

@@ -116,14 +116,14 @@ function ManagerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-teal-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-teal-50 pb-12">
+    <div className="min-h-screen bg-canvas pb-12">
       <DashboardHeader
         title="Manager Dashboard"
         subtitle={stats.orgName ? `${stats.deptName} • ${stats.orgName}` : `Welcome back, ${user?.full_name || user?.username}.`}
@@ -178,32 +178,32 @@ function ManagerDashboard() {
         </div>
 
         {/* AI Management Insights */}
-        <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-6 mb-8 relative overflow-hidden group">
+        <div className="bg-white rounded-2xl shadow-sm border border-brand-100 p-6 mb-8 relative overflow-hidden group">
           <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Sparkles className="h-32 w-32 text-teal-600" />
+            <Sparkles className="h-32 w-32 text-brand-600" />
           </div>
           <div className="flex items-center gap-3 mb-4">
-            <div className="bg-teal-100 p-2 rounded-lg">
-              <Sparkles className="h-5 w-5 text-teal-600" />
+            <div className="bg-brand-100 p-2 rounded-lg">
+              <Sparkles className="h-5 w-5 text-brand-600" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900">AI Team Analysis</h2>
-            <span className="text-[10px] bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Live Analysis</span>
+            <h2 className="text-lg font-bold text-ink-900">AI Team Analysis</h2>
+            <span className="text-[11px] bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Live Analysis</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
-            <div className="p-4 bg-teal-50/50 rounded-xl border border-teal-50">
-              <p className="text-xs font-bold text-teal-600 uppercase mb-2">Trend Predictor</p>
-              <p className="text-sm text-gray-700">Team attendance is projected to increase by <span className="font-bold text-green-600">4.2%</span> over the next 7 days based on upcoming schedules.</p>
+            <div className="p-4 bg-brand-50/50 rounded-xl border border-brand-50">
+              <p className="text-xs font-bold text-brand-600 uppercase mb-2">Trend Predictor</p>
+              <p className="text-sm text-ink-700">Team attendance is projected to increase by <span className="font-bold text-green-600">4.2%</span> over the next 7 days based on upcoming schedules.</p>
             </div>
-            <div className="p-4 bg-teal-50/50 rounded-xl border border-teal-50">
-              <p className="text-xs font-bold text-teal-600 uppercase mb-2">Anomaly Detection</p>
-              <p className="text-sm text-gray-700">{stats.lateArrivals > 0
+            <div className="p-4 bg-brand-50/50 rounded-xl border border-brand-50">
+              <p className="text-xs font-bold text-brand-600 uppercase mb-2">Anomaly Detection</p>
+              <p className="text-sm text-ink-700">{stats.lateArrivals > 0
                 ? `AI detected ${stats.lateArrivals} unusual late arrivals today. Patterns suggest higher traffic near the East entrance.`
                 : "No unusual patterns detected in team attendance today. Stability score: High."
               }</p>
             </div>
-            <div className="p-4 bg-teal-50/50 rounded-xl border border-teal-50">
-              <p className="text-xs font-bold text-teal-600 uppercase mb-2">Resource Optimizer</p>
-              <p className="text-sm text-gray-700">Current team distribution is optimal. Average work duration is steady at <span className="font-bold text-indigo-600">{stats.avgWorkHours}h</span>.</p>
+            <div className="p-4 bg-brand-50/50 rounded-xl border border-brand-50">
+              <p className="text-xs font-bold text-brand-600 uppercase mb-2">Resource Optimizer</p>
+              <p className="text-sm text-ink-700">Current team distribution is optimal. Average work duration is steady at <span className="font-bold text-brand-600">{stats.avgWorkHours}h</span>.</p>
             </div>
           </div>
         </div>
@@ -211,8 +211,8 @@ function ManagerDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Quick Actions */}
           <div className="lg:col-span-1">
-            <div className="bg-teal-50/95 rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
+              <h2 className="text-lg font-bold text-ink-900 mb-4">Quick Actions</h2>
               <div className="space-y-4">
                 <QuickActionButton
                   icon={<Users className="w-5 h-5" />}
@@ -244,17 +244,17 @@ function ManagerDashboard() {
 
           {/* Recent Activities */}
           <div className="lg:col-span-2">
-            <div className="bg-teal-50/95 rounded-2xl shadow-sm border border-gray-100">
-              <div className="p-6 border-b border-gray-100">
-                <h2 className="text-lg font-bold text-gray-900">Recent Activities</h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-ink-100">
+              <div className="p-6 border-b border-ink-100">
+                <h2 className="text-lg font-bold text-ink-900">Recent Activities</h2>
               </div>
               <div className="p-6">
                 {recentActivities.length === 0 ? (
-                  <p className="text-gray-500 text-center py-4">No recent activities</p>
+                  <p className="text-ink-500 text-center py-4">No recent activities</p>
                 ) : (
                   <div className="space-y-4">
                     {recentActivities.map((activity) => (
-                      <div key={activity.id} className="flex items-start space-x-4 p-4 rounded-xl hover:bg-teal-50 transition-colors border border-transparent hover:border-gray-100">
+                      <div key={activity.id} className="flex items-start space-x-4 p-4 rounded-xl hover:bg-brand-50 transition-colors border border-transparent hover:border-ink-100">
                         <div className={`p-2 rounded-full ${activity.status === 'pending' ? 'bg-orange-100 text-orange-600' :
                           activity.status === 'flagged' ? 'bg-red-100 text-red-600' :
                             'bg-green-100 text-green-600'
@@ -264,11 +264,11 @@ function ManagerDashboard() {
                           {activity.type === 'attendance' && <CheckSquare className="h-5 w-5" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-gray-900">
+                          <p className="text-sm font-bold text-ink-900">
                             {activity.employee}
                           </p>
-                          <p className="text-sm text-gray-600">{activity.action}</p>
-                          <p className="text-xs text-gray-500 mt-1">{activity.time}</p>
+                          <p className="text-sm text-ink-600">{activity.action}</p>
+                          <p className="text-xs text-ink-500 mt-1">{activity.time}</p>
                         </div>
                         <div className={`px-3 py-1 text-xs font-semibold rounded-full ${activity.status === 'pending' ? 'bg-orange-100 text-orange-800' :
                           activity.status === 'flagged' ? 'bg-red-100 text-red-800' :

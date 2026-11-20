@@ -18,6 +18,8 @@ from .alerts import (
     emit_visitor_checkin,
     emit_visitor_checkout
 )
+# Live camera view (registers its own handlers)
+from . import live_view  # noqa: F401
 
 __all__ = [
     'bp',

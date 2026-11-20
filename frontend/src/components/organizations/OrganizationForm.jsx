@@ -1,18 +1,25 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { message } from 'antd';
 import { organizationsService, ORGANIZATION_TYPES } from '../../services/organizationsService';
 import FeatureConfiguration from './FeatureConfiguration';
 import { getTimezoneOptionsWith, getBrowserTimezone } from '../../utils/timezones';
-import '../../styles/OrganizationForm.css';
+import { useTheme } from '../../contexts/ThemeContext';
+import { Plus, X, Check, Building2, Clock, Settings, Layers, ChevronDown, Mail, AlertCircle } from 'lucide-react';
+
+// Helper component to render dynamic icons
+const SectionIcon = ({ icon: Icon }) => <Icon className="w-5 h-5 text-brand-600" />;
 
 const OrganizationForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id: orgId } = useParams();
+  const { isDarkMode } = useTheme();
   const isEditMode = Boolean(orgId);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(isEditMode);
+  const [activeSection, setActiveSection] = useState(0);
+  const [showPlanDetails, setShowPlanDetails] = useState(false);
 
   // Helper function to determine navigation context
   const getNavigationPaths = useCallback(() => {
@@ -20,7 +27,7 @@ const OrganizationForm = () => {
 
     if (isAdminPanel) {
       return {
-        listPath: '/admin-panel/dashboard', // admin-panel goes back to dashboard
+        listPath: '/admin-panel/dashboard',
         detailPath: (id) => `/admin-panel/organizations/${id}`
       };
     } else {
@@ -42,7 +49,7 @@ const OrganizationForm = () => {
     working_hours: {
       start: '09:00',
       end: '18:00',
-      days: [1, 2, 3, 4, 5] // Monday to Friday
+      days: [1, 2, 3, 4, 5]
     },
     settings: {},
     enabled_features: {
@@ -57,29 +64,59 @@ const OrganizationForm = () => {
       video_search: false
     },
     subscription_plan: 'free'
-    // Note: is_active and subscription_tier are not supported on create
-    // Organizations are created as active by default
   });
 
   const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+
+  // Section definitions for progressive disclosure
+  const sections = useMemo(() => [
+    {
+      id: 'basic',
+      title: 'Basic Information',
+      description: 'Your organization&rsquo;s name, code, and type',
+      icon: Building2,
+      required: true,
+      fields: ['name', 'code', 'organization_type']
+    },
+    {
+      id: 'contact',
+      title: 'Contact Details',
+      description: 'Where people can reach you',
+      icon: Mail,
+      required: false,
+      fields: ['address', 'contact_email', 'contact_phone', 'website']
+    },
+    {
+      id: 'schedule',
+      title: 'Working Hours',
+      description: 'When your organization is open',
+      icon: Clock,
+      required: false,
+      fields: ['timezone', 'working_hours']
+    },
+    {
+      id: 'features',
+      title: 'Features & Plan',
+      description: 'Choose what you need — add more anytime',
+      icon: Settings,
+      required: true,
+      fields: ['subscription_plan', 'enabled_features']
+    }
+  ], []);
 
   // Auto-detect subscription plan based on enabled features
   const detectPlanFromFeatures = (enabledFeatures) => {
-    if (!enabledFeatures || typeof enabledFeatures !== 'object') {
-      return 'free';
-    }
+    if (!enabledFeatures || typeof enabledFeatures !== 'object') return 'free';
 
-    // Key features: Attendance, Visitor, LPR
     const keyFeatures = ['employee_attendance', 'visitor_management', 'access_control', 'lpr_integration'];
     const selectedKeyCount = keyFeatures.filter(k => enabledFeatures[k]).length;
-
-    // Enterprise features
     const hasEnterprise = enabledFeatures.video_search;
 
     if (hasEnterprise) return 'enterprise';
-    if (selectedKeyCount > 2) return 'professional'; // 3+ modules = Professional
-    if (selectedKeyCount === 2) return 'starter';     // 2 key features = Starter
-    return 'free';                                    // 1 (or 0) key feature = Free
+    if (selectedKeyCount > 2) return 'professional';
+    if (selectedKeyCount === 2) return 'starter';
+    return 'free';
   };
 
   // Load existing organization data for edit mode
@@ -91,7 +128,6 @@ const OrganizationForm = () => {
           const response = await organizationsService.getById(orgId);
           if (response.success) {
             const org = response.data;
-            // Auto-detect plan if not set
             const detectedPlan = org.subscription_plan || detectPlanFromFeatures(org.enabled_features || {});
 
             setFormData({
@@ -100,6 +136,7 @@ const OrganizationForm = () => {
               address: org.address || '',
               contact_email: org.contact_email || '',
               contact_phone: org.contact_phone || '',
+              website: org.website || '',
               organization_type: org.organization_type || ORGANIZATION_TYPES.OFFICE,
               timezone: org.timezone || 'Asia/Kolkata',
               working_hours: {
@@ -133,7 +170,6 @@ const OrganizationForm = () => {
           setInitialLoading(false);
         }
       };
-
       fetchOrganization();
     }
   }, [isEditMode, orgId, navigate, getNavigationPaths]);
@@ -144,7 +180,6 @@ const OrganizationForm = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    // Clear error for this field
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
@@ -153,17 +188,27 @@ const OrganizationForm = () => {
   const handleWorkingHoursChange = (field, value) => {
     setFormData(prev => ({
       ...prev,
-      working_hours: {
-        ...prev.working_hours,
-        [field]: value
-      }
+      working_hours: { ...prev.working_hours, [field]: value }
     }));
   };
 
+  const handleDayToggle = (dayValue) => {
+    setFormData(prev => {
+      const currentDays = prev.working_hours?.days || [];
+      const isChecked = currentDays.includes(dayValue);
+      return {
+        ...prev,
+        working_hours: {
+          ...prev.working_hours,
+          days: isChecked
+            ? currentDays.filter(d => d !== dayValue)
+            : [...currentDays, dayValue].sort()
+        }
+      };
+    });
+  };
+
   const handleSubscriptionPlanChange = (planId) => {
-    // Define available features per plan
-    // Every plan offers every module (any one, or any combination); plans only
-    // cap how many modules are on at once (see the limit below)
     const MODULE_KEYS = ['employee_attendance', 'visitor_management', 'access_control', 'lpr_integration'];
     const INCLUDED = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'];
     const PLAN_FEATURES = {
@@ -172,40 +217,29 @@ const OrganizationForm = () => {
       professional: [...MODULE_KEYS, ...INCLUDED],
       enterprise: [...MODULE_KEYS, ...INCLUDED, 'video_search']
     };
-
-    const availableFeatures = PLAN_FEATURES[planId] || [];
     const LOCKED_FEATURES = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search'];
 
-    // Update enabled features based on plan availability
+    const availableFeatures = PLAN_FEATURES[planId] || [];
     const allKeys = Array.from(new Set([...Object.keys(formData.enabled_features || {}), ...MODULE_KEYS]));
     const newEnabledFeatures = allKeys.reduce((acc, key) => {
-      // If feature is available in the new plan
       if (availableFeatures.includes(key)) {
-        // If it's a locked feature, force it to true
         if (LOCKED_FEATURES.includes(key)) {
           acc[key] = true;
         } else {
-          // Otherwise keep current state or default to true if it wasn't there before
           acc[key] = formData.enabled_features[key] !== undefined ? formData.enabled_features[key] : false;
         }
       } else {
-        acc[key] = false; // Disable unavailable features
+        acc[key] = false;
       }
       return acc;
     }, {});
 
-    // Special Logic: If downgrading to Starter/Free, we might need to trim key features
-    // Key features: Attendance, Visitor, LPR
     const KEY_FEATURES = MODULE_KEYS;
-
-    // Get currently enabled key features from the NEW set (which has already filtered by availability)
     const activeKeyFeatures = KEY_FEATURES.filter(k => newEnabledFeatures[k]);
-
     let limit = 1;
     if (planId === 'starter') limit = 2;
     if (planId === 'professional' || planId === 'enterprise') limit = KEY_FEATURES.length;
 
-    // If we have more than limit, disable the extras (keep the first N found)
     if (activeKeyFeatures.length > limit) {
       const featuresToKeep = activeKeyFeatures.slice(0, limit);
       KEY_FEATURES.forEach(k => {
@@ -222,12 +256,7 @@ const OrganizationForm = () => {
 
   const handleFeatureToggle = (featureName) => {
     const currentFeatures = formData.enabled_features || {};
-    const newEnabledFeatures = {
-      ...currentFeatures,
-      [featureName]: !currentFeatures[featureName]
-    };
-
-    // Auto-detect the appropriate plan based on enabled features
+    const newEnabledFeatures = { ...currentFeatures, [featureName]: !currentFeatures[featureName] };
     const detectedPlan = detectPlanFromFeatures(newEnabledFeatures);
 
     setFormData(prev => ({
@@ -257,21 +286,39 @@ const OrganizationForm = () => {
     }
 
     setErrors(newErrors);
+    // Mark all fields as touched to show errors
+    setTouched(Object.keys(newErrors).reduce((acc, key) => ({ ...acc, [key]: true }), {}));
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateSection = (sectionId) => {
+    const section = sections.find(s => s.id === sectionId);
+    if (!section) return true;
+    const newErrors = {};
+    section.fields.forEach(field => {
+      if (field === 'name' && !formData.name.trim()) newErrors.name = 'Organization name is required';
+      if (field === 'code' && !formData.code.trim()) newErrors.code = 'Organization code is required';
+      if (field === 'contact_email' && formData.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contact_email)) {
+        newErrors.contact_email = 'Invalid email format';
+      }
+    });
+    setErrors(prev => ({ ...prev, ...newErrors }));
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!validateForm()) {
       message.error('Please fix the errors in the form');
+      // Scroll to first error
+      const firstErrorField = document.querySelector('[aria-invalid="true"]');
+      firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
     try {
       setLoading(true);
       let response;
-
       if (isEditMode) {
         response = await organizationsService.update(orgId, formData);
         if (response.success) {
@@ -285,11 +332,8 @@ const OrganizationForm = () => {
           message.success('Organization created successfully');
           const { listPath, detailPath } = getNavigationPaths();
           const newOrgId = response.data?.id;
-          if (newOrgId) {
-            navigate(detailPath(newOrgId));
-          } else {
-            navigate(listPath);
-          }
+          if (newOrgId) navigate(detailPath(newOrgId));
+          else navigate(listPath);
         }
       }
     } catch (error) {
@@ -305,315 +349,404 @@ const OrganizationForm = () => {
     navigate(listPath);
   };
 
-  return (
-    <div className="bg-ink-50 py-8 h-screen overflow-y-auto">
-      {/* Header */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-600 rounded-2xl mb-4 shadow-lg">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-          </div>
-          <h1 className="text-4xl font-bold text-ink-900 mb-2">
-            {isEditMode ? 'Edit Organization' : 'Create New Organization'}
-          </h1>
-          <p className="text-lg text-ink-600">
-            {isEditMode ? 'Update organization details and feature configuration' : 'Fill in the details to create a new organization with custom features'}
+  const renderField = (fieldName, label, input, helpText, error, isRequired = false) => (
+    <div className="mb-5">
+      <label htmlFor={fieldName} className="ah-label flex items-center gap-1.5">
+        {label}
+        {isRequired && <span className="text-red-500" aria-hidden="true">*</span>}
+      </label>
+      <div className="relative">
+        {React.cloneElement(input, {
+          id: fieldName,
+          name: fieldName,
+          'aria-invalid': error ? 'true' : 'false',
+          'aria-describedby': error ? `${fieldName}-error` : helpText ? `${fieldName}-help` : undefined,
+          className: `ah-input ${error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : ''} ${touched[fieldName] && error ? '' : ''}`
+        })}
+        {error && touched[fieldName] && (
+          <p id={`${fieldName}-error`} className="ah-error" role="alert">
+            <AlertCircle className="w-3.5 h-3.5 inline-block mr-1" />
+            {error}
           </p>
+        )}
+        {helpText && !error && (
+          <p id={`${fieldName}-help`} className="ah-help">{helpText}</p>
+        )}
+      </div>
+    </div>
+  );
+
+  if (initialLoading) {
+    return (
+      <div className="bg-canvas py-16 min-h-screen flex items-center justify-center">
+        <div className="ah-card p-12 text-center max-w-md mx-auto">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
+          </div>
+          <h3 className="text-lg font-semibold text-ink-900 mb-2">Loading Organization</h3>
+          <p className="text-ink-600">Please wait while we fetch the organization details&hellip;</p>
         </div>
       </div>
+    );
+  }
 
-      {initialLoading ? (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl shadow-lg p-12 border border-ink-200 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
-            </div>
-            <h3 className="text-lg font-semibold text-ink-900 mb-2">Loading Organization</h3>
-            <p className="text-ink-600">Please wait while we fetch the organization details...</p>
+  return (
+    <div className="bg-canvas min-h-screen">
+      {/* Progress Header */}
+      <header className={`sticky top-0 z-40 border-b shadow-sm ${isDarkMode ? 'bg-ink-900/90 border-ink-700' : 'bg-white border-ink-200/60'}`}>
+        <div className="w-full lg:px-8 px-4 py-4">
+          {/* Progress Steps */}
+          <nav className="mb-4" aria-label="Form progress">
+            <ol className="flex items-center gap-0 overflow-x-auto pb-2 no-scrollbar">
+              {sections.map((section, index) => {
+                const stepBaseClass = `flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300 ${
+                  index < activeSection
+                    ? 'bg-green-100 text-green-700'
+                    : index === activeSection
+                    ? 'bg-brand-100 text-brand-700 shadow-sm'
+                    : index === activeSection + 1
+                    ? 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+                    : 'bg-ink-50 text-ink-400 cursor-not-allowed'
+                }`;
+                const stepDarkClass = isDarkMode ? 'dark:bg-ink-800' : '';
+                const stepClass = `${stepBaseClass} ${stepDarkClass}`.trim();
+
+                const indicatorBaseClass = `flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold flex-shrink-0 ${
+                  index < activeSection
+                    ? 'bg-green-600 text-white'
+                    : index === activeSection
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-ink-200 text-ink-500'
+                }`;
+
+                return (
+                  <li key={section.id} className="flex items-center shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (index <= activeSection + 1) setActiveSection(index);
+                      }}
+                      disabled={index > activeSection + 1}
+                      className={stepClass}
+                      aria-current={index === activeSection ? 'step' : undefined}
+                    >
+                      <span className={indicatorBaseClass}>
+                        {index < activeSection ? <Check className="w-4 h-4" /> : index + 1}
+                      </span>
+                      <span className="hidden sm:inline font-semibold whitespace-nowrap">{section.title}</span>
+                    </button>
+                    {index < sections.length - 1 && (
+                      <div className={`h-1.5 w-12 mx-2 flex-shrink-0 ${index < activeSection ? 'bg-green-200' : 'bg-ink-200'} rounded-full`} />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          {/* Title & Description */}
+          <div className="text-center mb-6">
+            <h1 className="font-display text-2xl font-bold text-ink-900 mb-1">
+              {isEditMode ? 'Edit Organization' : 'Create New Organization'}
+            </h1>
+            <p className="text-ink-600">
+              {isEditMode ? 'Update your organization&rsquo;s details and features' : 'Set up a new organization in a few quick steps'}
+            </p>
           </div>
         </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Basic Information */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-brand-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-ink-900">Basic Information</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-ink-700 mb-2">
-                  Organization Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.name
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
-                    }`}
-                  placeholder="Enter organization name"
-                  maxLength={255}
-                />
-                {errors.name && <span className="text-red-600 text-sm mt-1 block">{errors.name}</span>}
-              </div>
+      </header>
 
-              <div>
-                <label htmlFor="code" className="block text-sm font-semibold text-ink-700 mb-2">
-                  Organization Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="code"
-                  name="code"
-                  value={formData.code}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.code
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
-                    }`}
-                  placeholder="e.g., ORG001"
-                  maxLength={50}
-                />
-                {errors.code && <span className="text-red-600 text-sm mt-1 block">{errors.code}</span>}
-              </div>
-            </div>
+      <form onSubmit={handleSubmit} className="w-full lg:px-8 px-4 py-6">
+        <div className="max-w-3xl mx-auto">
+          {/* Current Section Content */}
+          <section className="ah-card animate-fade-in" aria-labelledby={`section-${sections[activeSection].id}`}>
+            <div className="p-6 lg:p-8">
+              <header className="mb-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center justify-center w-10 h-10 bg-brand-100 rounded-xl">
+                    <SectionIcon icon={sections[activeSection].icon} />
+                  </div>
+                  <div>
+                    <h2 id={`section-${sections[activeSection].id}`} className="font-display text-xl font-bold text-ink-900">
+                      {sections[activeSection].title}
+                    </h2>
+                    <p className="text-sm text-ink-600 mt-0.5">{sections[activeSection].description}</p>
+                  </div>
+                </div>
+              </header>
 
-            <div className="mt-6">
-              <label htmlFor="organization_type" className="block text-sm font-semibold text-ink-700 mb-2">Organization Type</label>
-              <select
-                id="organization_type"
-                name="organization_type"
-                value={formData.organization_type}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-all duration-300 focus:outline-none"
-              >
-                <option value={ORGANIZATION_TYPES.SCHOOL}>School</option>
-                <option value={ORGANIZATION_TYPES.OFFICE}>Office</option>
-                <option value={ORGANIZATION_TYPES.APARTMENT}>Apartment</option>
-                <option value={ORGANIZATION_TYPES.HOME}>Home</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Address Information */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-iris-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-ink-900">Address Information</h2>
-            </div>
-            <div>
-              <label htmlFor="address" className="block text-sm font-semibold text-ink-700 mb-2">Address</label>
-              <textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                rows="3"
-                placeholder="Enter complete address"
-                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-iris-500 focus:ring-2 focus:ring-iris-200 transition-all duration-300 focus:outline-none resize-none"
-              />
-            </div>
-          </div>
-
-          {/* Contact Information */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-ink-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-ink-800 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-ink-900">Contact Information</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="contact_phone" className="block text-sm font-semibold text-ink-700 mb-2">Contact Phone</label>
-                <input
-                  type="tel"
-                  id="contact_phone"
-                  name="contact_phone"
-                  value={formData.contact_phone}
-                  onChange={handleChange}
-                  placeholder="+91 1234567890"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-ink-500 focus:ring-2 focus:ring-ink-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="contact_email" className="block text-sm font-semibold text-ink-700 mb-2">Contact Email</label>
-                <input
-                  type="email"
-                  id="contact_email"
-                  name="contact_email"
-                  value={formData.contact_email}
-                  onChange={handleChange}
-                  placeholder="contact@example.com"
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.contact_email
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-ink-200 bg-white focus:border-ink-500 focus:ring-2 focus:ring-ink-200'
-                    }`}
-                />
-                {errors.contact_email && <span className="text-red-600 text-sm mt-1 block">{errors.contact_email}</span>}
-              </div>
-            </div>
-          </div>
-
-          {/* Working Hours */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-green-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-green-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-ink-900">Working Hours</h2>
-            </div>
-
-            <div className="mb-6">
-              <label htmlFor="timezone" className="block text-sm font-semibold text-ink-700 mb-2">Timezone</label>
-              <select
-                id="timezone"
-                name="timezone"
-                value={formData.timezone}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-              >
-                {getTimezoneOptionsWith(formData.timezone).map((tz) => (
-                  <option key={tz.value} value={tz.value}>{tz.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <label htmlFor="start_time" className="block text-sm font-semibold text-ink-700 mb-2">Start Time</label>
-                <input
-                  type="time"
-                  id="start_time"
-                  value={formData.working_hours.start}
-                  onChange={(e) => handleWorkingHoursChange('start', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="end_time" className="block text-sm font-semibold text-ink-700 mb-2">End Time</label>
-                <input
-                  type="time"
-                  id="end_time"
-                  value={formData.working_hours.end}
-                  onChange={(e) => handleWorkingHoursChange('end', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-ink-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-ink-700 mb-3">Working Days</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { value: 1, label: 'Monday' },
-                  { value: 2, label: 'Tuesday' },
-                  { value: 3, label: 'Wednesday' },
-                  { value: 4, label: 'Thursday' },
-                  { value: 5, label: 'Friday' },
-                  { value: 6, label: 'Saturday' },
-                  { value: 7, label: 'Sunday' },
-                ].map(day => (
-                  <label key={day.value} className="flex items-center gap-2 cursor-pointer group">
+              {/* Section Fields */}
+              {activeSection === 0 && (
+                // Basic Information
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {renderField('name', 'Organization Name', (
                     <input
-                      type="checkbox"
-                      checked={formData.working_hours?.days ? formData.working_hours.days.includes(day.value) : false}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setFormData(prev => ({
-                          ...prev,
-                          working_hours: {
-                            ...prev.working_hours,
-                            days: checked
-                              ? [...(prev.working_hours?.days || []), day.value].sort()
-                              : (prev.working_hours?.days || []).filter(d => d !== day.value)
-                          }
-                        }));
-                      }}
-                      className="w-5 h-5 rounded border-2 border-ink-300 accent-green-500 cursor-pointer"
+                      type="text"
+                      value={formData.name}
+                      onChange={handleChange}
+                      onBlur={() => setTouched(prev => ({ ...prev, name: true }))}
+                      placeholder="e.g., Acme Corporation"
+                      maxLength={255}
                     />
-                    <span className="text-sm text-ink-700 group-hover:text-ink-900">{day.label}</span>
-                  </label>
-                ))}
+                  ), 'This is how your organization will appear everywhere in the system', errors.name, true)}
+
+                  {renderField('code', 'Organization Code', (
+                    <input
+                      type="text"
+                      value={formData.code}
+                      onChange={handleChange}
+                      onBlur={() => setTouched(prev => ({ ...prev, code: true }))}
+                      placeholder="e.g., ACME001"
+                      maxLength={50}
+                    />
+                  ), 'A short code used internally (2-50 characters, letters and numbers)', errors.code, true)}
+
+                  <div className="md:col-span-2">
+                    {renderField('organization_type', 'Organization Type', (
+                      <select
+                        value={formData.organization_type}
+                        onChange={handleChange}
+                        className="ah-input"
+                      >
+                        <option value={ORGANIZATION_TYPES.OFFICE}>Office</option>
+                        <option value={ORGANIZATION_TYPES.SCHOOL}>School</option>
+                        <option value={ORGANIZATION_TYPES.APARTMENT}>Apartment Complex</option>
+                        <option value={ORGANIZATION_TYPES.HOME}>Home</option>
+                      </select>
+                    ), 'Helps us suggest the right default settings', errors.organization_type)}
+                  </div>
+                </div>
+              )}
+
+              {activeSection === 1 && (
+                // Contact Details
+                <div className="space-y-5">
+                  {renderField('address', 'Address', (
+                    <textarea
+                      value={formData.address}
+                      onChange={handleChange}
+                      onBlur={() => setTouched(prev => ({ ...prev, address: true }))}
+                      rows="3"
+                      placeholder="Enter the full street address, city, state, ZIP"
+                      className="ah-input resize-none"
+                    />
+                  ), 'Where your organization is physically located', errors.address)}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {renderField('contact_email', 'Contact Email', (
+                      <input
+                        type="email"
+                        value={formData.contact_email}
+                        onChange={handleChange}
+                        onBlur={() => setTouched(prev => ({ ...prev, contact_email: true }))}
+                        placeholder="contact@organization.com"
+                      />
+                    ), 'Main email for notifications and visitor communications', errors.contact_email)}
+
+                    {renderField('contact_phone', 'Contact Phone', (
+                      <input
+                        type="tel"
+                        value={formData.contact_phone}
+                        onChange={handleChange}
+                        placeholder="+91 1234567890"
+                      />
+                    ), 'Main phone number for the organization', errors.contact_phone)}
+
+                    {renderField('website', 'Website', (
+                      <input
+                        type="url"
+                        value={formData.website || ''}
+                        onChange={(e) => handleChange({ ...e, target: { ...e.target, name: 'website' } })}
+                        placeholder="https://example.com"
+                      />
+                    ), 'Your organization&rsquo;s website (optional)', errors.website)}
+                  </div>
+                </div>
+              )}
+
+              {activeSection === 2 && (
+                // Working Hours
+                <div className="space-y-5">
+                  {renderField('timezone', 'Time Zone', (
+                    <select
+                      value={formData.timezone}
+                      onChange={handleChange}
+                      className="ah-input"
+                    >
+                      {getTimezoneOptionsWith(formData.timezone).map((tz) => (
+                        <option key={tz.value} value={tz.value}>{tz.label}</option>
+                      ))}
+                    </select>
+                  ), 'All schedules and reports use this time zone', errors.timezone)}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {renderField('start_time', 'Opening Time', (
+                      <input
+                        type="time"
+                        value={formData.working_hours.start}
+                        onChange={(e) => handleWorkingHoursChange('start', e.target.value)}
+                        className="ah-input"
+                      />
+                    ), 'When your organization opens for the day', errors['working_hours.start'])}
+
+                    {renderField('end_time', 'Closing Time', (
+                      <input
+                        type="time"
+                        value={formData.working_hours.end}
+                        onChange={(e) => handleWorkingHoursChange('end', e.target.value)}
+                        className="ah-input"
+                      />
+                    ), 'When your organization closes for the day', errors['working_hours.end'])}
+                  </div>
+
+                  <div className="mb-5">
+                    <label className="ah-label">Working Days</label>
+                    <p className="ah-help mb-3">Select which days your organization is open</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {[
+                        { value: 1, label: 'Mon' }, { value: 2, label: 'Tue' },
+                        { value: 3, label: 'Wed' }, { value: 4, label: 'Thu' },
+                        { value: 5, label: 'Fri' }, { value: 6, label: 'Sat' },
+                        { value: 0, label: 'Sun' }
+                      ].map(day => (
+                        <label
+                          key={day.value}
+                          className={`flex items-center gap-2 cursor-pointer p-3 rounded-xl border-2 transition-all ${
+                            formData.working_hours?.days?.includes(day.value)
+                              ? 'border-brand-500 bg-brand-50 text-brand-700'
+                              : 'border-ink-200 hover:border-ink-300 text-ink-700'
+                          } ${isDarkMode ? 'dark:border-ink-700 dark:hover:border-brand-900' : ''}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={formData.working_hours?.days?.includes(day.value) || false}
+                            onChange={() => handleDayToggle(day.value)}
+                            className="w-4 h-4 rounded border-2 border-ink-300 accent-brand-600 cursor-pointer"
+                          />
+                          <span className="font-medium">{day.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeSection === 3 && (
+                // Features & Plan
+                <div className="space-y-6">
+                  {/* Subscription Plan */}
+                  <div className="p-4 bg-ink-50 border border-ink-200 rounded-xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-ink-800 flex items-center gap-2">
+                        <Layers className="w-5 h-5 text-brand-600" />
+                        Subscription Plan
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setShowPlanDetails(!showPlanDetails)}
+                        className="text-sm font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                      >
+                        {showPlanDetails ? 'Show less' : 'Compare plans'} <ChevronDown className={`w-4 h-4 transition-transform ${showPlanDetails ? 'rotate-180' : ''}`} />
+                      </button>
+                    </div>
+                    <p className="text-sm text-ink-600 mb-4">
+                      Choose a plan that fits your organization&rsquo;s size. You can change this anytime.
+                    </p>
+                    <FeatureConfiguration
+                      subscriptionPlan={formData.subscription_plan}
+                      enabledFeatures={formData.enabled_features}
+                      onPlanChange={handleSubscriptionPlanChange}
+                      onFeatureToggle={handleFeatureToggle}
+                      compact={!showPlanDetails}
+                    />
+                  </div>
+
+                  {/* Feature Selection */}
+                  <div>
+                    <h3 className="font-semibold text-ink-800 mb-2 flex items-center gap-2">
+                      <Settings className="w-5 h-5 text-brand-600" />
+                      Enabled Features
+                    </h3>
+                    <p className="text-sm text-ink-600 mb-4">
+                      Turn on the features you need. Each works on its own or together with others.
+                      <br />
+                      <strong>Free:</strong> 1 main feature &middot; <strong>Starter:</strong> 2 &middot; <strong>Professional/Enterprise:</strong> all
+                      <br />
+                      <span className="text-ink-500">(Analytics, cameras, locations & security alerts are included with every feature)</span>
+                    </p>
+                    <FeatureConfiguration
+                      subscriptionPlan={formData.subscription_plan}
+                      enabledFeatures={formData.enabled_features}
+                      onPlanChange={handleSubscriptionPlanChange}
+                      onFeatureToggle={handleFeatureToggle}
+                      showPlanSelector={false}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Navigation Buttons */}
+              <div className="flex flex-col sm:flex-row justify-end gap-3 mt-8 pt-6 border-t border-ink-200">
+                {activeSection > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      validateSection(sections[activeSection].id);
+                      setActiveSection(prev => prev - 1);
+                    }}
+                    className="px-6 py-3 rounded-xl border-2 border-ink-300 bg-white text-ink-700 font-semibold hover:bg-ink-50 hover:border-ink-400 transition-all shadow-sm hover:shadow-md"
+                  >
+                    <X className="w-4 h-4 mr-1" /> Back
+                  </button>
+                )}
+                {activeSection < sections.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateSection(sections[activeSection].id)) {
+                        setActiveSection(prev => prev + 1);
+                      }
+                    }}
+                    className="px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:shadow-lg hover:shadow-brand-400/30 transition-all flex items-center gap-2 justify-center"
+                  >
+                    Next <Plus className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:shadow-lg hover:shadow-brand-400/30 transition-all flex items-center gap-2 justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                        {isEditMode ? 'Saving&hellip;' : 'Creating&hellip;'}
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-5 h-5" />
+                        {isEditMode ? 'Save Changes' : 'Create Organization'}
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Feature Configuration */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 border border-ink-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-brand-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-brand-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-ink-900">Feature Configuration</h2>
-                <p className="text-sm text-ink-600 mt-1">Select features and subscription plan that best fits your needs</p>
-              </div>
-            </div>
-            <FeatureConfiguration
-              subscriptionPlan={formData.subscription_plan}
-              enabledFeatures={formData.enabled_features}
-              onPlanChange={handleSubscriptionPlanChange}
-              onFeatureToggle={handleFeatureToggle}
-            />
-          </div>
-
-          {/* Form Actions */}
-          <div className="flex flex-col sm:flex-row justify-end gap-4 mb-8">
+          {/* Cancel Link */}
+          <div className="text-center mt-6">
             <button
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="px-6 py-3 rounded-xl border-2 border-ink-300 bg-white text-ink-700 font-semibold hover:bg-ink-50 hover:border-ink-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+              className="text-sm font-medium text-ink-600 hover:text-ink-900 hover:underline disabled:opacity-50"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:shadow-lg hover:shadow-brand-400/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
-            >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  {isEditMode ? 'Updating...' : 'Creating...'}
-                </>
-              ) : (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  {isEditMode ? 'Update Organization' : 'Create Organization'}
-                </>
-              )}
+              Cancel &mdash; go back to the organization list
             </button>
           </div>
-        </form>
-      )}
+        </div>
+      </form>
     </div>
   );
 };

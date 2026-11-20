@@ -3,7 +3,8 @@ from flasgger import swag_from
 from ...extensions import db, bcrypt
 from ...models import UserDetails
 from ...middlewares import require_csrf, require_login
-from ...utils.decorators import permission_required
+from ...utils.decorators import permission_required, role_required
+from flask_jwt_extended import jwt_required
 from ...utils.audit import log_audit
 
 bp = Blueprint("users", __name__)
@@ -215,8 +216,8 @@ def create_user():
 
 # (Optional) List users for the Existing Users table
 @bp.get("/api/users")
-# @require_login
-# @require_role("Admin")
+@jwt_required()
+@role_required("super_admin")  # legacy routes were unauthenticated
 def list_users():
     """
     List all users (Admin only)
@@ -296,9 +297,8 @@ def list_users():
 
 
 @bp.put("/api/users/<int:user_id>")
-# @require_login
-# @require_role("Admin")
-# @require_csrf
+@jwt_required()
+@role_required("super_admin")  # legacy routes were unauthenticated
 def update_user(user_id):
     """
     Update user details (Admin only)
@@ -367,9 +367,8 @@ def update_user(user_id):
 
 
 @bp.patch("/api/users/<int:user_id>/password")
-# @require_login
-# @require_role("Admin")
-# @require_csrf
+@jwt_required()
+@role_required("super_admin")  # legacy routes were unauthenticated
 def change_password(user_id):
     """
     Change user password (Admin only)

@@ -9,14 +9,19 @@ import FloorLogs from './FloorLogs';
 import { useToast } from '../../../contexts/ToastContext';
 
 import './VisitorLogsList.css';
+import PaginationBar from '../../common/PaginationBar';
+import usePagination from '../../common/usePagination';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 /**
  * Visitor Management lists: currently checked-in visitors, and the floor log
  * (the unified log of employees, visitors and unrecognised people — see FloorLogs).
  */
-const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'logs', showTabs = true, modules }) => {
+const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'logs', showTabs = true, modules, onOpenEntryLog }) => {
   const { success, error: showError } = useToast();
   const [activeVisitors, setActiveVisitors] = useState([]);
+  const { page, setPage, pageSize, setPageSize, total: visitorTotal, offset, pageItems: pagedVisitors } = usePagination(activeVisitors, { initialPageSize: 25 });
+  const tableWrap = useStickyTableHead();
   const [loading, setLoading] = useState(true);
   const [selectedTab, setSelectedTab] = useState(selectedTabKey);
   const [checkingOutId, setCheckingOutId] = useState(null);
@@ -111,8 +116,8 @@ const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'log
       {showTabs && (
         <div className="flex bg-ink-100 p-1 rounded-lg w-fit">
           {[
-            { key: 'active', label: 'Active Visitors', icon: Users },
-            { key: 'logs', label: 'Floor Logs', icon: MapPin },
+            { key: 'active', label: 'Inside Now', icon: Users },
+            { key: 'logs', label: 'Visit History', icon: MapPin },
           ].map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -131,34 +136,35 @@ const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'log
 
       {/* ===== ACTIVE VISITORS TAB ===== */}
       {selectedTab === 'active' && (
-        <div className="overflow-x-auto ah-card max-h-[calc(100vh-310px)] overflow-y-auto pb-16">
+        <div className="ah-card">
           {loading ? (
             <div className="flex justify-center items-center py-12"><Loader size="large" /></div>
           ) : activeVisitors.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 text-ink-300 mx-auto mb-3" />
-              <p className="text-ink-600 font-semibold text-lg">No active visitors</p>
-              <p className="text-ink-500 text-sm mt-1">All visitors have checked out</p>
+              <p className="text-ink-600 font-semibold text-lg">No visitors inside right now</p>
+              <p className="text-ink-500 text-sm mt-1">Everyone has checked out.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <div ref={tableWrap.ref} className={tableWrap.className}>
               <table className="w-full">
                 <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                   <tr>
-                    {['S.No.', 'Name', 'Phone', 'Type', 'Purpose', 'Floor', 'Check-in Time', 'Host', 'Actions'].map((h) => (
+                    {['#', 'Name', 'Phone', 'Type', 'Reason', 'Going to', 'Arrived', 'Meeting', ''].map((h) => (
                       <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink-100">
-                  {activeVisitors.map((visitor, index) => (
+                  {pagedVisitors.map((visitor, index) => (
                     <tr key={visitor.history_id || visitor.id} className="hover:bg-ink-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm font-medium text-ink-700">{index + 1}</td>
+                      <td className="px-4 py-4 text-sm font-medium text-ink-700">{offset + index + 1}</td>
                       <td className="px-4 py-4 text-sm font-semibold text-ink-900">{visitorName(visitor.visitor_id, visitor.name)}</td>
                       <td className="px-4 py-4 text-sm text-ink-700">{visitor.phone}</td>
                       <td className="px-4 py-4">
-                        <span className="px-3 py-1 bg-ink-100 text-ink-700 rounded-full text-xs font-semibold">
-                          {visitor.visitor_type || 'Guest'}
+                        <span className="px-3 py-1 bg-ink-100 text-ink-700 rounded-full text-xs font-semibold capitalize">
+                          {(visitor.visitor_type || 'guest').replaceAll('_', ' ')}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-sm text-ink-700">{visitor.purpose_of_visit || '—'}</td>
@@ -195,13 +201,23 @@ const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'log
                 </tbody>
               </table>
             </div>
+            <PaginationBar page={page} pageSize={pageSize} total={visitorTotal} onPageChange={setPage} onPageSizeChange={setPageSize} itemLabel="visitors" />
+            </>
           )}
         </div>
       )}
 
       {/* ===== FLOOR LOGS TAB (unified) ===== */}
       {selectedTab === 'logs' && (
-        <FloorLogs organizationId={organizationId} modules={modules} key={refreshTrigger} />
+        <div className="space-y-3">
+          {typeof onOpenEntryLog === 'function' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted px-4 py-2.5 text-sm text-fg-muted">
+              <span>You are looking at visitors only. The Entry Log shows everyone: employees, visitors and unknown people.</span>
+              <button type="button" onClick={onOpenEntryLog} className="ah-btn ah-btn-secondary ah-btn-sm">Open the full Entry Log</button>
+            </div>
+          )}
+          <FloorLogs organizationId={organizationId} modules={modules} defaultPersonType="visitor" key={refreshTrigger} />
+        </div>
       )}
 
       <Modal

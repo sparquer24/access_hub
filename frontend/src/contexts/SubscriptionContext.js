@@ -14,8 +14,15 @@ export const SubscriptionProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [availablePlans, setAvailablePlans] = useState([]);
 
+  // Only admins may read subscription status; other roles would get a 403.
+  const roleName = String(typeof user?.role === 'string' ? user.role : user?.role?.name || '').toLowerCase();
+  const canReadSubscription = roleName === 'org_admin' || roleName === 'super_admin';
+
   const fetchSubscriptionStatus = useCallback(async () => {
-    if (!user?.organization_id) return;
+    if (!user?.organization_id || !canReadSubscription) {
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -27,7 +34,7 @@ export const SubscriptionProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [user?.organization_id]);
+  }, [user?.organization_id, canReadSubscription]);
 
   const fetchAvailablePlans = useCallback(async () => {
     try {

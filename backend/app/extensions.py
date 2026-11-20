@@ -5,7 +5,7 @@ from flask_socketio import SocketIO
 from flask_jwt_extended import JWTManager
 from flask_caching import Cache
 
-socketio = SocketIO(cors_allowed_origins="*")  # restrict in prod
+socketio = SocketIO()  # origins set in create_app (CORS_ORIGINS)
 
 db = SQLAlchemy()
 migrate = Migrate()

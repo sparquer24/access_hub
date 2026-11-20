@@ -186,14 +186,14 @@ export const OnSiteRoster = ({ organizationId }) => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Who Is On Site Now</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Who&apos;s Here Now</h2>
                 <span className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                   Live Roster
                 </span>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Real-time head count for facility management, security gate, and emergency evacuation.
-                Updated {moment(lastRefreshed).format('HH:mm:ss')}.
+                Everyone currently inside, employees and visitors. Handy as a head count in an emergency.
+                Last updated {moment(lastRefreshed).format('HH:mm:ss')}.
               </p>
             </div>
           </div>

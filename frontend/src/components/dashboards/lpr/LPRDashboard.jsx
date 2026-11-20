@@ -1,109 +1,197 @@
-import React from 'react';
-import DashboardHeader from '../../common/dashboard/DashboardHeader';
-import { useAuth } from '../../../contexts/AuthContext';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  Car, LogIn, ShieldAlert, Crown, Timer, Video, Search, ShieldCheck, PencilLine, LogOut as LuLogOut,
+} from 'lucide-react';
+import DashboardHeader from '../../common/dashboard/DashboardHeader';
+import StatCard from '../../common/dashboard/StatCard';
+import { Button, EmptyState } from '../../ui';
+import { useToast } from '../../../contexts/ToastContext';
+import { lprService } from '../../../services/lprService';
+import {
+  useLprContext, StatusBadge, Plate, NoOrganization, formatTime, fromNow, formatDuration, minutesOnSite,
+} from './lprShared';
+
+const REFRESH_MS = 30000;
 
 const LPRDashboard = () => {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { user, orgId, entryPath } = useLprContext();
+  const { success, error: showError } = useToast();
 
-    const handleLogout = async () => {
-        await logout();
-        navigate('/login');
-    };
+  const [stats, setStats] = useState(null);
+  const [onSite, setOnSite] = useState([]);
+  const [recent, setRecent] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [exitingId, setExitingId] = useState(null);
 
-    return (
-        <div className="min-h-screen bg-slate-50">
-            <DashboardHeader
-                title="LPR Dashboard"
-                user={user}
-                onLogout={handleLogout}
-            />
+  const load = useCallback(async (quiet = false) => {
+    if (!orgId) return;
+    if (!quiet) setRefreshing(true);
+    try {
+      const [s, site, rec] = await Promise.all([
+        lprService.getStats(orgId),
+        lprService.getLogs(orgId, { on_site: true, per_page: 8 }),
+        lprService.getLogs(orgId, { per_page: 8 }),
+      ]);
+      setStats(s.data?.data || null);
+      setOnSite(site.data?.data || []);
+      setRecent(rec.data?.data || []);
+    } catch (err) {
+      if (!quiet) showError(err.response?.data?.message || 'Could not load vehicle activity');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [orgId, showError]);
 
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-                <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">License Plate Recognition</h1>
-                        <p className="text-slate-600">Live monitoring and vehicle entry logs</p>
-                    </div>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => navigate('/org-admin/lpr/search')}
-                            className="px-4 py-2 bg-teal-50/95 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-50"
-                        >
-                            🔍 Smart Search
-                        </button>
-                        <button
-                            onClick={() => navigate('/org-admin/lpr/alerts')}
-                            className="px-4 py-2 bg-teal-50/95 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-50"
-                        >
-                            🛡️ Security Alerts
-                        </button>
-                    </div>
-                </div>
+  useEffect(() => {
+    load();
+    const t = setInterval(() => load(true), REFRESH_MS);
+    return () => clearInterval(t);
+  }, [load]);
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Live Feed Placeholder */}
-                    <div className="lg:col-span-2 bg-black rounded-2xl overflow-hidden shadow-lg aspect-video relative group">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="text-center">
-                                <div className="text-6xl mb-4">📹</div>
-                                <h3 className="text-white text-xl font-medium">Live Camera Feed</h3>
-                                <p className="text-slate-400">Gate 1 - Main Entrance</p>
-                            </div>
-                        </div>
-                        <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">
-                            LIVE
-                        </div>
-                    </div>
+  const markExit = async (log) => {
+    setExitingId(log.id);
+    try {
+      await lprService.processExit(orgId, log.id);
+      success(`${log.vehicle_number} marked as left`);
+      load(true);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not record exit');
+    } finally {
+      setExitingId(null);
+    }
+  };
 
-                    {/* Recent Entries */}
-                    <div className="bg-teal-50/95 rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col h-full">
-                        <div className="p-4 border-b border-slate-100 flex justify-between items-center">
-                            <h3 className="font-bold text-slate-900">Recent Entries</h3>
-                            <span className="text-xs text-teal-600 font-medium cursor-pointer">View All</span>
-                        </div>
-                        <div className="overflow-y-auto flex-1 p-2 space-y-2">
-                            {[1, 2, 3, 4, 5].map((item) => (
-                                <div key={item} className="flex items-center p-3 hover:bg-slate-50 rounded-xl transition-colors border border-transparent hover:border-slate-100">
-                                    <div className="w-12 h-12 bg-slate-200 rounded-lg mr-3 flex-shrink-0 overflow-hidden relative">
-                                        {/* Placeholder car image */}
-                                        <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-xs">IMG</div>
-                                    </div>
-                                    <div className="flex-1">
-                                        <div className="flex justify-between items-start">
-                                            <h4 className="font-mono font-bold text-slate-900">KA 0{item} AB 123{item}</h4>
-                                            <span className="text-xs text-slate-500">10:0{item} AM</span>
-                                        </div>
-                                        <p className="text-xs text-green-600 font-medium flex items-center gap-1">
-                                            <span>✔ Allowed</span>
-                                            <span className="text-slate-400">•</span>
-                                            <span className="text-slate-500">Employee</span>
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+  const gateEntry = () => entryPath && navigate(entryPath);
 
-                {/* Stats Row */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-                    {[
-                        { label: 'Total Entries Today', value: '142', color: 'blue' },
-                        { label: 'Unique Vehicles', value: '89', color: 'purple' },
-                        { label: 'Security Alerts', value: '0', color: 'green' },
-                        { label: 'Blacklisted Attempts', value: '0', color: 'red' },
-                    ].map((stat, idx) => (
-                        <div key={idx} className="bg-teal-50/95 p-4 rounded-xl border border-slate-200 shadow-sm">
-                            <p className="text-slate-500 text-sm font-medium">{stat.label}</p>
-                            <p className={`text-2xl font-black text-${stat.color}-600`}>{stat.value}</p>
-                        </div>
-                    ))}
-                </div>
+  return (
+    <div className="min-h-full bg-canvas">
+      <DashboardHeader
+        title="Vehicle access"
+        subtitle="Number plate register, vehicles on site and gate alerts"
+        user={user}
+        onRefresh={orgId ? () => load() : undefined}
+        refreshing={refreshing}
+      />
+
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {!orgId ? <NoOrganization /> : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {entryPath && (
+                <Button icon={PencilLine} iconPosition="left" onClick={gateEntry}>Record vehicle entry</Button>
+              )}
+              <Button variant="secondary" icon={Search} iconPosition="left" onClick={() => navigate('/org-admin/lpr/search')}>
+                Search plates
+              </Button>
+              <Button variant="secondary" icon={ShieldCheck} iconPosition="left" onClick={() => navigate('/org-admin/lpr/alerts')}>
+                Alerts &amp; lists
+              </Button>
             </div>
-        </div>
-    );
+
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+              <StatCard title="Entries today" value={stats?.entries_today ?? 0} icon={LogIn} loading={loading} />
+              <StatCard title="On site now" value={stats?.vehicles_on_site ?? 0} icon={Car} color="iris" loading={loading} />
+              <StatCard
+                title="Blocked-list hits today"
+                value={stats?.security_alerts ?? 0}
+                icon={ShieldAlert}
+                color={stats?.security_alerts ? 'red' : 'green'}
+                loading={loading}
+                onClick={() => navigate('/org-admin/lpr/alerts')}
+              />
+              <StatCard title="VIP movements today" value={stats?.vip_movements ?? 0} icon={Crown} color="iris" loading={loading} />
+              <StatCard
+                title="Overstaying"
+                value={stats?.overstaying ?? 0}
+                subtitle="On site 8h+"
+                icon={Timer}
+                color={stats?.overstaying ? 'orange' : 'green'}
+                loading={loading}
+              />
+              <StatCard title="Active cameras" value={stats?.active_cameras ?? 0} icon={Video} loading={loading} />
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {/* On site now */}
+              <section className="ah-card overflow-hidden">
+                <div className="ah-card-header">
+                  <h2 className="ah-section-title"><Car /> On site now</h2>
+                  <span className="text-xs text-fg-subtle">Updates every 30s</span>
+                </div>
+                {onSite.length === 0 ? (
+                  <EmptyState icon={Car} title="No vehicles on site" description="Vehicles appear here from entry until their exit is recorded." />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {onSite.map((log) => {
+                      const mins = minutesOnSite(log.timestamp);
+                      return (
+                        <li key={log.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                          <Plate value={log.vehicle_number} />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-fg truncate">{log.driver_name || 'Driver not recorded'} · {log.gate_name || 'Gate'}</p>
+                            <p className="text-xs text-fg-subtle">In since {formatTime(log.timestamp)} · {formatDuration(mins)}</p>
+                          </div>
+                          <StatusBadge log={{ ...log, is_overstay: mins > 480 }} />
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            icon={LuLogOut}
+                            iconPosition="left"
+                            loading={exitingId === log.id}
+                            onClick={() => markExit(log)}
+                          >
+                            Mark exit
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              {/* Recent activity */}
+              <section className="ah-card overflow-hidden">
+                <div className="ah-card-header">
+                  <h2 className="ah-section-title"><LogIn /> Recent activity</h2>
+                  <button type="button" onClick={() => navigate('/org-admin/lpr/search')} className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+                    Full register
+                  </button>
+                </div>
+                {recent.length === 0 ? (
+                  <EmptyState
+                    icon={LogIn}
+                    title="No vehicle entries yet"
+                    description="Record vehicles at the gate to build your register."
+                    action={entryPath && <Button size="sm" onClick={gateEntry}>Record vehicle entry</Button>}
+                  />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {recent.map((log) => (
+                      <li key={log.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                        <Plate value={log.vehicle_number} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm text-fg truncate">{log.gate_name || 'Gate'}</p>
+                          <p className="text-xs text-fg-subtle">
+                            {fromNow(log.timestamp)}
+                            {log.exit_time ? ` · left after ${formatDuration(log.duration_minutes)}` : ''}
+                          </p>
+                        </div>
+                        <StatusBadge log={log} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default LPRDashboard;

@@ -59,8 +59,12 @@ def create_roles():
                 "leaves": ["read", "approve"],
                 "shifts": ["create", "read", "update", "delete"],
                 "visitors": ["create", "read", "update", "delete", "checkin", "checkout"],
-                "cameras": ["read"],
-                "locations": ["read"],
+                # Org admins run their own sites: the Cameras/Locations tabs offer
+                # add/edit/delete, which failed with 403 on read-only access.
+                # Routes enforce own-organization only (assert_org_access).
+                "cameras": ["create", "read", "update", "delete"],
+                "locations": ["create", "read", "update", "delete"],
+                "lpr": ["create", "read", "update", "delete"],
                 "analytics": ["read"],
                 "settings": ["read", "update"],
             }
@@ -78,6 +82,7 @@ def create_roles():
                 "analytics": ["read"],
                 "team_reports": ["read"],
                 "profile": ["read", "update"],
+                "lpr": ["read"],
             }
         },
         {
@@ -90,6 +95,20 @@ def create_roles():
                 "shifts": ["read"],
                 "analytics": ["read"],
                 "team_reports": ["read"],
+                "profile": ["read", "update"],
+            }
+        },
+        {
+            # Gate staff: record vehicles and visitors, nothing else. Cannot
+            # remove block/allow-list entries (lpr:delete stays with org admins).
+            "name": "security",
+            "description": "Security / gate staff - vehicle and visitor entry only",
+            "permissions": {
+                "lpr": ["create", "read", "update"],
+                "visitors": ["create", "read", "update", "checkin", "checkout"],
+                "organizations": ["read"],
+                "cameras": ["read"],
+                "locations": ["read"],
                 "profile": ["read", "update"],
             }
         },
@@ -118,7 +137,10 @@ def create_roles():
         existing_role = Role.query.filter_by(name=role_data["name"]).first()
         
         if existing_role:
-            print(f"  [INFO] Role already exists: {role_data['name']}")
+            # Keep existing roles in sync with the definitions above
+            existing_role.description = role_data["description"]
+            existing_role.permissions = role_data["permissions"]
+            print(f"  [INFO] Role already exists, permissions synced: {role_data['name']}")
             created_roles.append(existing_role)
         else:
             role = Role(
@@ -385,6 +407,76 @@ def create_users_and_employees(organizations, departments, roles, shifts):
             "shift_name": "Morning Shift",
         },
         {
+            "dept_code": "ENG",
+            "full_name": "Arjun Reddy",
+            "email_template": "arjun.reddy@{domain}",
+            "username_template": "arjun_reddy_{org_code}",
+            "employee_code_template": "{org_code}003",
+            "designation": "Software Engineer",
+            "gender": "male",
+            "role": "employee",
+            "shift_name": "Morning Shift",
+        },
+        {
+            "dept_code": "ENG",
+            "full_name": "Kavya Iyer",
+            "email_template": "kavya.iyer@{domain}",
+            "username_template": "kavya_iyer_{org_code}",
+            "employee_code_template": "{org_code}004",
+            "designation": "QA Engineer",
+            "gender": "female",
+            "role": "employee",
+            "shift_name": "Morning Shift",
+        },
+        # Sales Department
+        {
+            "dept_code": "SAL",
+            "full_name": "Vikram Singh",
+            "email_template": "vikram.singh@{domain}",
+            "username_template": "vikram_singh_{org_code}",
+            "employee_code_template": "{org_code}005",
+            "designation": "Sales Manager",
+            "gender": "male",
+            "role": "manager",
+            "shift_name": "Morning Shift",
+        },
+        {
+            "dept_code": "SAL",
+            "full_name": "Ananya Das",
+            "email_template": "ananya.das@{domain}",
+            "username_template": "ananya_das_{org_code}",
+            "employee_code_template": "{org_code}006",
+            "designation": "Sales Executive",
+            "gender": "female",
+            "role": "employee",
+            "shift_name": "Morning Shift",
+        },
+        # Operations Department
+        {
+            "dept_code": "OPE",
+            "full_name": "Neha Gupta",
+            "email_template": "neha.gupta@{domain}",
+            "username_template": "neha_gupta_{org_code}",
+            "employee_code_template": "{org_code}007",
+            "designation": "Operations Head",
+            "gender": "female",
+            "role": "org_admin",
+            "shift_name": "Morning Shift",
+        },
+        # Support Department
+        {
+            "dept_code": "SUP",
+            "full_name": "Suresh Babu",
+            "email_template": "suresh.babu@{domain}",
+            "username_template": "suresh_babu_{org_code}",
+            "employee_code_template": "{org_code}008",
+            "designation": "Support Engineer",
+            "gender": "male",
+            "role": "employee",
+            "shift_name": "Evening Shift",
+        },
+        # HR Department
+        {
             "dept_code": "HR",
             "full_name": "Divya Nair",
             "email_template": "divya.nair@{domain}",
@@ -394,7 +486,42 @@ def create_users_and_employees(organizations, departments, roles, shifts):
             "gender": "female",
             "role": "manager",
             "shift_name": "Morning Shift",
-        }
+        },
+        {
+            "dept_code": "HR",
+            "full_name": "Meera Joshi",
+            "email_template": "meera.joshi@{domain}",
+            "username_template": "meera_joshi_{org_code}",
+            "employee_code_template": "{org_code}010",
+            "designation": "HR Executive",
+            "gender": "female",
+            "role": "employee",
+            "shift_name": "Morning Shift",
+        },
+        # Finance Department
+        {
+            "dept_code": "FIN",
+            "full_name": "Ramesh Iyer",
+            "email_template": "ramesh.iyer@{domain}",
+            "username_template": "ramesh_iyer_{org_code}",
+            "employee_code_template": "{org_code}011",
+            "designation": "Accountant",
+            "gender": "male",
+            "role": "employee",
+            "shift_name": "Morning Shift",
+        },
+        # Security Department / Gate
+        {
+            "dept_code": "OPE",
+            "full_name": "Bahadur Singh",
+            "email_template": "guard@{domain}",
+            "username_template": "guard_{org_code}",
+            "employee_code_template": "{org_code}012",
+            "designation": "Security Guard",
+            "gender": "male",
+            "role": "security",
+            "shift_name": "Morning Shift",
+        },
     ]
     
     created_users = []
@@ -468,7 +595,12 @@ def create_users_and_employees(organizations, departments, roles, shifts):
                 db.session.flush()
                 print(f"      [SUCCESS] Created employee: {emp_data['full_name']}")
                 created_employees.append(employee)
-    
+
+            # Make managers the head of their department if none is set yet
+            if role.name == "manager" and employee and not dept.manager_id:
+                dept.manager_id = employee.id
+                print(f"      [SUCCESS] Assigned {emp_data['full_name']} as manager of {dept.name}")
+
     return created_users, created_employees
 
 
@@ -612,15 +744,36 @@ def create_locations(organizations):
     return created_locations
 
 
+def camera_source(main_stream_url):
+    """
+    Stream settings for a seeded camera. Addresses and credentials are never kept in
+    code: they come from the environment (RTSP_STREAM_ENTRY / RTSP_STREAM_EXIT in .env).
+    Without one the camera is created with no address, to be set in the app.
+
+    source_url is the main (high quality) stream. The low-bandwidth substream
+    (subtype=1) is only stored in source_config when USE_CAMERA_SUBSTREAM=true,
+    because the frame extractor prefers it whenever present — and the Main Gate
+    substreams are 352x288 (vs 1920x1080), too small for reliable face matching.
+    """
+    if not main_stream_url:
+        return {"source_url": None, "source_config": None}
+    use_substream = os.getenv("USE_CAMERA_SUBSTREAM", "false").lower() == "true"
+    substream_url = main_stream_url.replace("subtype=0", "subtype=1") if "subtype=0" in main_stream_url else None
+    return {
+        "source_url": main_stream_url,
+        "source_config": {"substream_url": substream_url} if (use_substream and substream_url) else None,
+    }
+
+
 def create_cameras(organizations, locations):
     """Create camera configurations for locations"""
-    
+
     print("\n--- Creating Cameras ---")
-    
+
     if not locations:
         print("  [WARNING] No locations found to associate cameras")
         return []
-    
+
     cameras_config = [
         {
             "location_name": "Main Gate",
@@ -629,13 +782,13 @@ def create_cameras(organizations, locations):
                     "name": "Main Gate Check-In Cam",
                     "camera_type": "CHECK_IN",
                     "source_type": "IP_CAMERA",
-                    "source_url": "192.168.1.100",
+                    **camera_source(os.getenv("RTSP_STREAM_ENTRY")),
                 },
                 {
                     "name": "Main Gate Check-Out Cam",
                     "camera_type": "CHECK_OUT",
                     "source_type": "IP_CAMERA",
-                    "source_url": "192.168.1.101",
+                    **camera_source(os.getenv("RTSP_STREAM_EXIT")),
                 },
             ]
         }
@@ -663,7 +816,14 @@ def create_cameras(organizations, locations):
                 ).first()
                 
                 if existing_cam:
-                    print(f"      [INFO] Camera already exists: {cam_data['name']}")
+                    # Earlier seeds stored bare placeholder IPs; upgrade those to the
+                    # real streams but leave URLs someone has edited untouched.
+                    if cam_data["source_url"] and not (existing_cam.source_url or "").startswith("rtsp://"):
+                        existing_cam.source_url = cam_data["source_url"]
+                        existing_cam.source_config = cam_data["source_config"]
+                        print(f"      [UPDATED] Camera stream set: {cam_data['name']}")
+                    else:
+                        print(f"      [INFO] Camera already exists: {cam_data['name']}")
                     created_cameras.append(existing_cam)
                 else:
                     camera = Camera(
@@ -673,11 +833,14 @@ def create_cameras(organizations, locations):
                         camera_type=cam_data["camera_type"],
                         source_type=cam_data["source_type"],
                         source_url=cam_data["source_url"],
+                        source_config=cam_data["source_config"],
                         is_active=True
                     )
                     db.session.add(camera)
                     db.session.flush()
                     print(f"      [SUCCESS] Created camera: {cam_data['name']} at {config['location_name']}")
+                    if not cam_data["source_url"]:
+                        print(f"      [WARNING] No stream URL in the environment; set it in the app before streaming")
                     created_cameras.append(camera)
     
     return created_cameras
@@ -931,21 +1094,17 @@ def seed_all_master_data():
         print("  Username: superadmin")
         print("  Password: SuperAdmin@123")
         print("  Role: Super Administrator (Full System Access)")
-        print("\nOrganization: India IT Park (IIT)")
-        print("  • Address: 789 IT Boulevard, Hyderabad, India")
-        print("  • Timezone: Asia/Kolkata")
-        print("  • Subscription Tier: Premium")
-        print("\nTest User Credentials (Organization Users):")
-        print("  • priya.sharma@indiaittpark.com (Manager)")
-        print("  • rajesh.kumar@indiaittpark.com (Team Lead)")
-        print("  • neha.gupta@indiaittpark.com (Org Admin)")
+        print("\nOrganizations: India IT Park (IIT), nikki (NIKKI_HYD)")
+        print("\nTest User Credentials (same users in each org, domain indiaitpark.com / nikki.com):")
+        print("  • neha.gupta@<domain> (Org Admin)")
+        print("  • priya.sharma@, vikram.singh@, divya.nair@<domain> (Managers)")
+        print("  • rajesh.kumar@<domain> (Team Lead)")
+        print("  • arjun.reddy@, kavya.iyer@, ananya.das@, suresh.babu@,")
+        print("    meera.joshi@, ramesh.iyer@<domain> (Employees)")
         print("  • Password: Test@123 (for all organization users)")
         print("\nLocations Setup:")
         print("  • Main Gate (Entry & Exit)")
-        print("  • Tower A Entry/Exit Points")
-        print("  • Tower B Entry Point")
-        print("  • Back Emergency Exit")
-        print("  • Parking Entry")
+        print("  • Tower A Entry")
         print("\nAttendance Data: Last 60 days (2 months)")
         print("  • Includes realistic patterns: 75% present, 15% half-day, 10% absent")
         print("  • Working days only (Monday-Friday)")

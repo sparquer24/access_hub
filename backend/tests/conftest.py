@@ -27,6 +27,14 @@ sqlalchemy.dialects.postgresql.ARRAY = MockARRAY
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
+# The database engine is created inside create_app(), so the test database must be set
+# before the app is imported. Forced, not defaulted: every test ends with drop_all(),
+# which must never reach a real DATABASE_URL (e.g. when run inside the backend container).
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ.setdefault('SECRET_KEY', 'test-secret-key')
+os.environ.setdefault('JWT_SECRET_KEY', 'test-secret-key')
+os.environ.setdefault('INTERNAL_SERVICE_KEY', 'test-service-key')
+
 from app import create_app, db
 from app.models import User, Role, Organization, Department
 from app.services.auth_service import AuthService
@@ -40,10 +48,20 @@ def app():
     app.config['JWT_SECRET_KEY'] = 'test-secret-key'
     
     with app.app_context():
-        db.create_all()
+        tables = _test_tables()
+        db.metadata.create_all(db.engine, tables=tables)
         yield app
         db.session.remove()
-        db.drop_all()
+        db.metadata.drop_all(db.engine, tables=tables)
+
+
+def _test_tables():
+    """
+    Every model table except legacy visitor_images: app/models.py gives it a foreign key
+    to visitor_details, a table that exists only through migrations, so it can't be
+    created from the models alone.
+    """
+    return [t for t in db.metadata.tables.values() if t.name != 'visitor_images']
 
 
 @pytest.fixture(scope='function')
@@ -58,81 +76,84 @@ def runner(app):
 
 @pytest.fixture(scope='function')
 def setup_test_data(app):
-    with app.app_context():
-        role = Role(id='1', name='admin', description='Admin role')
-        db.session.add(role)
-        db.session.commit()
-        
-        user = User(
-            username='testuser',
-            email='test@example.com',
-            password_hash='hashed_password',
-            role_id='1',
-            is_active=True
-        )
-        db.session.add(user)
-        db.session.commit()
-        
-        org1 = Organization(
-            name='Test Organization 1',
-            code='ORG001',
-            organization_type='office',
-            subscription_tier='basic',
-            is_active=True
-        )
-        org2 = Organization(
-            name='Test Organization 2',
-            code='ORG002',
-            organization_type='school',
-            subscription_tier='premium',
-            is_active=True
-        )
-        db.session.add(org1)
-        db.session.add(org2)
-        db.session.commit()
-        
-        dept1 = Department(
-            organization_id=org1.id,
-            name='Engineering',
-            code='ENG',
-            description='Engineering Department',
-            is_active=True
-        )
-        dept2 = Department(
-            organization_id=org1.id,
-            name='Sales',
-            code='SALES',
-            description='Sales Department',
-            is_active=True
-        )
-        dept3 = Department(
-            organization_id=org1.id,
-            name='HR',
-            code='HR',
-            description='Human Resources',
-            is_active=False
-        )
-        dept4 = Department(
-            organization_id=org2.id,
-            name='Administration',
-            code='ADM',
-            description='Administration',
-            is_active=True
-        )
-        db.session.add_all([dept1, dept2, dept3, dept4])
-        db.session.commit()
-        
-        token = AuthService.generate_token(user)
-        
-        return {
-            'user': user,
-            'token': token,
-            'org1': org1,
-            'org2': org2,
-            'departments': {
-                'dept1': dept1,
-                'dept2': dept2,
-                'dept3': dept3,
-                'dept4': dept4
-            }
+    # Runs inside the app fixture's context; a nested app_context() would detach
+    # every object returned here when it exits.
+    # Super admin: the tests read departments across organizations
+    role = Role(id='1', name='super_admin', description='Super admin role')
+    db.session.add(role)
+    db.session.commit()
+    
+    user = User(
+        username='testuser',
+        email='test@example.com',
+        password_hash='hashed_password',
+        role_id='1',
+        is_active=True
+    )
+    db.session.add(user)
+    db.session.commit()
+    
+    org1 = Organization(
+        name='Test Organization 1',
+        code='ORG001',
+        organization_type='office',
+        subscription_tier='basic',
+        is_active=True
+    )
+    org2 = Organization(
+        name='Test Organization 2',
+        code='ORG002',
+        organization_type='school',
+        subscription_tier='premium',
+        is_active=True
+    )
+    db.session.add(org1)
+    db.session.add(org2)
+    db.session.commit()
+    
+    dept1 = Department(
+        organization_id=org1.id,
+        name='Engineering',
+        code='ENG',
+        description='Engineering Department',
+        is_active=True
+    )
+    dept2 = Department(
+        organization_id=org1.id,
+        name='Sales',
+        code='SALES',
+        description='Sales Department',
+        is_active=True
+    )
+    dept3 = Department(
+        organization_id=org1.id,
+        name='HR',
+        code='HR',
+        description='Human Resources',
+        is_active=False
+    )
+    dept4 = Department(
+        organization_id=org2.id,
+        name='Administration',
+        code='ADM',
+        description='Administration',
+        is_active=True
+    )
+    db.session.add_all([dept1, dept2, dept3, dept4])
+    db.session.commit()
+    
+    # Same claims as a real login
+    token = AuthService.refresh_token(user.id)['access_token']
+    
+    return {
+        'user': user,
+        'token': token,
+        'org1': org1,
+        'org2': org2,
+        'departments': {
+            'dept1': dept1,
+            'dept2': dept2,
+            'dept3': dept3,
+            'dept4': dept4
+        }
         }

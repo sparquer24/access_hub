@@ -16,19 +16,19 @@ import { socketService } from '../../../services/socketService';
 import { useToast } from '../../../contexts/ToastContext';
 import Loader from '../../common/Loader';
 import { visiblePersonTypes } from '../../../utils/modules';
-
-const PAGE_SIZE = 25;
+import PaginationBar from '../../common/PaginationBar';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 const TYPE_META = {
   employee: { label: 'Employee', plural: 'Employees', icon: Users, badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
   visitor: { label: 'Visitor', plural: 'Visitors', icon: UserRound, badge: 'bg-iris-100 text-iris-700 ring-iris-200' },
-  unknown: { label: 'Unknown', plural: 'Unknown', icon: UserX, badge: 'bg-ink-100 text-ink-700 ring-ink-200' },
+  unknown: { label: 'Unknown', plural: 'Unknown people', icon: UserX, badge: 'bg-ink-100 text-ink-700 ring-ink-200' },
 };
 
 const DIRECTION_META = {
-  ENTRY: { label: 'Entry', icon: LogIn, className: 'text-emerald-700' },
-  EXIT: { label: 'Exit', icon: LogOut, className: 'text-amber-700' },
-  SEEN: { label: 'On floor', icon: Eye, className: 'text-ink-600' },
+  ENTRY: { label: 'Came in', icon: LogIn, className: 'text-emerald-700' },
+  EXIT: { label: 'Left', icon: LogOut, className: 'text-amber-700' },
+  SEEN: { label: 'Seen inside', icon: Eye, className: 'text-ink-600' },
 };
 
 const SOURCE_LABELS = { reception: 'Reception', kiosk: 'Kiosk', pre_registration: 'Pass' };
@@ -75,10 +75,12 @@ const FloorLogs = ({
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [data, setData] = useState({ logs: [], total: 0, summary: null });
   const [loading, setLoading] = useState(true);
   const [photo, setPhoto] = useState({ open: false, loading: false, src: null, log: null });
   const refreshTimer = useRef(null);
+  const tableWrap = useStickyTableHead();
 
   useEffect(() => { setStatus(defaultStatus); setPage(1); }, [defaultStatus]);
   useEffect(() => {
@@ -102,8 +104,8 @@ const FloorLogs = ({
         q: query,
         date_from: dateFrom,
         date_to: dateTo,
-        limit: PAGE_SIZE,
-        offset: (page - 1) * PAGE_SIZE,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
       });
       if (response?.success) {
         setData({
@@ -113,11 +115,11 @@ const FloorLogs = ({
         });
       }
     } catch (err) {
-      if (!silent) showError(err.response?.data?.message || 'Failed to load floor logs');
+      if (!silent) showError(err.response?.data?.message || 'Could not load the entry log. Please try again.');
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [organizationId, personType, status, direction, query, dateFrom, dateTo, page, showError]);
+  }, [organizationId, personType, status, direction, query, dateFrom, dateTo, page, pageSize, showError]);
 
   useEffect(() => { fetchLogs(); }, [fetchLogs]);
 
@@ -167,14 +169,13 @@ const FloorLogs = ({
   };
 
   const summary = data.summary || {};
-  const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
   const typeTabs = [{ key: 'all', label: 'Everyone', count: summary.total }]
     .concat(allowedTypes.map((t) => ({ key: t, label: TYPE_META[t].plural, count: summary[t] })));
 
   if (allowedTypes.length === 0) {
     return (
       <div className="ah-card p-10 text-center text-ink-600">
-        Floor logs need Employee Management, Visitor Management or Access Control.
+        This page is not switched on for your organization. Please ask your administrator to enable it.
       </div>
     );
   }
@@ -206,8 +207,8 @@ const FloorLogs = ({
             <div className="ah-segmented" role="tablist" aria-label="Access">
               {[
                 { key: 'all', label: 'All' },
-                { key: 'authorized', label: 'Authorized' },
-                { key: 'unauthorized', label: `Unauthorized${summary.unauthorized ? ` · ${summary.unauthorized}` : ''}` },
+                { key: 'authorized', label: 'Allowed' },
+                { key: 'unauthorized', label: `Not allowed${summary.unauthorized ? ` · ${summary.unauthorized}` : ''}` },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -255,10 +256,10 @@ const FloorLogs = ({
               className="w-36"
               size="middle"
               options={[
-                { value: 'all', label: 'All movements' },
-                { value: 'ENTRY', label: 'Entries' },
-                { value: 'EXIT', label: 'Exits' },
-                { value: 'SEEN', label: 'On floor' },
+                { value: 'all', label: 'Everything' },
+                { value: 'ENTRY', label: 'Came in' },
+                { value: 'EXIT', label: 'Left' },
+                { value: 'SEEN', label: 'Seen inside' },
               ]}
             />
           </div>
@@ -278,7 +279,7 @@ const FloorLogs = ({
               onClick={() => fetchLogs()}
               className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-500 hover:text-brand-600 hover:bg-ink-50"
               title="Refresh"
-              aria-label="Refresh floor logs"
+              aria-label="Refresh the list"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -287,24 +288,24 @@ const FloorLogs = ({
       </div>
 
       {/* Table */}
-      <div className="ah-card overflow-hidden">
+      <div className="ah-card">
         {loading ? (
           <div className="flex justify-center items-center py-14"><Loader size="large" /></div>
         ) : data.logs.length === 0 ? (
           <div className="text-center py-14 px-4">
             <MapPin className="w-12 h-12 text-ink-300 mx-auto mb-3" />
-            <p className="text-ink-700 font-semibold">No movements in this range</p>
+            <p className="text-ink-700 font-semibold">Nothing to show for this period</p>
             <p className="text-ink-500 text-sm mt-1">
               Camera sightings, reception check-ins and kiosk check-ins appear here as they happen.
             </p>
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto max-h-[calc(100vh-360px)] overflow-y-auto">
+            <div ref={tableWrap.ref} className={tableWrap.className}>
               <table className="w-full text-sm">
                 <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                   <tr>
-                    {['#', 'Person', 'Access', 'Movement', 'Where', 'Time', ''].map((h, i) => (
+                    {['#', 'Person', 'Allowed?', 'What happened', 'Where', 'When', ''].map((h, i) => (
                       <th key={h || i} className="px-4 py-3 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
@@ -321,7 +322,7 @@ const FloorLogs = ({
                       : log.person_type === 'visitor' ? log.visitor_phone : 'Not registered';
                     return (
                       <tr key={log.id} className={`transition-colors ${unauthorized ? 'bg-red-50/40 hover:bg-red-50/70' : 'hover:bg-ink-50/70'}`}>
-                        <td className="px-4 py-3 text-ink-500 tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</td>
+                        <td className="px-4 py-3 text-ink-500 tabular-nums">{(page - 1) * pageSize + index + 1}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5 min-w-[180px]">
                             <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${type.badge}`}>
@@ -338,17 +339,17 @@ const FloorLogs = ({
                         <td className="px-4 py-3">
                           {unauthorized ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-                              <ShieldAlert className="w-3.5 h-3.5" /> Unauthorized
+                              <ShieldAlert className="w-3.5 h-3.5" /> Not allowed
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
-                              <ShieldCheck className="w-3.5 h-3.5" /> Authorized
+                              <ShieldCheck className="w-3.5 h-3.5" /> Allowed
                             </span>
                           )}
                           {log.reason_label && (
                             <p className="text-[11px] text-ink-500 mt-1 whitespace-nowrap">
                               {log.reason_label}
-                              {log.alert_id && (log.alert_status === 'handled' ? ' · alert handled' : ' · alert open')}
+                              {log.alert_id && (log.alert_status === 'handled' ? ' · alert reviewed' : ' · needs review')}
                             </p>
                           )}
                         </td>
@@ -361,14 +362,19 @@ const FloorLogs = ({
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="min-w-[140px]">
-                            <p className="text-ink-800 truncate inline-flex items-center gap-1">
-                              {log.camera_name && <CameraIcon className="w-3.5 h-3.5 text-ink-400 shrink-0" />}
-                              {log.camera_name || log.location_name || '—'}
+                          <div className="min-w-[150px] max-w-[260px]">
+                            <p className="flex items-start gap-1.5 text-ink-800 font-medium break-words">
+                              <MapPin className="w-3.5 h-3.5 text-ink-400 shrink-0 mt-1" />
+                              <span>{log.location_name || log.camera_name || '—'}</span>
                             </p>
-                            <p className="text-xs text-ink-500 truncate">
-                              {[log.building, log.floor].filter(Boolean).join(' · ') || (log.camera_name ? log.location_name : '') || ''}
-                            </p>
+                            {[log.building, log.floor].filter(Boolean).length > 0 && (
+                              <p className="mt-0.5 pl-5 text-xs text-ink-500 break-words">{[log.building, log.floor].filter(Boolean).join(' · ')}</p>
+                            )}
+                            {log.camera_name && log.location_name && (
+                              <p className="mt-0.5 pl-5 text-xs text-ink-500 inline-flex items-start gap-1 break-words">
+                                <CameraIcon className="w-3 h-3 text-ink-400 shrink-0 mt-0.5" />{log.camera_name}
+                              </p>
+                            )}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -396,28 +402,14 @@ const FloorLogs = ({
                 </tbody>
               </table>
             </div>
-            <div className="bg-ink-50 border-t border-ink-200 px-4 py-3 flex items-center justify-between">
-              <span className="text-sm text-ink-600">
-                Page <span className="font-semibold text-brand-600">{page}</span> of {totalPages}
-                <span className="text-ink-500 ml-2">({data.total} total)</span>
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="px-4 py-1.5 bg-white border border-ink-300 rounded-lg hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  aria-label="Previous page"
-                >←</button>
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page >= totalPages}
-                  className="px-4 py-1.5 bg-white border border-ink-300 rounded-lg hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  aria-label="Next page"
-                >→</button>
-              </div>
-            </div>
+            <PaginationBar
+              page={page}
+              pageSize={pageSize}
+              total={data.total}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+              itemLabel="entries"
+            />
           </>
         )}
       </div>

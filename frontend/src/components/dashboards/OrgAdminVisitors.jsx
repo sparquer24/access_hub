@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import VisitorsList from './VisitorsList';
 import { getThemeClasses } from '../../utils/roleBasedTheme';
 import PageHeader from '../ui/PageHeader';
+import { User as LuUser } from 'lucide-react';
 
 const OrgAdminVisitors = () => {
   const { user } = useAuth();
@@ -11,7 +12,7 @@ const OrgAdminVisitors = () => {
   return (
     <div className={`min-h-screen ${themeClasses.page}`}>
       <PageHeader
-        icon="👤"
+        icon={LuUser}
         title="Visitors"
         subtitle={<>Manage visitors for <span className="font-bold text-white">{user?.organization?.name || 'your organization'}</span></>}
         themeClasses={themeClasses}

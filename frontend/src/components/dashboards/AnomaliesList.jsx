@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
+import { CircleDot, MapPin, RefreshCw, Siren, ChevronLeft } from 'lucide-react';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const AnomaliesList = () => {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   const [anomalies, setAnomalies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterSeverity, setFilterSeverity] = useState('all');
@@ -15,6 +18,7 @@ const AnomaliesList = () => {
   const fetchAnomalies = async () => {
     try {
       setLoading(true);
+      // Mock data - replace with actual API call
       setAnomalies([
         { id: 1, type: 'Unknown Face', location: 'Gate A', time: '2024-12-22 09:30 AM', severity: 'medium', status: 'pending' },
         { id: 2, type: 'Loitering', location: 'Parking', time: '2024-12-22 10:45 AM', severity: 'low', status: 'resolved' },
@@ -33,35 +37,70 @@ const AnomaliesList = () => {
     return matchesFilter;
   });
 
+  const getSeverityConfig = (severity) => {
+    switch (severity) {
+      case 'high':
+        return { label: 'High', dotColor: 'bg-red-500', textColor: isDarkMode ? 'text-red-400' : 'text-red-700', bgColor: isDarkMode ? 'bg-red-900/30' : 'bg-red-100', borderColor: isDarkMode ? 'border-red-800' : 'border-red-200' };
+      case 'medium':
+        return { label: 'Medium', dotColor: 'bg-amber-500', textColor: isDarkMode ? 'text-amber-400' : 'text-amber-700', bgColor: isDarkMode ? 'bg-amber-900/30' : 'bg-amber-100', borderColor: isDarkMode ? 'border-amber-800' : 'border-amber-200' };
+      case 'low':
+        return { label: 'Low', dotColor: 'bg-green-500', textColor: isDarkMode ? 'text-green-400' : 'text-green-700', bgColor: isDarkMode ? 'bg-green-900/30' : 'bg-green-100', borderColor: isDarkMode ? 'border-green-800' : 'border-green-200' };
+      default:
+        return { label: severity, dotColor: 'bg-ink-500', textColor: isDarkMode ? 'text-ink-400' : 'text-ink-700', bgColor: isDarkMode ? 'bg-ink-900/30' : 'bg-ink-100', borderColor: isDarkMode ? 'border-ink-800' : 'border-ink-200' };
+    }
+  };
+
+  const getStatusConfig = (status) => {
+    switch (status) {
+      case 'pending':
+        return { label: 'Pending', dotColor: 'bg-amber-500', textColor: isDarkMode ? 'text-amber-400' : 'text-amber-700', bgColor: isDarkMode ? 'bg-amber-900/30' : 'bg-amber-100' };
+      case 'resolved':
+        return { label: 'Resolved', dotColor: 'bg-green-500', textColor: isDarkMode ? 'text-green-400' : 'text-green-700', bgColor: isDarkMode ? 'bg-green-900/30' : 'bg-green-100' };
+      case 'flagged':
+        return { label: 'Flagged', dotColor: 'bg-red-500', textColor: isDarkMode ? 'text-red-400' : 'text-red-700', bgColor: isDarkMode ? 'bg-red-900/30' : 'bg-red-100' };
+      default:
+        return { label: status, dotColor: 'bg-ink-500', textColor: isDarkMode ? 'text-ink-400' : 'text-ink-700', bgColor: isDarkMode ? 'bg-ink-900/30' : 'bg-ink-100' };
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 pt-24 pb-12">
-      {/* Sticky Header */}
-      <div className="sticky top-20 bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-xl z-40">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between">
+    <div className={`ah-scroll flex-1 min-h-0 overflow-y-auto ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
+      {/* Page Header */}
+      <header className={`lg:sticky lg:top-0 z-30 border-b shadow-sm ${isDarkMode ? 'bg-ink-900/90 border-ink-700' : 'bg-white border-ink-200/60'}`}>
+        <div className="w-full lg:px-8 px-4 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold mb-2">🚨 Anomalies Detection</h1>
-              <p className="text-red-100">Monitor and respond to system anomalies</p>
+              <h1 className="font-display text-xl font-bold text-ink-900 leading-tight flex items-center gap-2">
+                <Siren className="w-6 h-6 text-brand-600" />
+                Anomalies
+              </h1>
+              <p className={`mt-1 ${isDarkMode ? 'text-ink-500' : 'text-ink-600'}`}>
+                Monitor and respond to system anomalies
+              </p>
             </div>
             <button
               onClick={() => navigate('/super-admin/dashboard')}
-              className="px-6 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white rounded-lg font-semibold transition-all duration-300"
+              className="ah-btn ah-btn-secondary ah-btn-sm"
             >
-              ← Back
+              <ChevronLeft className="w-4 h-4" />
+              Back
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
-        {/* Filter */}
-        <div className="bg-teal-50/95 rounded-2xl shadow-lg p-6 mb-8 border border-slate-200">
-          <div className="flex gap-4 flex-wrap">
+      {/* Toolbar: Filter */}
+      <div className={`border-b sticky top-20 z-20 shadow-sm ${isDarkMode ? 'bg-ink-900/50 border-ink-700' : 'bg-white/50 border-ink-200'}`}>
+        <div className="w-full lg:px-8 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={filterSeverity}
               onChange={(e) => setFilterSeverity(e.target.value)}
-              className="px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all"
+              className={`h-10 px-3.5 rounded-lg text-sm font-medium border transition-all ${
+                isDarkMode
+                  ? 'bg-ink-800 border-ink-600 text-white focus:border-brand-500'
+                  : 'bg-white border-ink-200 text-ink-900 focus:border-brand-500'
+              }`}
             >
               <option value="all">All Severities</option>
               <option value="high">High Priority</option>
@@ -70,77 +109,67 @@ const AnomaliesList = () => {
             </select>
             <button
               onClick={fetchAnomalies}
-              className="px-6 py-3 bg-gradient-to-r from-red-600 to-orange-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+              className="ah-btn ah-btn-secondary ah-btn-sm"
             >
-              🔄 Refresh
+              <RefreshCw className="w-4 h-4" />
+              Refresh
             </button>
           </div>
         </div>
+      </div>
 
+      {/* Main Content */}
+      <div className="w-full lg:px-8 px-4 py-6">
         {/* Anomalies List */}
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <div className="text-center">
-              <div className="text-4xl mb-4">⏳</div>
-              <p className="text-slate-600 font-semibold">Loading anomalies...</p>
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
+              </div>
+              <p className="text-ink-600 font-semibold">Loading anomalies...</p>
             </div>
           </div>
         ) : filteredAnomalies.length > 0 ? (
           <div className="space-y-4">
-            {filteredAnomalies.map(anom => (
-              <div
-                key={anom.id}
-                className={`rounded-2xl shadow-lg p-6 border transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-4 group ${
-                  anom.severity === 'high' ? 'bg-red-50 border-red-200' :
-                  anom.severity === 'medium' ? 'bg-yellow-50 border-yellow-200' :
-                  'bg-blue-50 border-blue-200'
-                }`}
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">
-                    {anom.severity === 'high' ? '🔴' : anom.severity === 'medium' ? '🟡' : '🔵'} {anom.type}
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3 text-sm text-slate-600">
-                    <p>📍 {anom.location}</p>
-                    <p>⏰ {anom.time}</p>
+            {filteredAnomalies.map(anom => {
+              const severityConfig = getSeverityConfig(anom.severity);
+              const statusConfig = getStatusConfig(anom.status);
+              return (
+                <article
+                  key={anom.id}
+                  className={`ah-card ah-card-hover p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-l-4 ${severityConfig.borderColor}`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-display text-lg font-bold text-ink-900">{anom.type}</h3>
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${severityConfig.bgColor} ${severityConfig.textColor}`}>
+                        ● {severityConfig.label}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm text-ink-600">
+                      <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-ink-400 shrink-0" /> <span>{anom.location}</span></p>
+                      <p className="flex items-center gap-2"><span className="w-4 h-4 text-ink-400 shrink-0">⏰</span> <span>{anom.time}</span></p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                    anom.severity === 'high' ? 'bg-red-100 text-red-700' :
-                    anom.severity === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-blue-100 text-blue-700'
-                  }`}>
-                    {anom.severity === 'high' ? '🔴 High' :
-                     anom.severity === 'medium' ? '🟡 Medium' :
-                     '🔵 Low'}
-                  </span>
-                  <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                    anom.status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                    anom.status === 'resolved' ? 'bg-green-100 text-green-700' :
-                    'bg-red-100 text-red-700'
-                  }`}>
-                    {anom.status === 'pending' ? '⏱ Pending' :
-                     anom.status === 'resolved' ? '✓ Resolved' :
-                     '⚠ Flagged'}
-                  </span>
-                  <button
-                    onClick={() => message.info('Anomaly detail view coming soon')}
-                    className={`px-4 py-2 text-white rounded-lg font-semibold hover:shadow-lg transition-all group-hover:translate-y-[-2px] ${
-                      anom.severity === 'high' ? 'bg-gradient-to-r from-red-600 to-orange-600' :
-                      anom.severity === 'medium' ? 'bg-gradient-to-r from-yellow-600 to-orange-600' :
-                      'bg-gradient-to-r from-blue-600 to-cyan-600'
-                    }`}
-                  >
-                    Investigate
-                  </button>
-                </div>
-              </div>
-            ))}
+                  <div className="flex items-center gap-3 md:w-auto">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                      {statusConfig.label}
+                    </span>
+                    <button
+                      onClick={() => message.info('Anomaly detail view coming soon')}
+                      className="ah-btn ah-btn-primary ah-btn-sm"
+                    >
+                      Review
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
-          <div className="bg-teal-50/95 rounded-2xl shadow-lg p-12 text-center border border-slate-200">
-            <p className="text-slate-600 text-lg">No anomalies detected</p>
+          <div className="ah-card p-12 text-center">
+            <p className="text-ink-600 text-lg">No anomalies found matching your filter</p>
           </div>
         )}
       </div>

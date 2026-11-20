@@ -9,7 +9,7 @@ const PrivateRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-slate-50">
+      <div className="flex flex-1 flex-col items-center justify-center min-h-[60vh] bg-canvas">
         <Loader size="large" text="Verifying session..." />
       </div>
     );

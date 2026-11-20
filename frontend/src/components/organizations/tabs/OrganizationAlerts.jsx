@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { X, UserRound, Camera as CameraIcon } from 'lucide-react';
+import { X, UserRound, MapPin, Camera as CameraIcon } from 'lucide-react';
 import { auditAPI } from '../../../services/apiServices';
 import { visitorService } from '../../../services/visitorService';
 import { socketService } from '../../../services/socketService';
@@ -9,12 +9,12 @@ import Loader from '../../common/Loader';
 import { Check as LuCheck } from 'lucide-react';
 
 const TAB_HEADERS = {
-  info: 'Organization Overview',
-  employees: 'Employee Directory',
-  visitors: 'Visitor Management',
-  lpr: 'License Plate Recognition',
+  info: 'Home',
+  employees: 'Employees',
+  visitors: 'Visitors',
+  lpr: 'Vehicles',
   cameras: 'Cameras',
-  locations: 'Locations',
+  locations: 'Sites & Areas',
   rules: 'Rules',
   statistics: 'Analytics'
 };
@@ -76,7 +76,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   const [loadingLogs, setLoadingLogs] = useState(true);
   const [imagePreview, setImagePreview] = useState({ open: false, src: null });
   const [handlingAlertIds, setHandlingAlertIds] = useState({});
-  const activeHeader = TAB_HEADERS[activeTab] || 'Organization Overview';
+  const activeHeader = TAB_HEADERS[activeTab] || 'Home';
 
   const getAlertIcon = (severity) => {
     if (severity === 'critical') return '!';
@@ -188,10 +188,10 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
         }
         return next;
       });
-      success('Alert marked as handled');
+      success('Alert marked as reviewed');
     } catch (err) {
       console.error('Failed to mark alert handled:', err);
-      showError('Failed to mark alert handled');
+      showError('Could not save this. Please try again.');
     } finally {
       setHandlingAlertIds((prev) => {
         const next = { ...prev };
@@ -252,35 +252,42 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
               {alert.visitorName || alert.visitorId}
             </p>
             {alert.reasonLabel && (
-              <p className="text-[11px] text-red-700 truncate">{alert.reasonLabel}</p>
+              <p className="text-[11px] text-red-700 break-words">{alert.reasonLabel}</p>
             )}
             <p className="text-[11px] text-ink-500 truncate">
               {alert.alertTimeLabel}
               {alert.sightings > 1 ? ` · seen ${alert.sightings}×` : ''}
             </p>
-            {(alert.cameraName || alert.where) && (
-              <p className="text-[11px] text-ink-500 truncate inline-flex items-center gap-1" title={[alert.cameraName, alert.where].filter(Boolean).join(' · ')}>
-                <CameraIcon className="w-3 h-3 shrink-0" aria-hidden="true" />
-                {[alert.cameraName, alert.where].filter(Boolean).join(' · ')}
+            {alert.where && (
+              <p className="text-[11px] text-ink-700 font-medium flex items-start gap-1 break-words">
+                <MapPin className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{alert.where}</span>
               </p>
             )}
-            <div className="mt-2 flex items-center gap-2">
+            {alert.cameraName && (
+              <p className="text-[11px] text-ink-500 flex items-start gap-1 break-words">
+                <CameraIcon className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{alert.cameraName}</span>
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {hasImage && (
                 <button
                   type="button"
                   onClick={() => handleViewImage(alert)}
                   className="text-[11px] px-2 py-1 rounded border border-ink-200 text-ink-700 hover:bg-ink-50"
                 >
-                  View Photo
+                  See photo
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => handleMarkHandled(alert.id)}
                 disabled={Boolean(handlingAlertIds[alert.id])}
+                title="Use this once you have checked the alert and taken any action needed"
                 className="text-[11px] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
               >
-                {handlingAlertIds[alert.id] ? 'Handling...' : 'Mark Handled'}
+                {handlingAlertIds[alert.id] ? 'Saving…' : 'Mark as reviewed'}
               </button>
             </div>
           </div>
@@ -292,24 +299,28 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   if (!showActivityLog) {
     return (
       <>
-        <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden h-[63vh] flex flex-col">
-          <div className="px-3 py-2.5 border-b border-ink-200 flex items-center justify-between">
+        <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden flex flex-col min-h-[18rem] max-h-[calc(100vh-13rem)]">
+          <div className="px-3 py-2.5 border-b border-ink-200 flex items-start justify-between gap-2 shrink-0">
             <div>
-              <p className="text-lg font-semibold text-red-800 leading-tight">Alerts {alerts.length}</p>
-              <h3 className="text-sm font-medium text-ink-500 leading-tight mt-0.5">{activeHeader}</h3>
+              <p className="text-lg font-semibold text-red-800 leading-tight">
+                {alerts.length > 0 ? `${alerts.length} to review` : 'Alerts'}
+              </p>
+              <h3 className="text-sm font-medium text-ink-500 leading-tight mt-0.5">
+                Unrecognised or unauthorised people seen by a camera
+              </h3>
             </div>
             {onCloseSidebar && (
               <button
                 onClick={onCloseSidebar}
                 className="p-1.5 rounded-md text-ink-500 hover:text-ink-700 hover:bg-ink-100 transition-colors"
-                aria-label="Close alerts sidebar"
+                aria-label="Close alerts panel"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <div className="p-2 space-y-2 flex-1 overflow-y-auto">
+          <div className="p-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
             {loadingAlerts ? (
               <div className="py-8 flex justify-center">
                 <Loader size="small" />
@@ -317,7 +328,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
             ) : alerts.length > 0 ? (
               alerts.map(renderAlertCard)
             ) : (
-              <div className="py-8 text-center text-ink-500 text-sm">No active alerts</div>
+              <div className="py-8 text-center text-ink-500 text-sm">All clear. Nothing to review right now.</div>
             )}
           </div>
         </div>

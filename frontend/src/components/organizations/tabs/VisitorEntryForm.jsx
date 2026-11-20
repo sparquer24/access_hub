@@ -13,6 +13,7 @@ import {
   UserCheck,
   Camera
 } from 'lucide-react';
+import { Check as LuCheck } from 'lucide-react';
 
 const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => {
   const { success, error: showError } = useToast();
@@ -123,25 +124,25 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
     }
 
     if (!formData.purpose_of_visit.trim()) {
-      newErrors.purpose_of_visit = 'Purpose of visit is required';
+      newErrors.purpose_of_visit = 'Please say why they are visiting';
     }
 
     if (!formData.host_name.trim()) {
-      newErrors.host_name = 'Host name is required';
+      newErrors.host_name = 'Please enter who they are meeting';
     }
 
     if (!formData.host_number.trim()) {
-      newErrors.host_number = 'Host number is required';
+      newErrors.host_number = 'Please enter the phone number of the person they are meeting';
     }
 
     if (!formData.allowed_location_id) {
-      newErrors.allowed_location_id = 'Please select a location';
+      newErrors.allowed_location_id = 'Please choose where they are going';
     }
 
     if (!formData.image_base64) {
-      newErrors.image_base64 = 'Visitor photo is required';
+      newErrors.image_base64 = 'Please take a photo of the visitor';
     } else if (isUsingExistingImage && !isExistingImageConfirmed) {
-      newErrors.image_base64 = 'Please confirm existing image or click retake';
+      newErrors.image_base64 = 'We already have a photo of this visitor. Tap Confirm to reuse it, or Retake to take a new one';
     }
 
     setErrors(newErrors);
@@ -424,7 +425,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
     }
 
     if (!organizationId) {
-      showError('Organization ID is missing. Please refresh and try again.');
+      showError('Something went wrong. Please refresh the page and try again.');
       setIsSubmitting(false);
       return;
     }
@@ -476,7 +477,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
       
       if (!visitor_id || !history_id) {
         console.error('❌ Missing visitor_id or history_id:', { visitor_id, history_id, responseData });
-        showError('Check-in succeeded but missing visitor information');
+        showError('The visitor was checked in, but we could not load their details. Please refresh the page.');
         setIsSubmitting(false);
         return;
       }
@@ -564,143 +565,92 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
   return (
     <>
       <style>{`
-        .visitor-form-container {
-          height: calc(100vh - 310px);
-          min-height: 600px;
-          overflow-y: scroll !important;
-        }
-        .visitor-form-container::-webkit-scrollbar {
-          width: 12px;
-          background: #f3f4f6;
-        }
-        .visitor-form-container::-webkit-scrollbar-track {
-          background: #e5e7eb;
-          border-radius: 6px;
-        }
-        .visitor-form-container::-webkit-scrollbar-thumb {
-          background: #6b7280;
-          border-radius: 6px;
-          border: 1px solid #e5e7eb;
-        }
-        .visitor-form-container::-webkit-scrollbar-thumb:hover {
-          background: #374151;
-        }
-        .visitor-form-container {
-          scrollbar-width: auto;
-          scrollbar-color: #6b7280 #e5e7eb;
-        }
-        
+        /* Colors come from the theme tokens (index.css) so the form follows light / dark mode */
         .visitor-form-card {
-          background: white;
-          border: 1px solid #d1d5db;
+          background: rgb(var(--ah-surface));
+          border: 1px solid rgb(var(--ah-line-strong));
           border-radius: 8px;
           padding: 16px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-          transition: all 0.3s ease;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .visitor-form-card:hover {
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-          border-color: #0d9488;
+          border-color: rgb(var(--ah-brand));
         }
-        
+
         .form-field-group {
           margin-bottom: 12px;
         }
-        
+
         .form-field-label {
           display: block;
           font-size: 12px;
           font-weight: 600;
-          color: #374151;
+          color: rgb(var(--ah-fg-muted));
           margin-bottom: 6px;
           letter-spacing: 0.3px;
         }
-        
+
         .form-field-input {
           width: 100%;
           padding: 8px 12px;
-          border: 1px solid #d1d5db;
+          border: 1px solid rgb(var(--ah-line-strong));
           border-radius: 6px;
           font-size: 14px;
-          transition: all 0.2s ease;
-          background: #ffffff;
+          color: rgb(var(--ah-fg));
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          background: rgb(var(--ah-surface));
         }
-        
+
         .form-field-input:focus {
           outline: none;
-          border-color: #0d9488;
-          box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
-          background: #f0fdf4;
+          border-color: rgb(var(--ah-brand));
+          box-shadow: 0 0 0 3px rgb(var(--ah-brand) / 0.15);
         }
-        
+
         .form-field-input.error {
           border-color: #dc2626;
-          background: #fef2f2;
+          background: rgb(220 38 38 / 0.08);
         }
-        
+
         .form-error-message {
           margin-top: 4px;
           font-size: 12px;
           color: #dc2626;
           font-weight: 500;
         }
-        
+        .dark .form-error-message { color: #f87171; }
+
         .photo-capture-bg {
-          background: linear-gradient(135deg, rgba(15, 118, 110, 0.1) 0%, rgba(20, 184, 166, 0.05) 100%),
-                      url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="camera-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2" fill="%23d1fae5" opacity="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23camera-pattern)"/></svg>');
-          background-size: 20px 20px, cover;
+          background: linear-gradient(135deg, rgb(var(--ah-brand) / 0.08) 0%, rgb(var(--ah-iris) / 0.06) 100%);
           position: relative;
         }
-        .photo-capture-bg::before {
-          content: '';
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 60px;
-          height: 60px;
-          background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="%23059669" viewBox="0 0 24 24"><path d="M12 9a3 3 0 110 6 3 3 0 010-6z"/><path d="M17 5h1a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h1l1-2h8l1 2z" fill="none" stroke="%23059669" stroke-width="1.5"/></svg>') no-repeat center;
-          opacity: 0.3;
-          pointer-events: none;
-        }
-        
+
         .form-section-title {
           font-size: 14px;
           font-weight: 700;
-          color: #0d9488;
+          color: rgb(var(--ah-brand));
           margin-bottom: 12px;
           padding-bottom: 8px;
-          border-bottom: 2px solid #d1fae5;
+          border-bottom: 2px solid rgb(var(--ah-line));
           letter-spacing: 0.5px;
         }
-        
+
         .form-section-spacing {
           margin-bottom: 20px;
         }
-        
-        @media (max-width: 1023px) {
-          .visitor-form-container {
-            height: auto !important;
-            min-height: 100vh;
-          }
-        }
       `}</style>
-      <div className="w-full h-full bg-teal-50">
-        <div 
-          className="visitor-form-container bg-gradient-to-b from-white to-teal-50 border border-teal-200 shadow-lg overflow-y-auto w-full"
-          style={{
-            maxHeight: 'calc(100vh - 310px)',
-            minHeight: '600px',
-            height: '100%'
-          }}>
+      <div className="w-full">
+        <div className="visitor-form-container bg-gradient-to-b from-white to-brand-50 border border-brand-200 shadow-lg w-full rounded-xl">
 
-          <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 pb-48" style={{ minHeight: '700px' }}>
+          <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 pb-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 form-section-spacing">
               {/* Visitor Information */}
               <div className="col-span-1 visitor-form-card">
                 <h4 className="form-section-title flex items-center gap-2">
-                  <User className="w-4 h-4 text-teal-600" />
-                  Visitor Information
+                  <User className="w-4 h-4 text-brand-600" />
+                  Who is visiting?
                 </h4>
                 <div className="space-y-3">
                   <div className="form-field-group">
@@ -772,7 +722,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                       <option value="contractor">Contractor</option>
                       <option value="vendor">Vendor</option>
                       <option value="interview_candidate">Interview Candidate</option>
-                      <option value="delivery">Delivery Personnel</option>
+                      <option value="delivery">Delivery person</option>
                       <option value="service_provider">Service Provider</option>
                       <option value="vip">VIP</option>
                     </select>
@@ -786,17 +736,20 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                   {!showWebcam && !imagePreview && (
                     <div className={`${errors.image_base64 ? 'error-field' : ''} w-full flex flex-col items-center`}>
                       <div className="mb-4">
-                        <Camera className="w-12 h-12 text-blue-600 mx-auto" />
+                        <Camera className="w-12 h-12 text-ink-600 mx-auto" />
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowWebcam(true)}
-                        className={`px-6 py-3 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl ${errors.image_base64 ? 'bg-red-500 text-white' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white'}`}
+                        className={`px-6 py-3 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl ${errors.image_base64 ? 'bg-red-500 text-white' : 'bg-ink-800 hover:brightness-95 text-white'}`}
                       >
                         <Camera className="w-4 h-4" />
-                        Capture Visitor Photo
+                        Take the visitor’s photo
                       </button>
                       {errors.image_base64 && <p className="mt-2 text-xs text-red-600 text-center">{errors.image_base64}</p>}
+                      <p className="mt-3 px-4 text-xs text-ink-600 text-center">
+                        Ask the visitor to look at the camera. The photo helps the cameras recognise them while they are inside.
+                      </p>
                     </div>
                   )}
                   {showWebcam && (
@@ -806,7 +759,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                   )}
                   {imagePreview && (
                     <div className="bg-green-50 rounded-lg p-3 border border-green-200 w-full">
-                      <img src={imagePreview} alt="Captured visitor" className="w-full h-32 object-cover rounded-md border border-gray-200" />
+                      <img src={imagePreview} alt="Captured visitor" className="w-full h-32 object-cover rounded-md border border-ink-200" />
                       <div className="mt-3 flex gap-2">
                         {isUsingExistingImage && !isExistingImageConfirmed ? (
                           <>
@@ -833,38 +786,38 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
               {/* Host Details */}
               <div className="col-span-1 visitor-form-card">
                 <h4 className="form-section-title flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-teal-600" />
-                  Host Details
+                  <Building2 className="w-4 h-4 text-brand-600" />
+                  Who are they meeting?
                 </h4>
                 <div className="space-y-3">
                   <div className="form-field-group">
-                    <label className="form-field-label">Host Name *</label>
+                    <label className="form-field-label">Person they are meeting *</label>
                     <input
                       type="text"
                       name="host_name"
                       value={formData.host_name}
                       onChange={handleInputChange}
-                      placeholder="Person/Department to visit"
+                      placeholder="Name of the person or department"
                       required
                       className={`form-field-input ${errors.host_name ? 'error' : ''}`}
                     />
                     {errors.host_name && <p className="form-error-message">{errors.host_name}</p>}
                   </div>
                   <div className="form-field-group">
-                    <label className="form-field-label">Host Phone *</label>
+                    <label className="form-field-label">Their phone number *</label>
                     <input
                       type="tel"
                       name="host_number"
                       value={formData.host_number}
                       onChange={handleInputChange}
-                      placeholder="Host contact number"
+                      placeholder="Phone number of the person they are meeting"
                       required
                       className={`form-field-input ${errors.host_number ? 'error' : ''}`}
                     />
                     {errors.host_number && <p className="form-error-message">{errors.host_number}</p>}
                   </div>
                   <div className="form-field-group">
-                    <label className="form-field-label">Purpose of Visit *</label>
+                    <label className="form-field-label">Reason for the visit *</label>
                     <input
                       type="text"
                       name="purpose_of_visit"
@@ -876,14 +829,14 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                     {errors.purpose_of_visit && <p className="form-error-message">{errors.purpose_of_visit}</p>}
                   </div>
                   <div className="form-field-group">
-                    <label className="form-field-label">Location *</label>
+                    <label className="form-field-label">Where are they going? *</label>
                     <select
                       name="allowed_location_id"
                       value={formData.allowed_location_id || ''}
                       onChange={handleInputChange}
                       className={`form-field-input ${errors.allowed_location_id ? 'error' : ''}`}
                     >
-                      <option value="">Select a location</option>
+                      <option value="">Choose a place</option>
                       {locations.map((location) => (
                         <option key={location.id} value={location.id}>
                           {location.name}
@@ -893,17 +846,17 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                     </select>
                     {errors.allowed_location_id && <p className="form-error-message">{errors.allowed_location_id}</p>}
                   </div>
-                  <div className="form-field-group flex items-center gap-3 mt-4 pt-2 border-t border-teal-100">
+                  <div className="form-field-group flex items-center gap-3 mt-4 pt-2 border-t border-brand-100">
                     <input
                       type="checkbox"
                       id="is_recurring"
                       name="is_recurring"
                       checked={formData.is_recurring}
                       onChange={(e) => setFormData(prev => ({ ...prev, is_recurring: e.target.checked }))}
-                      className="w-4 h-4 text-teal-600 rounded cursor-pointer"
+                      className="w-4 h-4 text-brand-600 rounded cursor-pointer"
                     />
                     <label htmlFor="is_recurring" className="form-field-label mb-0 cursor-pointer">
-                      Mark as Recurring Visitor
+                      This guest visits regularly (for example a daily vendor)
                     </label>
                   </div>
                 </div>
@@ -913,11 +866,11 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
             {/* Visit Dates Section */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 visitor-form-card form-section-spacing">
               <h4 className="col-span-2 form-section-title mb-0 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-teal-600" />
-                Visit Dates
+                <Calendar className="w-4 h-4 text-brand-600" />
+                When are they visiting?
               </h4>
               <div className="form-field-group">
-                <label className="form-field-label">From Date *</label>
+                <label className="form-field-label">Visit starts *</label>
                 <input
                   type="date"
                   name="from_date"
@@ -929,7 +882,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                 {errors.from_date && <p className="form-error-message">{errors.from_date}</p>}
               </div>
               <div className="form-field-group">
-                <label className="form-field-label">To Date</label>
+                <label className="form-field-label">Visit ends (optional)</label>
                 <input
                   type="date"
                   name="to_date"
@@ -946,7 +899,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
               <button
                 type="submit"
                 disabled={loading || isSubmitting}
-                className={`px-6 sm:px-8 py-3 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl text-sm sm:text-base whitespace-nowrap w-full sm:w-auto sm:min-w-64 ${loading || isSubmitting ? 'bg-gray-400 cursor-not-allowed text-white' : 'bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white'}`}
+                className={`px-6 sm:px-8 py-3 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl text-sm sm:text-base whitespace-nowrap w-full sm:w-auto sm:min-w-64 ${loading || isSubmitting ? 'bg-ink-400 cursor-not-allowed text-white' : 'bg-brand-600 hover:brightness-95 text-white'}`}
               >
                 {loading || isSubmitting ? (
                   <>
@@ -958,21 +911,21 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    ✓ Check In Visitor
+                    <LuCheck className="ah-icon" aria-hidden="true" /> Check In Visitor
                   </>
                 )}
               </button>
             </div>
             
             {/* Scroll Helper - Extra spacing to ensure scrolling */}
-            <div className="text-center text-gray-400 text-xs pb-8 mt-4">
+            <div className="text-center text-ink-500 text-xs pb-8 mt-4">
               <div className="flex items-center justify-center gap-2">
-                <div className="h-px bg-gray-200 flex-1"></div>
+                <div className="h-px bg-ink-200 flex-1"></div>
                 <span className="flex items-center gap-1">
                   <ClipboardList className="w-3 h-3" />
                   End of Form
                 </span>
-                <div className="h-px bg-gray-200 flex-1"></div>
+                <div className="h-px bg-ink-200 flex-1"></div>
               </div>
             </div>
           </form>

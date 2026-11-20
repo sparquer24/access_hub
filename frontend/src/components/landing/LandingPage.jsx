@@ -1,240 +1,216 @@
-import React, { useState, useEffect, useRef } from 'react';
-
-import { ArrowRight, Check, Sparkles, Users, Lock, Zap } from '../icons/Icons';
-import { 
-  Video, BarChart3, Building2, User,
-  Camera, Phone, Mail,
-  Heart, GraduationCap, Factory,
-  UserCircle, Clock
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight, Check, ScanFace, Video, UserPlus, BarChart3,
+  Building2, Lock, BellRing, Car, ShieldCheck, Heart, GraduationCap,
+  Factory, Menu, X, Plus, Quote, Users,
+  Store, Landmark,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import BrandLogo from '../brand/BrandMark';
+import ProductPreview from './ProductPreview';
+import { getDashboardRoute } from '../../utils/dashboardRoute';
 import DemoSection from './DemoSection';
-import HeroIllustration from './HeroIllustration';
-import HeroBackgroundSlides from './HeroBackgroundSlides';
-import { statsAPI } from '../../services/api';
+import Reveal from './Reveal';
+
+// Fixed product facts. The old band pulled live counts from an
+// authenticated endpoint, so anonymous visitors only ever saw zeros.
+const ProofPoint = ({ icon: Icon, value, label }) => (
+  <div className="bg-white px-6 py-5 flex items-start gap-3.5">
+    <span className="shrink-0 w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+      <Icon className="w-5 h-5" />
+    </span>
+    <span className="min-w-0">
+      <span className="block font-display text-lg sm:text-xl font-bold tracking-tight text-ink-900">{value}</span>
+      <span className="block mt-0.5 text-sm text-ink-600 leading-snug">{label}</span>
+    </span>
+  </div>
+);
+
+const NAV_LINKS = [
+  { label: 'Modules', href: '#modules' },
+  { label: 'Platform', href: '#platform' },
+  { label: "Who it's for", href: '#teams' },
+  { label: 'Industries', href: '#industries' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+const PROOF_POINTS = [
+  { icon: ScanFace, value: 'Hands-free attendance', label: 'Check-in and check-out recorded on camera' },
+  { icon: UserPlus, value: 'Visitor control', label: 'Registration, badges and on-site tracking' },
+  { icon: Car, value: 'Vehicle register', label: 'Every plate checked against block and allow lists' },
+  { icon: Building2, value: 'Multi-site', label: 'Locations, departments and roles in one place' },
+];
+
+const TRUST_POINTS = [
+  { icon: Video, label: 'Works with existing IP cameras' },
+  { icon: Building2, label: 'One office or many sites' },
+  { icon: Lock, label: 'Role-based access control' },
+];
+
+// The three modules, given equal weight. Each flow mirrors what the product
+// does today — keep it that way when editing.
+const MODULES = [
+  {
+    id: 'attendance',
+    icon: ScanFace,
+    name: 'Attendance',
+    tagline: 'Hands-free, from your existing cameras',
+    steps: [
+      'Add employees with a photo, department and shift',
+      'Cameras at the entry and exit gates recognize them',
+      'Check-in, check-out, late and half-day are recorded automatically',
+    ],
+    extras: ['Leave requests & approvals', 'Attendance corrections', 'Daily & monthly reports'],
+  },
+  {
+    id: 'visitors',
+    icon: UserPlus,
+    name: 'Visitors',
+    tagline: 'Know who is on site, and where',
+    steps: [
+      'Reception registers the visitor with a photo',
+      'A visitor badge is printed',
+      'Cameras track entry and exit; alerts flag unauthorized areas and overstays',
+    ],
+    extras: ['Visit history', 'Live visitor alerts', 'Floor-level tracking'],
+  },
+  {
+    id: 'vehicles',
+    icon: Car,
+    name: 'Vehicles (LPR)',
+    tagline: 'A number-plate register for every gate',
+    steps: [
+      'Each vehicle is logged at the gate with driver and inspection details',
+      'Plates are checked instantly against your block and allow lists',
+      'Block-list hits raise a live alert; exits and overstays are tracked',
+    ],
+    extras: ['Printable gate passes', 'VIP allow list', 'Plate search & register'],
+  },
+];
+
+// Same product, two very different buyers.
+const AUDIENCES = [
+  {
+    icon: Store,
+    eyebrow: 'Small & growing teams',
+    title: 'Simple from the first day',
+    description: 'One office, one shop floor or a single site — add your people, connect a camera and stop chasing registers.',
+    points: [
+      'Simple setup on a single location',
+      'Employees see their own attendance and leaves',
+      'Leave requests and approvals built in',
+      'Daily and monthly reports without spreadsheets',
+    ],
+  },
+  {
+    icon: Landmark,
+    eyebrow: 'Large organizations',
+    title: 'Control across every site',
+    description: 'Many locations, departments and shifts — with the oversight and accountability a large workforce needs.',
+    points: [
+      'Multiple organizations, sites and departments',
+      'Separate workspaces for admins, managers and staff',
+      'Admin edits to attendance records',
+      'Audit trails, visitor control and a vehicle register per gate',
+    ],
+  },
+];
+
+// Bento grid: the first two features are featured (wide) cards
+// Only list capabilities the product ships today.
+const FEATURES = [
+  {
+    icon: ScanFace,
+    title: 'Face recognition & attendance',
+    description: 'Employees walk in and are recognized on camera — check-in, check-out and lateness are recorded automatically.',
+    details: ['Automatic check-in & check-out', 'Late, half-day & absence tracking', 'Shift & department rules', 'Admin attendance corrections'],
+    featured: true,
+  },
+  {
+    icon: UserPlus,
+    title: 'Visitor management',
+    description: 'Register visitors with a photo, print badges and track every entry and exit — with alerts when something needs attention.',
+    details: ['Photo registration', 'Badge printing', 'Entry & exit logs', 'Visitor alerts'],
+    featured: true,
+  },
+  { icon: Video, title: 'Camera integration', description: 'Live views and automated recognition from the IP cameras you already have.' },
+  { icon: Car, title: 'License plate recognition', description: 'Every vehicle logged at the gate is checked against your block and allow lists instantly, with live alerts and gate passes.' },
+  { icon: BellRing, title: 'Alerts & anomalies', description: 'Instant in-app alerts for unauthorized entries and visitor overstays, with unusual events collected for review.' },
+  { icon: BarChart3, title: 'Reports & analytics', description: 'Attendance dashboards, team reports and trends for HR and managers.' },
+];
+// 2 wide + 4 regular cards fill the 4-column grid exactly; multi-site is
+// covered by the highlights band and the "Who it's for" section.
+
+const USE_CASES = [
+  {
+    industry: 'Corporate offices',
+    icon: Building2,
+    description: 'Hands-free staff attendance and simple visitor registration for offices and campuses.',
+    features: ['Automatic attendance', 'Visitor badges', 'Leave approvals', 'Multi-location reporting'],
+  },
+  {
+    industry: 'Healthcare facilities',
+    icon: Heart,
+    description: 'Attendance across rotating shifts and controlled visitor entry for hospitals and clinics.',
+    features: ['Shift-based attendance', 'Visitor entry & exit logs', 'Role-based access', 'Audit trails'],
+  },
+  {
+    industry: 'Education',
+    icon: GraduationCap,
+    description: 'Staff attendance and visitor control for schools and universities.',
+    features: ['Staff attendance', 'Visitor registration', 'Visitor alerts', 'Department reports'],
+  },
+  {
+    industry: 'Manufacturing',
+    icon: Factory,
+    description: 'Shift attendance for large workforces and vehicle control at the gate.',
+    features: ['Shift & late tracking', 'Gate vehicle recognition', 'Vehicle block lists', 'Multi-site reporting'],
+  },
+];
+
+// Real customer quotes only, each approved by the customer. The section is
+// hidden while this list is empty.
+// { quote: '…', author: 'Full name', role: 'Job title', company: 'Company' }
+const TESTIMONIALS = [];
+
+const FAQ_ITEMS = [
+  {
+    question: 'How long does setup typically take?',
+    answer: 'Most organizations complete setup within 1–2 weeks, including staff training and system configuration. We provide setup assistance and documentation.',
+  },
+  {
+    question: 'What data privacy standards do you follow?',
+    answer: 'Employee photos and face templates are kept separate for each organization, and access is controlled by role. Contact us for full details of how data is stored and protected.',
+  },
+  {
+    question: 'What support options are available?',
+    answer: 'We provide email support during business hours, comprehensive documentation, and video tutorials.',
+  },
+];
+
+// Add the real support channels here (import Mail / Phone from lucide-react);
+// the list is hidden while empty.
+// { icon: Mail, label: 'Email', value: 'support@yourdomain.com', href: 'mailto:support@yourdomain.com' }
+// { icon: Phone, label: 'Phone', value: '+91 …', href: 'tel:+91…' }
+const CONTACT_CHANNELS = [];
+
+const SectionHeading = ({ eyebrow, title, description, align = 'center' }) => (
+  <Reveal className={`max-w-2xl mb-14 ${align === 'center' ? 'mx-auto text-center' : ''}`}>
+    <p className="ah-eyebrow mb-3">{eyebrow}</p>
+    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">{title}</h2>
+    {description && <p className="mt-4 text-lg text-ink-600 leading-relaxed">{description}</p>}
+  </Reveal>
+);
+
+const fieldClass = 'ah-input';
 
 const LandingPage = () => {
-
-  const [systemStats, setSystemStats] = useState(null);
-  const [contactForm, setContactForm] = useState({
-    name: '',
-    email: '',
-    company: '',
-    message: ''
-  });
+  const { isAuthenticated, user } = useAuth();
+  const [navOpen, setNavOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [contactForm, setContactForm] = useState({ name: '', email: '', company: '', message: '' });
   const [formSubmitted, setFormSubmitted] = useState(false);
-
-  // Fetch real system stats
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const response = await statsAPI.overview();
-        setSystemStats(response.data);
-      } catch (error) {
-        console.error('Failed to fetch stats:', error);
-        // Use fallback data if API fails
-        setSystemStats({
-          organizations: { total: 0, active: 0 },
-          employees: { total: 0, active: 0 },
-          visitors: { total: 0 }
-        });
-      }
-    };
-    fetchStats();
-  }, []);
-
-  // Animated counter hook — counts from 0 to `target` over `duration` ms
-  const useCountUp = (target, duration = 1200) => {
-    const [value, setValue] = useState(0);
-    const raf = useRef(null);
-    useEffect(() => {
-      if (target === null || target === undefined) return;
-      const start = performance.now();
-      const tick = (now) => {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        // ease-out cubic
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setValue(Math.floor(eased * target));
-        if (progress < 1) raf.current = requestAnimationFrame(tick);
-      };
-      raf.current = requestAnimationFrame(tick);
-      return () => raf.current && cancelAnimationFrame(raf.current);
-    }, [target, duration]);
-    return value;
-  };
-
-  const statValues = {
-    users:   systemStats ? systemStats.employees?.total ?? 0 : null,
-    orgs:    systemStats ? systemStats.organizations?.total ?? 0 : null,
-    visitors:systemStats ? systemStats.visitors?.total ?? 0 : null,
-  };
-
-  const AnimatedStat = ({ value, label }) => {
-    const animated = useCountUp(value);
-    const isLoading = value === null;
-    return (
-      <div
-        className="text-center p-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 shadow-lg animate-fadeInUp"
-      >
-        {isLoading ? (
-          <div className="h-7 w-16 mx-auto mb-1 rounded-md bg-white/20 loading-shimmer" />
-        ) : (
-          <div className="text-2xl font-bold text-teal-300 mb-1 tabular-nums">
-            {animated.toLocaleString()}{value > 0 ? '+' : ''}
-          </div>
-        )}
-        <div className="text-sm text-slate-300">{label}</div>
-      </div>
-    );
-  };
-
-  // Static stats array kept only for the "24/7" entry
-  const stats = [
-    { key: 'users',    label: 'Active Users' },
-    { key: 'orgs',     label: 'Organizations' },
-    { key: 'visitors', label: 'Visitors Tracked' },
-    { key: 'uptime',   label: 'Support', fixed: '24/7' },
-  ];
-
-  const trustPoints = [
-    { icon: <Check className="w-4 h-4" />, label: 'AI-verified entries' },
-    { icon: <Camera className="w-4 h-4" />, label: 'Real-time LPR alerts' },
-    { icon: <Lock className="w-4 h-4" />, label: 'Role-based access control' },
-  ];
-
-  const features = [
-    {
-      icon: <Users className="w-8 h-8" />,
-      title: 'Employee Management',
-      description: 'Comprehensive employee tracking, attendance monitoring, and role-based access control.',
-      color: 'from-blue-500 to-cyan-500',
-      details: ['Digital ID cards', 'Biometric authentication', 'Shift management', 'Department organization']
-    },
-    {
-      icon: <Video className="w-8 h-8" />,
-      title: 'Camera Integration',
-      description: 'Real-time video monitoring, facial recognition, and automated security alerts.',
-      color: 'from-cyan-500 to-pink-500',
-      details: ['AI-powered facial recognition', 'Motion detection', 'Live streaming', '24/7 recording']
-    },
-    {
-      icon: <User className="w-8 h-8" />,
-      title: 'Visitor Tracking',
-      description: 'Streamlined visitor registration, badge printing, and entry/exit monitoring.',
-      color: 'from-green-500 to-teal-500',
-      details: ['QR code check-in', 'Host notifications', 'Badge printing', 'Pre-registration']
-    },
-    {
-      icon: <Sparkles className="w-8 h-8" />,
-      title: 'AI Insights',
-      description: 'Harness the power of AI to predict attendance trends and identify security anomalies before they happen.',
-      color: 'from-purple-500 to-indigo-500',
-      details: ['Predictive attendance', 'Anomaly detection', 'Risk assessment', 'Smart scheduling']
-    },
-    {
-      icon: <BarChart3 className="w-8 h-8" />,
-      title: 'Advanced Analytics',
-      description: 'Detailed reports, AI-driven usage statistics, and predictive insights for better decision making.',
-      color: 'from-orange-500 to-red-500',
-      details: ['AI-powered dashboards', 'Custom reports', 'Traffic patterns', 'Security insights']
-    },
-    {
-      icon: <Building2 className="w-8 h-8" />,
-      title: 'Multi-Location Support',
-      description: 'Manage multiple offices, floors, and departments from a single dashboard.',
-      color: 'from-teal-500 to-teal-600',
-      details: ['Centralized management', 'Location-specific rules', 'Cross-site reporting', 'Unified dashboard']
-    },
-    {
-      icon: <Lock className="w-8 h-8" />,
-      title: 'Enterprise Security',
-      description: 'Military-grade encryption, compliance reporting, and audit trails.',
-      color: 'from-gray-700 to-gray-900',
-      details: ['End-to-end encryption', 'Compliance reports', 'Audit logs', 'Data privacy']
-    },
-
-    {
-      icon: <Zap className="w-8 h-8" />,
-      title: 'Real-time Alerts',
-      description: 'Instant notifications for security events, visitor arrivals, and system status.',
-      color: 'from-yellow-500 to-orange-500',
-      details: ['Email notifications', 'SMS alerts', 'Slack integration', 'Custom triggers']
-    }
-  ];
-
-  const useCases = [
-    {
-      industry: 'Corporate Offices',
-      icon: <Building2 className="w-12 h-12" />,
-      description: 'Manage employee access and visitor registration for office buildings.',
-      features: ['Digital visitor badges', 'Host notifications', 'Meeting room access', 'Contractor tracking'],
-      stats: { users: '2,500+', locations: '45' }
-    },
-    {
-      industry: 'Healthcare Facilities',
-      icon: <Heart className="w-12 h-12" />,
-      description: 'HIPAA-compliant visitor management for medical facilities.',
-      features: ['Patient privacy protection', 'Staff credential verification', 'Emergency protocols', 'Audit trails'],
-      stats: { users: '1,200+', locations: '18' }
-    },
-    {
-      industry: 'Educational Institutions',
-      icon: <GraduationCap className="w-12 h-12" />,
-      description: 'Campus security and visitor control for schools and universities.',
-      features: ['Parent check-in', 'Campus events management', 'Student safety', 'Visitor screening'],
-      stats: { users: '3,100+', locations: '32' }
-    },
-    {
-      industry: 'Manufacturing',
-      icon: <Factory className="w-12 h-12" />,
-      description: 'Industrial site access control with safety compliance.',
-      features: ['Safety certification checks', 'Contractor management', 'Restricted area access', 'Compliance reporting'],
-      stats: { users: '800+', locations: '12' }
-    }
-  ];
-
-  const faqItems = [
-    {
-      question: 'How long does setup typically take?',
-      answer: 'Most organizations complete setup within 1-2 weeks, including staff training and system configuration. We provide setup assistance and documentation.'
-    },
-    {
-      question: 'What data privacy standards do you follow?',
-      answer: 'We follow industry-standard security practices including data encryption and comply with GDPR and HIPAA requirements where applicable.'
-    },
-    {
-      question: 'What support options are available?',
-      answer: 'We provide email support during business hours, comprehensive documentation, and video tutorials.'
-    }
-  ];
-
-  const testimonials = [
-    {
-      quote: "AccessHub simplified our visitor check-in process. The interface is intuitive and our reception staff picked it up quickly.",
-      author: "Sarah Johnson",
-      role: "Facilities Manager",
-      company: "Riverside Office Park",
-      avatar: <UserCircle className="w-12 h-12" />
-    },
-    {
-      quote: "The reporting features help us track visitor patterns and improve our security protocols. Good value for the price.",
-      author: "Michael Chen",
-      role: "Security Coordinator",
-      company: "Metro Manufacturing",
-      avatar: <UserCircle className="w-12 h-12" />
-    },
-    {
-      quote: "We needed a HIPAA-compliant solution for our medical center. AccessHub met our requirements and was easy to implement.",
-      author: "Dr. Emily Rodriguez",
-      role: "Administrator",
-      company: "Westside Medical Center",
-      avatar: <UserCircle className="w-12 h-12" />
-    }
-  ];
-
-
-
-
 
   const handleContactSubmit = async (e) => {
     e.preventDefault();
@@ -248,448 +224,492 @@ const LandingPage = () => {
   };
 
   const updateContactForm = (field, value) => {
-    setContactForm(prev => ({ ...prev, [field]: value }));
+    setContactForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Signed-in visitors go straight to their role's workspace
+  const primaryCta = isAuthenticated
+    ? { to: getDashboardRoute(user), label: 'Open dashboard' }
+    : { to: '/login', label: 'Get started' };
+
   return (
-    <div className="min-h-screen bg-white h-screen overflow-y-auto">
-      {/* Inline CSS for animations */}
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-6px); }
-        }
-        
-        @keyframes bounceSoft {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-10px) scale(1.05); }
-        }
-        
-        @keyframes pulseGlow {
-          0%, 100% { box-shadow: 0 0 20px rgba(20, 184, 166, 0.3); }
-          50% { box-shadow: 0 0 30px rgba(20, 184, 166, 0.6); }
-        }
-        
-        @keyframes gradientShift {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(40px) scale(0.95); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        
-        .animate-float { animation: float 3s ease-in-out infinite; }
-        .animate-bounce-soft { animation: bounceSoft 2s ease-in-out infinite; }
-        .animate-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
-        .animate-gradient { background-size: 200% 200%; animation: gradientShift 3s ease-in-out infinite; }
-        .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
-        
-        .glass-morphism {
-          background: rgba(255, 255, 255, 0.1);
-          backdrop-filter: blur(15px);
-          border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .shadow-3d {
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-        }
-        
-        .text-3d {
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        
-        .perspective-card { perspective: 1000px; transform-style: preserve-3d; }
-        .card-content { transform-origin: center center; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-        .perspective-card:hover .card-content { transform: rotateX(5deg) rotateY(5deg) translateZ(20px); }
-        
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.1); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(135deg, #0e7490 0%, #0891b2 100%); }
-      `}</style>
-      {/* Hero Section */}
-      <section className="relative bg-slate-900 pt-16 overflow-hidden">
-        <HeroBackgroundSlides />
-        <div className="relative z-10 max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pt-20 pb-16 lg:pt-28 lg:pb-24 grid grid-cols-1 lg:grid-cols-2 items-center gap-12">
-            <div className="text-center lg:text-left animate-fadeInUp z-10 relative">
-              <div className="inline-flex items-center gap-2 rounded-full bg-teal-400/20 border border-teal-400/30 px-4 py-1.5 text-xs font-semibold text-teal-300 mb-6 backdrop-blur-sm">
-                <Sparkles className="w-3.5 h-3.5" />
-                AI-Powered Access Control
-              </div>
-              <h1 className="font-display text-5xl font-medium tracking-tight text-white sm:text-6xl" style={{textShadow:'0 2px 16px rgba(0,0,0,0.5)'}}>
-                Workplace Access,{' '}
-                <span className="relative whitespace-nowrap text-teal-300">
-                  <span className="relative">Secured by AI</span>
-                </span>
-              </h1>
-              <p className="mt-6 max-w-xl mx-auto lg:mx-0 text-lg tracking-tight text-slate-200">
-                Next-generation visitor management and security powered by advanced AI.
-                Secure your premises with intelligent facial recognition and predictive analytics.
-              </p>
-              <div className="mt-10 flex flex-col sm:flex-row justify-center lg:justify-start items-center gap-4">
-                <button
-                  onClick={() => window.location.href = '/login'}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 text-sm font-semibold focus:outline-none text-white bg-teal-600 hover:bg-teal-700 shadow-lg hover:shadow-teal-lg transition-all"
-                >
-                  Get started
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </button>
-                <a
-                  href="#features"
-                  className="inline-flex items-center justify-center rounded-full py-3 px-6 text-sm font-semibold text-teal-300 border border-teal-400/40 hover:border-teal-400/70 hover:bg-teal-400/10 transition-colors backdrop-blur-sm"
-                >
-                  See how it works
-                </a>
-              </div>
+    <div
+      className="h-screen overflow-y-auto scroll-smooth bg-canvas text-fg"
+      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
+    >
+      {/* ── Navigation ─────────────────────────────────────────────── */}
+      <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled || navOpen ? 'ah-glass border-b border-ink-200/70 shadow-sm' : 'border-b border-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+          <Link to="/" aria-label="AccessHub home" className="rounded-xl shrink-0">
+            <BrandLogo size="md" />
+          </Link>
 
-              {/* Trust row */}
-              <div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-4">
-                {trustPoints.map((point, index) => (
-                  <div key={index} className="inline-flex items-center gap-2 text-sm text-slate-200">
-                    <span className="w-6 h-6 rounded-full bg-teal-400/20 border border-teal-400/30 flex items-center justify-center text-teal-300">
-                      {point.icon}
-                    </span>
-                    {point.label}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <HeroIllustration />
-          </div>
-
-          {/* Stats */}
-          <div className="pb-20 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto relative z-10">
-            {stats.map((stat, index) => (
-              stat.fixed ? (
-                <div
-                  key={index}
-                  className="text-center p-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 shadow-lg"
-                  style={{ animationDelay: `${index * 0.12}s` }}
-                >
-                  <div className="text-2xl font-bold text-teal-300 mb-1">{stat.fixed}</div>
-                  <div className="text-sm text-slate-300">{stat.label}</div>
-                </div>
-              ) : (
-                <AnimatedStat
-                  key={index}
-                  value={statValues[stat.key]}
-                  label={stat.label}
-                />
-              )
+          <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href} className="px-3.5 h-9 inline-flex items-center rounded-lg text-sm font-medium text-ink-600 hover:text-ink-900 hover:bg-ink-100/70 transition-colors">
+                {link.label}
+              </a>
             ))}
-          </div>
-        </div>
+          </nav>
 
-      </section>
-
-      {/* Features Section */}
-      <section id="features" className="py-20 bg-gradient-to-br from-slate-50 via-teal-50/30 to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">
-              Core Features
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Essential tools for managing workplace access and security
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div 
-                key={index} 
-                className="rounded-2xl p-8 border border-white/20 group cursor-pointer relative bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow perspective-card"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="card-content">
-                <div className="text-teal-600 text-4xl mb-6">
-                  {feature.icon}
-                </div>
-                
-                <h3 className="text-xl font-bold text-slate-900 mb-3">
-                  {feature.title}
-                </h3>
-                
-                <p className="text-slate-600 text-base mb-6 leading-relaxed">
-                  {feature.description}
-                </p>
-
-                {feature.details && (
-                  <ul className="space-y-2">
-                    {feature.details.map((detail, detailIndex) => (
-                      <li 
-                        key={detailIndex} 
-                        className="flex items-center text-sm text-slate-600"
-                      >
-                        <div className="w-4 h-4 rounded-full mr-3 flex items-center justify-center flex-shrink-0 bg-green-500">
-                          <Check className="w-2.5 h-2.5 text-white" />
-                        </div>
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}                </div>              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Demo Section */}
-      <DemoSection />
-
-      {/* Testimonials Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              What Our Customers Say
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Don't just take our word for it. Here's what industry leaders say about AccessHub VMS.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <div key={index} className="bg-gradient-to-br from-teal-50 to-white rounded-2xl p-8 border border-teal-100">
-                <div className="text-teal-600 mb-4">{testimonial.avatar}</div>
-                <blockquote className="text-gray-700 mb-6 italic">
-                  "{testimonial.quote}"
-                </blockquote>
-                <div>
-                  <div className="font-semibold text-gray-900">{testimonial.author}</div>
-                  <div className="text-sm text-gray-600">{testimonial.role}</div>
-                  <div className="text-sm text-teal-600 font-medium">{testimonial.company}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20 bg-teal-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xl text-gray-600">
-              Got questions? We have answers. Can't find what you're looking for? Contact our support team.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {faqItems.map((faq, index) => (
-              <div key={index} className="bg-teal-50/95 rounded-xl p-6 border border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">{faq.question}</h3>
-                <p className="text-gray-600">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <p className="text-gray-600 mb-4">Still have questions?</p>
-            <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
-              Contact Support
+          <div className="flex items-center gap-2">
+            {!isAuthenticated && (
+              <Link to="/login" className="hidden sm:inline-flex ah-btn ah-btn-ghost ah-btn-sm">Sign in</Link>
+            )}
+            <Link to={primaryCta.to} className="ah-btn ah-btn-primary ah-btn-sm">
+              {primaryCta.label}
+            </Link>
+            <button
+              type="button"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-ink-600 hover:bg-ink-100"
+              onClick={() => setNavOpen((v) => !v)}
+              aria-label="Toggle navigation"
+              aria-expanded={navOpen}
+            >
+              {navOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-      </section>
 
-      {/* Use Cases Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-50 via-teal-50/30 to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Trusted Across Industries
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              From corporate offices to healthcare facilities, AccessHub VMS adapts to your industry's unique needs.
+        {navOpen && (
+          <nav className="md:hidden border-t border-ink-200/70 px-4 py-3 space-y-1 animate-fadeIn" aria-label="Mobile">
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href} onClick={() => setNavOpen(false)} className="flex items-center h-10 px-3 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">
+                {link.label}
+              </a>
+            ))}
+            {!isAuthenticated && (
+              <Link to="/login" className="flex items-center h-10 px-3 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">Sign in</Link>
+            )}
+          </nav>
+        )}
+      </header>
+
+      {/* ── Hero ──────────────────────────────────────────────────── */}
+      <section className="relative -mt-16 pt-16 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute inset-0 bg-dot-grid bg-dot [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black_30%,transparent_75%)]" />
+          <div className="absolute -top-40 right-[-10%] w-[42rem] h-[42rem] rounded-full bg-brand-500/[0.08] blur-[120px]" />
+          <div className="absolute top-40 left-[-15%] w-[38rem] h-[38rem] rounded-full bg-iris-500/[0.07] blur-[120px]" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="animate-fadeInUp inline-flex items-center gap-2 h-8 pl-1.5 pr-3.5 rounded-full bg-white border border-ink-200 shadow-sm text-xs font-semibold text-ink-700">
+              <span className="inline-flex items-center h-5 px-2 rounded-full bg-aurora text-white text-[11px] uppercase tracking-wider">AI</span>
+              Attendance · Visitors · Vehicles
+            </div>
+
+            <h1 className="animate-fadeInUp [animation-delay:80ms] mt-7 font-display text-[40px] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-ink-900">
+              People and vehicles.
+              <br />
+              <span className="text-aurora">Accounted for.</span>
+            </h1>
+
+            <p className="animate-fadeInUp [animation-delay:160ms] mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-ink-600 leading-relaxed">
+              AccessHub records employee attendance from the cameras you already have, registers and
+              tracks visitors, and checks every vehicle at the gate against your block and allow
+              lists — one platform for a single office or many sites.
             </p>
+
+            <div className="animate-fadeInUp [animation-delay:240ms] mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link to={primaryCta.to} className="ah-btn ah-btn-lg ah-btn-primary w-full sm:w-auto group">
+                {primaryCta.label}
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <a href="#modules" className="ah-btn ah-btn-lg ah-btn-secondary w-full sm:w-auto">
+                Explore the modules
+              </a>
+            </div>
+
+            <ul className="animate-fadeInUp [animation-delay:320ms] mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+              {TRUST_POINTS.map(({ icon: Icon, label }) => (
+                <li key={label} className="inline-flex items-center gap-2 text-sm text-ink-600">
+                  <Icon className="w-4 h-4 text-brand-600" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {useCases.map((useCase, index) => (
-              <div 
-                key={index} 
-                className="rounded-2xl p-8 border border-white/20 group cursor-pointer bg-white/90 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow"
-              >
-                <div className="flex items-center mb-6">
-                  <div className="text-teal-600 mr-6">
-                    {useCase.icon}
-                  </div>
+          <div className="animate-fadeInUp [animation-delay:420ms] mt-16 sm:mt-20 max-w-5xl mx-auto">
+            <ProductPreview />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Live stats ────────────────────────────────────────────── */}
+      <section aria-label="Platform highlights" className="relative">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-ink-200 rounded-2xl border border-ink-200 shadow-sm overflow-hidden">
+            {PROOF_POINTS.map((point) => (
+              <ProofPoint key={point.value} {...point} />
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Modules ───────────────────────────────────────────────── */}
+      <section id="modules" className="pt-24 sm:pt-28 scroll-mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Modules"
+            title="Three modules, one platform"
+            description="Use one module or all three. They share the same sites, cameras, roles and reports — so people, visitors and vehicles are managed in one place."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {MODULES.map(({ id, icon: Icon, name, tagline, steps, extras }, i) => (
+              <Reveal key={id} delay={i * 90} className="flex flex-col rounded-2xl border border-ink-200 bg-white p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-xl bg-aurora text-white shadow-aurora flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </span>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {useCase.industry}
-                    </h3>
-                    <div className="flex space-x-4 text-sm text-gray-600 mt-1">
-                      <span className="px-3 py-1 rounded-full bg-teal-600 text-white text-xs">
-                        {useCase.stats.users} users
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-teal-500 text-white text-xs">
-                        {useCase.stats.locations} locations
-                      </span>
-                    </div>
+                    <h3 className="font-display text-xl font-bold tracking-tight text-ink-900">{name}</h3>
+                    <p className="text-sm text-ink-600">{tagline}</p>
                   </div>
                 </div>
-                
-                <p className="text-gray-700 mb-8 text-base leading-relaxed">
-                  {useCase.description}
-                </p>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  {useCase.features.map((feature, featureIndex) => (
-                    <div 
-                      key={featureIndex} 
-                      className="flex items-center text-sm"
-                    >
-                      <div className="w-5 h-5 rounded-full mr-3 flex items-center justify-center flex-shrink-0 bg-green-500">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                      <span className="text-gray-700 font-medium">{feature}</span>
-                    </div>
+                <ol className="mt-6 space-y-4 flex-1">
+                  {steps.map((step, n) => (
+                    <li key={step} className="flex gap-3">
+                      <span className="w-6 h-6 shrink-0 rounded-full border border-ink-200 bg-ink-50 text-xs font-bold text-ink-900 flex items-center justify-center">
+                        {n + 1}
+                      </span>
+                      <span className="text-[15px] text-ink-700 leading-snug">{step}</span>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ol>
+                <ul className="mt-6 pt-5 border-t border-ink-100 flex flex-wrap gap-2">
+                  {extras.map((extra) => (
+                    <li key={extra} className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+                      <Check className="w-3 h-3" strokeWidth={3} /> {extra}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-teal-600 to-teal-600">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Ready to Transform Your Workplace?
-          </h2>
-          <p className="text-xl text-teal-100 mb-8">
-            Join thousands of organizations already using AccessHub VMS to secure and streamline their operations.
-          </p>
-        </div>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Get In Touch
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Ready to transform your visitor management? Contact us today for a personalized demo and consultation.
-            </p>
-          </div>
+      {/* ── Platform (features) ───────────────────────────────────── */}
+      <section id="platform" className="py-24 sm:py-28 scroll-mt-16">
+        <span id="features" className="sr-only" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Platform"
+            title="Everything at the door, in one place"
+            description="Capabilities shared across all three modules — from the first employee through the gate to visitors at reception and vehicles at the barrier."
+          />
 
-          <div className="bg-teal-50/95 rounded-2xl shadow-xl p-8">
-            {formSubmitted ? (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Check className="w-8 h-8 text-green-600" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Thank You!</h3>
-                <p className="text-gray-600">We've received your message and will get back to you within 24 hours.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleContactSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      required
-                      value={contactForm.name}
-                      onChange={(e) => updateContactForm('name', e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      placeholder="Your full name"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      required
-                      value={contactForm.email}
-                      onChange={(e) => updateContactForm('email', e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      placeholder="your@company.com"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">
-                    Company Name
-                  </label>
-                  <input
-                    type="text"
-                    id="company"
-                    value={contactForm.company}
-                    onChange={(e) => updateContactForm('company', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Your company name"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                    Message *
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    required
-                    value={contactForm.message}
-                    onChange={(e) => updateContactForm('message', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Tell us about your requirements and how we can help..."
-                  />
-                </div>
-
-                <div className="text-center">
-                  <button
-                    type="submit"
-                    className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors inline-flex items-center gap-2"
-                  >
-                    Send Message
-                    <ArrowRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="p-6">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Mail className="w-6 h-6 text-teal-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
-              <p className="text-gray-600">support@accesshub.com</p>
-            </div>
-            <div className="p-6">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Phone className="w-6 h-6 text-teal-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Phone</h3>
-              <p className="text-gray-600">+1 (555) 123-4567</p>
-            </div>
-            <div className="p-6">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Clock className="w-6 h-6 text-teal-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Response Time</h3>
-              <p className="text-gray-600">Within 24 hours</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {FEATURES.map(({ icon: Icon, title, description, details, featured }, i) => (
+              <Reveal
+                key={title}
+                delay={(i % 4) * 70}
+                className={`group relative rounded-2xl border border-ink-200 bg-white p-6 sm:p-7 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:border-brand-200 overflow-hidden ${
+                  featured ? 'md:col-span-1 lg:col-span-2' : ''
+                }`}
+              >
+                {featured && (
+                  <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-aurora opacity-[0.08] blur-2xl transition-opacity duration-500 group-hover:opacity-[0.16]" aria-hidden="true" />
+                )}
+                <span className={`relative inline-flex w-11 h-11 rounded-xl items-center justify-center mb-5 ${
+                  featured ? 'bg-aurora text-white shadow-aurora' : 'bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100'
+                }`}>
+                  <Icon className="w-5 h-5" />
+                </span>
+                <h3 className={`relative font-display font-bold tracking-tight text-ink-900 ${featured ? 'text-xl sm:text-2xl' : 'text-lg'}`}>
+                  {title}
+                </h3>
+                <p className="relative mt-2 text-[15px] text-ink-600 leading-relaxed">{description}</p>
+                {details && (
+                  <ul className="relative mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {details.map((detail) => (
+                      <li key={detail} className="flex items-center gap-2.5 text-sm text-ink-700">
+                        <span className="w-5 h-5 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3" strokeWidth={3} />
+                        </span>
+                        {detail}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* ── Who it's for ──────────────────────────────────────────── */}
+      <section id="teams" className="pb-24 sm:pb-28 scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Who it's for"
+            title="Built for a single office or a multi-site organization"
+            description="Start simple at one site, then add locations, departments and roles as you grow — without switching systems."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {AUDIENCES.map(({ icon: Icon, eyebrow, title, description, points }, i) => (
+              <Reveal
+                key={title}
+                delay={i * 90}
+                className={`relative rounded-2xl p-7 sm:p-9 overflow-hidden ${
+                  i === 1 ? 'ah-band' : 'border border-ink-200 bg-white'
+                }`}
+              >
+                <span className={`inline-flex w-11 h-11 rounded-xl items-center justify-center ${
+                  i === 1 ? 'bg-white/10 ring-1 ring-white/15 text-white' : 'bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100'
+                }`}>
+                  <Icon className="w-5 h-5" />
+                </span>
+                <p className={`mt-5 text-xs font-semibold uppercase tracking-[0.14em] ${i === 1 ? 'text-brand-300' : 'text-brand-600'}`}>
+                  {eyebrow}
+                </p>
+                <h3 className={`mt-2 font-display text-2xl font-bold tracking-tight ${i === 1 ? 'text-white' : 'text-ink-900'}`}>{title}</h3>
+                <p className={`mt-2 text-[15px] leading-relaxed ${i === 1 ? 'text-white/75' : 'text-ink-600'}`}>{description}</p>
+                <ul className={`mt-6 pt-6 border-t space-y-3 ${i === 1 ? 'border-white/15' : 'border-ink-100'}`}>
+                  {points.map((point) => (
+                    <li key={point} className={`flex items-start gap-3 text-sm ${i === 1 ? 'text-white/90' : 'text-ink-700'}`}>
+                      <span className={`mt-px w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+                        i === 1 ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-600'
+                      }`}>
+                        <Check className="w-3 h-3" strokeWidth={3} />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Product tour ──────────────────────────────────────────── */}
+      <div className="bg-white border-y border-ink-200/70">
+        <DemoSection />
+      </div>
+
+      {/* ── Industries ────────────────────────────────────────────── */}
+      <section id="industries" className="py-24 sm:py-28 scroll-mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Industries"
+            title="Fits the way your industry works"
+            description="From office campuses to hospital shifts and factory gates — the same platform, configured for how you work."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {USE_CASES.map(({ industry, icon: Icon, description, features }, i) => (
+              <Reveal key={industry} delay={(i % 2) * 80} className="rounded-2xl border border-ink-200 bg-white p-7 sm:p-8 hover:shadow-lg transition-shadow duration-300">
+                <div className="flex items-start gap-4">
+                  <span className="shrink-0 w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl font-bold tracking-tight text-ink-900">{industry}</h3>
+                    <p className="mt-1.5 text-[15px] text-ink-600 leading-relaxed">{description}</p>
+                  </div>
+                </div>
+                <ul className="mt-6 pt-6 border-t border-ink-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2.5 text-sm text-ink-700">
+                      <Check className="w-4 h-4 text-brand-600 shrink-0" strokeWidth={2.5} />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Testimonials ──────────────────────────────────────────── */}
+      {TESTIMONIALS.length > 0 && (
+      <section className="pb-24 sm:pb-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="Customers" title="What teams say about AccessHub" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {TESTIMONIALS.map((t, i) => (
+              <Reveal as="figure" key={t.author} delay={i * 80} className="flex flex-col rounded-2xl border border-ink-200 bg-white p-7">
+                <Quote className="w-7 h-7 text-brand-200 mb-4" />
+                <blockquote className="flex-1 text-[15px] text-ink-700 leading-relaxed">“{t.quote}”</blockquote>
+                <figcaption className="mt-6 pt-5 border-t border-ink-100 flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 text-sm font-bold flex items-center justify-center">
+                    {t.author.split(' ').filter((w) => !w.endsWith('.')).map((w) => w[0]).join('').slice(0, 2)}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-ink-900">{t.author}</span>
+                    <span className="block text-xs text-ink-500">{t.role}, {t.company}</span>
+                  </span>
+                </figcaption>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* ── FAQ ───────────────────────────────────────────────────── */}
+      <section id="faq" className="py-24 sm:py-28 bg-white border-y border-ink-200/70 scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16">
+          <div>
+            <SectionHeading
+              align="left"
+              eyebrow="FAQ"
+              title="Questions, answered"
+              description="Can't find what you're looking for? Our team is happy to help."
+            />
+            <a href="#contact" className="ah-btn ah-btn-md ah-btn-secondary -mt-6">Contact support</a>
+          </div>
+          <div className="divide-y divide-ink-200 border-y border-ink-200">
+            {FAQ_ITEMS.map((faq) => (
+              <details key={faq.question} className="group py-5">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-lg">
+                  <span className="font-display text-lg font-semibold text-ink-900">{faq.question}</span>
+                  <span className="shrink-0 w-8 h-8 rounded-full border border-ink-200 flex items-center justify-center text-ink-500 transition-transform duration-200 group-open:rotate-45 group-open:bg-ink-900 group-open:text-white group-open:border-ink-900">
+                    <Plus className="w-4 h-4" />
+                  </span>
+                </summary>
+                <p className="mt-3 pr-12 text-[15px] text-ink-600 leading-relaxed">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA band ──────────────────────────────────────────────── */}
+      <section className="py-20 sm:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="ah-band relative overflow-hidden rounded-[2rem] px-6 py-14 sm:px-14 sm:py-16 text-center">
+            <div className="absolute inset-0 bg-dot-grid bg-dot opacity-30 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" aria-hidden="true" />
+            <div className="relative">
+              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
+                Know who is on site. Always.
+              </h2>
+              <p className="mt-4 max-w-xl mx-auto text-lg text-white/70">
+                Employees, visitors and vehicles — who came in, when, and who is still inside, at one site or across many.
+              </p>
+              <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link to={primaryCta.to} className="ah-btn ah-btn-lg w-full sm:w-auto bg-white text-ink-900 hover:bg-white shadow-xl group">
+                  {primaryCta.label}
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <a href="#contact" className="ah-btn ah-btn-lg ah-btn-outline-light w-full sm:w-auto">Talk to us</a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Contact ───────────────────────────────────────────────── */}
+      <section id="contact" className="pb-24 sm:pb-28 scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-16 items-start">
+          <div>
+            <SectionHeading
+              align="left"
+              eyebrow="Get in touch"
+              title="Let's talk about your sites"
+              description="Tell us about your organization and we'll set up a personalized demo."
+            />
+            {CONTACT_CHANNELS.length > 0 && (
+              <ul className="-mt-4 space-y-3">
+                {CONTACT_CHANNELS.map(({ icon: Icon, label, value, href }) => (
+                  <li key={label}>
+                    <a href={href} className="flex items-center gap-4 rounded-2xl border border-ink-200 bg-white p-4 hover:border-brand-200 transition-colors">
+                      <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span>
+                        <span className="block text-xs text-ink-500">{label}</span>
+                        <span className="block text-sm font-semibold text-ink-900">{value}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <Reveal className="rounded-2xl border border-ink-200 bg-white shadow-lg p-6 sm:p-8">
+            {formSubmitted ? (
+              <div className="text-center py-14 animate-scale-in" role="status">
+                <div className="w-14 h-14 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center mx-auto mb-5">
+                  <Check className="w-7 h-7" strokeWidth={2.5} />
+                </div>
+                <h3 className="font-display text-2xl font-bold text-ink-900 mb-2">Thank you!</h3>
+                <p className="text-ink-600">We've received your message and will get back to you within 24 hours.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="name" className="ah-label">Full name <span className="text-brand-600">*</span></label>
+                    <input type="text" id="name" required value={contactForm.name} onChange={(e) => updateContactForm('name', e.target.value)} className={fieldClass} placeholder="Your full name" autoComplete="name" />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className="ah-label">Work email <span className="text-brand-600">*</span></label>
+                    <input type="email" id="email" required value={contactForm.email} onChange={(e) => updateContactForm('email', e.target.value)} className={fieldClass} placeholder="you@company.com" autoComplete="email" />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="company" className="ah-label">Company</label>
+                  <input type="text" id="company" value={contactForm.company} onChange={(e) => updateContactForm('company', e.target.value)} className={fieldClass} placeholder="Your company name" autoComplete="organization" />
+                </div>
+                <div>
+                  <label htmlFor="message" className="ah-label">Message <span className="text-brand-600">*</span></label>
+                  <textarea id="message" rows={5} required value={contactForm.message} onChange={(e) => updateContactForm('message', e.target.value)} className={`${fieldClass} h-auto py-3 resize-y`} placeholder="Tell us about your requirements and how we can help…" />
+                </div>
+                <button type="submit" className="ah-btn ah-btn-lg ah-btn-primary w-full sm:w-auto group">
+                  Send message
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </form>
+            )}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Footer ────────────────────────────────────────────────── */}
+      <footer className="border-t border-ink-200/70 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <BrandLogo size="md" />
+            <p className="mt-4 max-w-xs text-sm text-ink-500 leading-relaxed">
+              Attendance, visitor and vehicle management for organizations of every size.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">Product</p>
+            <ul className="space-y-2.5 text-sm">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}><a href={link.href} className="text-ink-600 hover:text-brand-600 transition-colors">{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">Account</p>
+            <ul className="space-y-2.5 text-sm">
+              {isAuthenticated ? (
+                <li><Link to={primaryCta.to} className="text-ink-600 hover:text-brand-600 transition-colors">Dashboard</Link></li>
+              ) : (
+                <>
+                  <li><Link to="/login" className="text-ink-600 hover:text-brand-600 transition-colors">Sign in</Link></li>
+                  <li><Link to="/forgot-password" className="text-ink-600 hover:text-brand-600 transition-colors">Reset password</Link></li>
+                </>
+              )}
+              <li><a href="#contact" className="text-ink-600 hover:text-brand-600 transition-colors">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-ink-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between text-xs text-ink-500">
+            <p>© {new Date().getFullYear()} AccessHub. All rights reserved.</p>
+            <p className="hidden sm:flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> Secure by design</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

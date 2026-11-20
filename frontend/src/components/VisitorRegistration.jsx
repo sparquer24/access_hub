@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/VisitorRegistration.css";
 import { csrfAPI, visitorsAPI, API_BASE } from "../services/api";
+import { Camera as LuCamera } from 'lucide-react';
 
 
 const VisitorRegistration = () => {
@@ -419,7 +420,7 @@ const onAccept = async () => {
                       disabled={!stream}
                       className="vr-capture-btn"
                     >
-                      📸 Capture
+                      <LuCamera className="ah-icon" aria-hidden="true" /> Capture
                     </button>
                   ) : (
                     <div className="vr-capture-actions">

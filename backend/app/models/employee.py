@@ -53,6 +53,28 @@ class Employee(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     deleted_at = db.Column(db.DateTime, nullable=True, index=True)  # Soft delete
+
+    # Face enrollment outcome (the job runs in a background thread; see
+    # api/embedding_gen/routes.py). none | processing | enrolled | failed
+    face_enrollment_status = db.Column(db.String(20), nullable=True)
+    face_enrollment_error = db.Column(db.String(255), nullable=True)
+    face_enrollment_updated_at = db.Column(db.DateTime, nullable=True)
+    face_photos_enrolled = db.Column(db.Integer, nullable=True)
+
+    @property
+    def enrollment_state(self):
+        """Status as the app should show it: a job still 'processing' after
+        15 minutes was killed (threads die with the container) -> failed."""
+        status = self.face_enrollment_status
+        if status == "processing" and self.face_enrollment_updated_at and                 (datetime.utcnow() - self.face_enrollment_updated_at).total_seconds() > 900:
+            return "failed"
+        return status or "unknown"
+
+    @property
+    def enrollment_error(self):
+        if self.enrollment_state == "failed" and self.face_enrollment_status == "processing":
+            return "Interrupted (the server restarted during enrollment). Retry."
+        return self.face_enrollment_error
     
     # Relationships
     face_embeddings = db.relationship("FaceEmbedding", back_populates="employee", cascade="all, delete-orphan")
@@ -117,6 +139,9 @@ class Employee(db.Model):
             "employment_type": self.employment_type,
             "shift_id": self.shift_id,
             "is_active": self.is_active,
+            "face_enrollment_status": self.enrollment_state,
+            "face_enrollment_error": self.enrollment_error,
+            "face_photos_enrolled": self.face_photos_enrolled,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

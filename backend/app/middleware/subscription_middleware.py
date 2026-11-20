@@ -28,7 +28,7 @@ class SubscriptionError(Exception):
 
 def get_organization_usage(org_id: str) -> Dict[str, int]:
     """Get current usage statistics for an organization"""
-    from ..models import Employee, Camera, Location, Department, User
+    from ..models import Employee, Camera, Location, Department, User, Role
     from datetime import datetime, timedelta
     
     # Get current month's visitor count (implement based on your visitor model)
@@ -57,7 +57,7 @@ def get_organization_usage(org_id: str) -> Dict[str, int]:
         
         "admin_users": db.session.query(func.count(User.id)).filter(
             User.organization_id == org_id,
-            User.role.has(name__in=['super_admin', 'org_admin']),
+            User.role.has(Role.name.in_(['super_admin', 'org_admin'])),
             User.deleted_at.is_(None)
         ).scalar() or 0,
         

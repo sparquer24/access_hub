@@ -3,6 +3,8 @@ import { Form, Select, InputNumber, TimePicker, Checkbox, Switch } from 'antd';
 import { organizationsService } from '../../../services/organizationsService';
 import { useToast } from '../../../contexts/ToastContext';
 import moment from 'moment';
+import { getTimezoneOptionsWith } from '../../../utils/timezones';
+import { ClipboardList as LuClipboardList, Clock as LuClock, PenLine as LuPenLine, Pencil as LuPencil, Pointer as LuPointer, RefreshCw as LuRefreshCw, Smile as LuSmile, Video as LuVideo } from 'lucide-react';
 
 const { Option } = Select;
 
@@ -124,32 +126,32 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
       {/* Header */}
       <div className="flex justify-between items-center flex-wrap gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Organization Rules & Settings</h2>
-          <p className="text-gray-600 mt-1">
+          <h2 className="text-2xl font-bold text-ink-900">Organization Rules & Settings</h2>
+          <p className="text-ink-600 mt-1">
             Configure attendance rules and working hours for {organization?.name}
           </p>
         </div>
         {!isEditing ? (
           <button
             onClick={() => setIsEditing(true)}
-            className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
+            className="px-6 py-3 bg-brand-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
           >
-            ✏️ Edit Rules
+            <LuPencil className="ah-icon" aria-hidden="true" /> Edit Rules
           </button>
         ) : (
           <div className="flex gap-3">
             <button
               onClick={handleCancel}
-              className="px-6 py-3 bg-teal-100 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition-all"
+              className="px-6 py-3 bg-brand-100 text-ink-700 font-semibold rounded-lg hover:bg-ink-200 transition-all"
             >
               Cancel
             </button>
             <button
               onClick={() => form.submit()}
               disabled={loading}
-              className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50"
+              className="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50"
             >
-              {loading ? 'Saving...' : '💾 Save Rules'}
+              {loading ? 'Saving...' : 'Save Rules'}
             </button>
           </div>
         )}
@@ -157,9 +159,9 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
 
       <Form form={form} layout="vertical" onFinish={handleSubmit} disabled={!isEditing}>
         {/* Working Hours Section */}
-        <div className="bg-teal-50/95 rounded-xl p-6 shadow-md border border-gray-200 mb-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-6 pb-3 border-b-2 border-gray-200 flex items-center gap-2">
-            🕐 Working Hours Configuration
+        <div className="bg-white rounded-xl p-6 shadow-md border border-ink-200 mb-6">
+          <h3 className="text-xl font-bold text-ink-900 mb-6 pb-3 border-b-2 border-ink-200 flex items-center gap-2">
+            <LuClock className="ah-icon" aria-hidden="true" /> Working Hours Configuration
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -168,14 +170,12 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
               label="Timezone"
               rules={[{ required: true, message: 'Please select timezone' }]}
             >
-              <Select placeholder="Select timezone">
-                <Option value="Asia/Kolkata">Asia/Kolkata (IST)</Option>
-                <Option value="America/New_York">America/New_York (EST)</Option>
-                <Option value="America/Los_Angeles">America/Los_Angeles (PST)</Option>
-                <Option value="Europe/London">Europe/London (GMT)</Option>
-                <Option value="Asia/Dubai">Asia/Dubai (GST)</Option>
-                <Option value="Asia/Singapore">Asia/Singapore (SGT)</Option>
-              </Select>
+              <Select
+                placeholder="Select timezone"
+                showSearch
+                optionFilterProp="label"
+                options={getTimezoneOptionsWith(organization?.timezone)}
+              />
             </Form.Item>
 
             <div></div>
@@ -208,9 +208,9 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
         </div>
 
         {/* Attendance Rules Section */}
-        <div className="bg-teal-50/95 rounded-xl p-6 shadow-md border border-gray-200 mb-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-6 pb-3 border-b-2 border-gray-200 flex items-center gap-2">
-            📋 Attendance Rules
+        <div className="bg-white rounded-xl p-6 shadow-md border border-ink-200 mb-6">
+          <h3 className="text-xl font-bold text-ink-900 mb-6 pb-3 border-b-2 border-ink-200 flex items-center gap-2">
+            <LuClipboardList className="ah-icon" aria-hidden="true" /> Attendance Rules
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -220,10 +220,10 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
               rules={[{ required: true, message: 'Please select attendance mode' }]}
             >
               <Select placeholder="Select attendance mode">
-                <Option value="camera">📹 Camera Only</Option>
-                <Option value="biometric">👆 Biometric Only</Option>
-                <Option value="both">🔄 Both (Camera + Biometric)</Option>
-                <Option value="manual">✍️ Manual Entry</Option>
+                <Option value="camera"><LuVideo className="ah-icon" aria-hidden="true" /> Camera Only</Option>
+                <Option value="biometric"><LuPointer className="ah-icon" aria-hidden="true" /> Biometric Only</Option>
+                <Option value="both"><LuRefreshCw className="ah-icon" aria-hidden="true" /> Both (Camera + Biometric)</Option>
+                <Option value="manual"><LuPenLine className="ah-icon" aria-hidden="true" /> Manual Entry</Option>
               </Select>
             </Form.Item>
 
@@ -278,9 +278,9 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
         </div>
 
         {/* Face Recognition Settings Section */}
-        <div className="bg-teal-50/95 rounded-xl p-6 shadow-md border border-gray-200 mb-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-6 pb-3 border-b-2 border-gray-200 flex items-center gap-2">
-            😊 Face Recognition Settings
+        <div className="bg-white rounded-xl p-6 shadow-md border border-ink-200 mb-6">
+          <h3 className="text-xl font-bold text-ink-900 mb-6 pb-3 border-b-2 border-ink-200 flex items-center gap-2">
+            <LuSmile className="ah-icon" aria-hidden="true" /> Face Recognition Settings
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -306,12 +306,12 @@ const OrganizationRules = ({ organizationId, organization, onUpdate }) => {
 
         {/* Info Box */}
         {!isEditing && (
-          <div className="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-lg">
+          <div className="bg-ink-50 border-l-4 border-ink-500 p-6 rounded-lg">
             <div className="flex items-start gap-3">
               <div className="text-2xl">ℹ️</div>
               <div>
-                <h4 className="font-bold text-blue-900 mb-2">How Rules Work</h4>
-                <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                <h4 className="font-bold text-ink-900 mb-2">How Rules Work</h4>
+                <ul className="text-sm text-ink-800 space-y-1 list-disc list-inside">
                   <li>
                     <strong>Grace Time:</strong> Employees can check-in this many minutes late
                     without penalty

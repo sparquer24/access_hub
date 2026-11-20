@@ -10,6 +10,10 @@ RUN npm install
 
 COPY . .
 
+# Backend URL baked into the bundle (.env is excluded by .dockerignore)
+ARG REACT_APP_API_BASE_URL=https://202-53-72-149.sslip.io
+ENV REACT_APP_API_BASE_URL=$REACT_APP_API_BASE_URL
+
 RUN npm run build
 
 
@@ -24,6 +28,6 @@ RUN chmod +x /docker-entrypoint.sh
 
 COPY --from=builder /app/build /usr/share/nginx/html
 
-EXPOSE 80 443
+EXPOSE 80 443 8080
 
 CMD ["/docker-entrypoint.sh"]

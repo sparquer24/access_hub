@@ -598,6 +598,17 @@ export const employeesService = {
       throw error;
     }
   },
+
+  /**
+   * Set an employee's sign-in access (org admins only).
+   * @param {string} employeeId
+   * @param {{username?, email?, role?, login_enabled?, password?, generate_password?}} data
+   * @returns {Promise} { username, email, role, login_enabled, temporary_password? }
+   */
+  updateAccount: async (employeeId, data) => {
+    const response = await api.put(`/api/v2/employees/${employeeId}/account`, data);
+    return response.data;
+  },
 };
 
 /**
@@ -727,6 +738,69 @@ export const camerasService = {
       throw error;
     }
   },
+
+  /**
+   * Latest live frame of a camera with the faces recognised in it (poll for live view)
+   *
+   * @param {string} cameraId - Camera UUID
+   * @param {number} [since] - ts of the frame already shown; image is null when nothing newer exists
+   * @returns {Promise} Response with { success, data: { server_enabled, settings, available,
+   *   ts, age_seconds, width, height, changed, image, faces }, message }
+   */
+  getLive: async (cameraId, since) => {
+    const params = since != null ? { since } : {};
+    const response = await api.get(`/api/v2/cameras/${cameraId}/live`, { params });
+    return response.data;
+  },
+
+  /**
+   * Live status of an organization's cameras in one request (for polling the table):
+   * connection_status, processing_status, detection_status, recognition_status,
+   * last_frame_at, last_activity_at, preview_ts, ...
+   * @returns {Promise} Response with { success, data: { items: [...], server_time } }
+   */
+  listStatus: async (organizationId, { signal } = {}) => {
+    const response = await api.get('/api/v2/cameras/status', {
+      params: organizationId ? { organization_id: organizationId } : {},
+      signal,
+    });
+    return response.data;
+  },
+
+  /** Live status of one camera, with stream and processing counters */
+  getStatus: async (cameraId) => {
+    const response = await api.get(`/api/v2/cameras/${cameraId}/status`);
+    return response.data;
+  },
+
+  /**
+   * Latest preview thumbnail of the camera's own stream, as a Blob (null when none).
+   * The server answers 304 for an unchanged image, which the browser serves from its cache.
+   */
+  getPreview: async (cameraId, { signal } = {}) => {
+    const response = await api.get(`/api/v2/cameras/${cameraId}/preview`, {
+      responseType: 'blob',
+      signal,
+      validateStatus: (s) => s === 200 || s === 204,
+    });
+    return response.status === 200 ? response.data : null;
+  },
+
+  /**
+   * Camera logs, newest first
+   * @param {Object} [params] - { page, per_page, status: 'success,warning,error', event_type }
+   */
+  getLogs: async (cameraId, params = {}) => {
+    const response = await api.get(`/api/v2/cameras/${cameraId}/logs`, { params });
+    return response.data;
+  },
+
+  enable: async (cameraId) => (await api.post(`/api/v2/cameras/${cameraId}/enable`)).data,
+
+  disable: async (cameraId) => (await api.post(`/api/v2/cameras/${cameraId}/disable`)).data,
+
+  /** Restart the camera's stream and processing (the other cameras are not affected) */
+  restart: async (cameraId) => (await api.post(`/api/v2/cameras/${cameraId}/restart`)).data,
 };
 
 /**
@@ -764,6 +838,10 @@ export const CAMERA_STATUS = {
   ONLINE: 'online',
   OFFLINE: 'offline',
   ERROR: 'error',
+  CONNECTING: 'connecting',
+  DISCONNECTED: 'disconnected',
+  DISABLED: 'disabled',
+  NOT_CONFIGURED: 'not_configured',
 };
 
 /**
@@ -953,6 +1031,45 @@ export const attendanceService = {
       throw error;
     }
   },
+
+  /**
+   * Delete an attendance record, with its camera events and snapshots
+   */
+  delete: async (attendanceId) => {
+    try {
+      const response = await api.delete(`/api/v2/attendance/${attendanceId}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error deleting attendance ${attendanceId}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Camera events of an attendance record, each with the person's snapshot (data URL or null)
+   */
+  getEvents: async (attendanceId) => {
+    try {
+      const response = await api.get(`/api/v2/attendance/${attendanceId}/events`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error loading events of attendance ${attendanceId}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Delete one camera event and its snapshot (attendance times are not changed)
+   */
+  deleteEvent: async (eventId) => {
+    try {
+      const response = await api.delete(`/api/v2/attendance/events/${eventId}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error deleting attendance event ${eventId}:`, error);
+      throw error;
+    }
+  },
 };
 
 /**
@@ -1074,6 +1191,61 @@ export const shiftsService = {
       return response.data;
     } catch (error) {
       console.error(`Error deleting shift ${shiftId}:`, error);
+      throw error;
+    }
+  },
+};
+
+/**
+ * Holidays API Service
+ */
+export const holidaysService = {
+  list: async (params = {}) => {
+    try {
+      const response = await api.get('/api/v2/holidays', { params });
+      return response.data;
+    } catch (error) {
+      console.error('Error listing holidays:', error);
+      throw error;
+    }
+  },
+
+  get: async (holidayId) => {
+    try {
+      const response = await api.get(`/api/v2/holidays/${holidayId}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error getting holiday ${holidayId}:`, error);
+      throw error;
+    }
+  },
+
+  create: async (payload) => {
+    try {
+      const response = await api.post('/api/v2/holidays', payload);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating holiday:', error);
+      throw error;
+    }
+  },
+
+  update: async (holidayId, payload) => {
+    try {
+      const response = await api.put(`/api/v2/holidays/${holidayId}`, payload);
+      return response.data;
+    } catch (error) {
+      console.error(`Error updating holiday ${holidayId}:`, error);
+      throw error;
+    }
+  },
+
+  delete: async (holidayId) => {
+    try {
+      const response = await api.delete(`/api/v2/holidays/${holidayId}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error deleting holiday ${holidayId}:`, error);
       throw error;
     }
   },

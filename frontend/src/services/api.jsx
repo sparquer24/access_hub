@@ -80,7 +80,12 @@ api.interceptors.response.use(
         // Refresh failed, clear tokens and redirect to login
         // Clear all possible token keys (both old and new formats)
         tokenUtils.clearTokens();
-        window.location.href = '/login';
+        // Public pages (homepage, sign-in, recovery) stay put: a returning
+        // visitor with an expired session should still see the homepage.
+        const PUBLIC_PATHS = ['/', '/login', '/forgot-password'];
+        if (!PUBLIC_PATHS.includes(window.location.pathname)) {
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       }
     }

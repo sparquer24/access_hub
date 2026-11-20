@@ -9,6 +9,7 @@ import AlertFeed from "../features/alerts/AlertFeed";
 import { AlertsProvider, AlertsContext } from "../features/alerts/alerts.context";
 import { statsAPI } from "../services/api";
 import { API_BASE } from "../config";
+import { User as LuUser } from 'lucide-react';
 
 const API_BASE_URL = API_BASE;
 
@@ -146,7 +147,7 @@ const AdminDashboard = () => {
                 onClick={() => setIsPopupOpen(true)}
                 className="register-btn"
               >
-                <span className="btn-icon">👤</span>
+                <span className="btn-icon"><LuUser className="ah-icon" aria-hidden="true" /></span>
                 Register New User
               </button>
 
@@ -154,7 +155,7 @@ const AdminDashboard = () => {
                 onClick={handleExistingUsersClick}
                 className="register-btn-existing"
               >
-                <span className="btn-icon">👤</span>
+                <span className="btn-icon"><LuUser className="ah-icon" aria-hidden="true" /></span>
                 Existing Users
               </button>
             </div>

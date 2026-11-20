@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
+import { BarChart3, CalendarDays, DoorOpen, MapPin, RefreshCw, ChevronLeft } from 'lucide-react';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const PresenceEventsList = () => {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('all');
@@ -15,6 +18,7 @@ const PresenceEventsList = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
+      // Mock data - replace with actual API call
       setEvents([
         { id: 1, visitorName: 'John Doe', date: '2024-12-22', time: '09:30 AM', location: 'Gate A', status: 'entry', reviewStatus: 'pending' },
         { id: 2, visitorName: 'Jane Smith', date: '2024-12-22', time: '10:15 AM', location: 'Main Lobby', status: 'exit', reviewStatus: 'reviewed' },
@@ -32,35 +36,59 @@ const PresenceEventsList = () => {
     return matchesFilter;
   });
 
+  const getStatusConfig = (reviewStatus) => {
+    switch (reviewStatus) {
+      case 'pending':
+        return { label: 'Pending', dotColor: 'bg-amber-500', textColor: isDarkMode ? 'text-amber-400' : 'text-amber-700', bgColor: isDarkMode ? 'bg-amber-900/30' : 'bg-amber-100' };
+      case 'reviewed':
+        return { label: 'Reviewed', dotColor: 'bg-green-500', textColor: isDarkMode ? 'text-green-400' : 'text-green-700', bgColor: isDarkMode ? 'bg-green-900/30' : 'bg-green-100' };
+      case 'flagged':
+        return { label: 'Flagged', dotColor: 'bg-red-500', textColor: isDarkMode ? 'text-red-400' : 'text-red-700', bgColor: isDarkMode ? 'bg-red-900/30' : 'bg-red-100' };
+      default:
+        return { label: reviewStatus, dotColor: 'bg-ink-500', textColor: isDarkMode ? 'text-ink-400' : 'text-ink-700', bgColor: isDarkMode ? 'bg-ink-900/30' : 'bg-ink-100' };
+    }
+  };
+
+  const getStatusIcon = (status) => status === 'entry' ? '→' : '←';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 pt-24 pb-12">
-      {/* Sticky Header */}
-      <div className="sticky top-20 bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-xl z-40">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between">
+    <div className={`ah-scroll flex-1 min-h-0 overflow-y-auto ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
+      {/* Page Header */}
+      <header className={`lg:sticky lg:top-0 z-30 border-b shadow-sm ${isDarkMode ? 'bg-ink-900/90 border-ink-700' : 'bg-white border-ink-200/60'}`}>
+        <div className="w-full lg:px-8 px-4 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold mb-2">📊 Presence Events</h1>
-              <p className="text-orange-100">Track and review all visitor presence events</p>
+              <h1 className="font-display text-xl font-bold text-ink-900 leading-tight flex items-center gap-2">
+                <BarChart3 className="w-6 h-6 text-brand-600" />
+                Presence Events
+              </h1>
+              <p className={`mt-1 ${isDarkMode ? 'text-ink-500' : 'text-ink-600'}`}>
+                Track and review all visitor presence events
+              </p>
             </div>
             <button
               onClick={() => navigate('/super-admin/dashboard')}
-              className="px-6 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white rounded-lg font-semibold transition-all duration-300"
+              className="ah-btn ah-btn-secondary ah-btn-sm"
             >
-              ← Back
+              <ChevronLeft className="w-4 h-4" />
+              Back
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
-        {/* Filter */}
-        <div className="bg-teal-50/95 rounded-2xl shadow-lg p-6 mb-8 border border-slate-200">
-          <div className="flex gap-4 flex-wrap">
+      {/* Toolbar: Filter */}
+      <div className={`border-b sticky top-20 z-20 shadow-sm ${isDarkMode ? 'bg-ink-900/50 border-ink-700' : 'bg-white/50 border-ink-200'}`}>
+        <div className="w-full lg:px-8 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all"
+              className={`h-10 px-3.5 rounded-lg text-sm font-medium border transition-all ${
+                isDarkMode
+                  ? 'bg-ink-800 border-ink-600 text-white focus:border-brand-500'
+                  : 'bg-white border-ink-200 text-ink-900 focus:border-brand-500'
+              }`}
             >
               <option value="all">All Events</option>
               <option value="pending">Pending Review</option>
@@ -69,60 +97,60 @@ const PresenceEventsList = () => {
             </select>
             <button
               onClick={fetchEvents}
-              className="px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+              className="ah-btn ah-btn-secondary ah-btn-sm"
             >
-              🔄 Refresh
+              <RefreshCw className="w-4 h-4" />
+              Refresh
             </button>
           </div>
         </div>
+      </div>
 
+      {/* Main Content */}
+      <div className="w-full lg:px-8 px-4 py-6">
         {/* Events List */}
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <div className="text-center">
-              <div className="text-4xl mb-4">⏳</div>
-              <p className="text-slate-600 font-semibold">Loading events...</p>
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-100 rounded-full mb-4">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
+              </div>
+              <p className="text-ink-600 font-semibold">Loading events...</p>
             </div>
           </div>
         ) : filteredEvents.length > 0 ? (
           <div className="space-y-4">
             {filteredEvents.map(evt => (
-              <div
+              <article
                 key={evt.id}
-                className="bg-teal-50/95 rounded-2xl shadow-lg p-6 border border-slate-200 hover:shadow-2xl transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-4 group"
+                className="ah-card ah-card-hover p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
               >
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">{evt.visitorName}</h3>
-                  <div className="grid grid-cols-2 gap-3 text-sm text-slate-600">
-                    <p>📅 {evt.date}</p>
-                    <p>⏰ {evt.time}</p>
-                    <p>📍 {evt.location}</p>
-                    <p>🚪 {evt.status === 'entry' ? 'Entry' : 'Exit'}</p>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-display text-lg font-bold text-ink-900">{evt.visitorName}</h3>
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${getStatusConfig(evt.reviewStatus).bgColor} ${getStatusConfig(evt.reviewStatus).textColor}`}>
+                      {getStatusIcon(evt.status)} {getStatusConfig(evt.reviewStatus).label}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-sm text-ink-600">
+                    <p className="flex items-center gap-2"><CalendarDays className="w-4 h-4 text-ink-400 shrink-0" /> <span>{evt.date}</span></p>
+                    <p className="flex items-center gap-2"><span className="w-4 h-4 text-ink-400 shrink-0">⏰</span> <span>{evt.time}</span></p>
+                    <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-ink-400 shrink-0" /> <span>{evt.location}</span></p>
+                    <p className="flex items-center gap-2"><DoorOpen className="w-4 h-4 text-ink-400 shrink-0" /> <span className="capitalize">{evt.status}</span></p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                    evt.reviewStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                    evt.reviewStatus === 'reviewed' ? 'bg-green-100 text-green-700' :
-                    'bg-red-100 text-red-700'
-                  }`}>
-                    {evt.reviewStatus === 'pending' ? '⏱ Pending' :
-                     evt.reviewStatus === 'reviewed' ? '✓ Reviewed' :
-                     '⚠ Flagged'}
-                  </span>
-                  <button
-                    onClick={() => message.info('Event detail view coming soon')}
-                    className="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-lg font-semibold hover:shadow-lg transition-all group-hover:translate-y-[-2px]"
-                  >
-                    Review
-                  </button>
-                </div>
-              </div>
+                <button
+                  onClick={() => message.info('Event detail view coming soon')}
+                  className="md:w-auto ah-btn ah-btn-primary ah-btn-sm"
+                >
+                  Review
+                </button>
+              </article>
             ))}
           </div>
         ) : (
-          <div className="bg-teal-50/95 rounded-2xl shadow-lg p-12 text-center border border-slate-200">
-            <p className="text-slate-600 text-lg">No events found</p>
+          <div className="ah-card p-12 text-center">
+            <p className="text-ink-600 text-lg">No events found matching your filter</p>
           </div>
         )}
       </div>

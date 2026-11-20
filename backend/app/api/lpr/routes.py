@@ -1,6 +1,8 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from ...services.lpr_service import lpr_service
+from ...services.lpr_service import lpr_service, LPRConflictError
+from ...middlewares.rbac_middleware import require_permission
+from ...utils.helpers import assert_org_access
 from ...schemas.lpr import LPRLogSchema, LPRHotlistSchema, LPRWhitelistSchema
 from marshmallow import ValidationError
 
@@ -14,10 +16,16 @@ hotlist_list_schema = LPRHotlistSchema(many=True)
 whitelist_schema = LPRWhitelistSchema()
 whitelist_list_schema = LPRWhitelistSchema(many=True)
 
+
+def _emit_lpr_alert(organization_id, entry):
+    lpr_service.emit_alert(organization_id, entry)
+
+
 # --- THE REGISTER (LOGS) ---
 
 @bp.route('/<organization_id>/lpr/logs', methods=['GET'])
 @jwt_required()
+@require_permission('lpr:read')
 def get_lpr_logs(organization_id):
     """
     Get LPR logs (Vehicle Register) with pagination and search
@@ -84,14 +92,19 @@ def get_lpr_logs(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 20, type=int)
+    per_page = min(request.args.get('per_page', 20, type=int), 200)
     # Support both 'search' (legacy/generic) and 'vehicle_number' (specific)
     vehicle_number = request.args.get('search', None) or request.args.get('vehicle_number', None)
-    date = request.args.get('date', None)
-    
-    pagination = lpr_service.get_logs(organization_id, page, per_page, vehicle_number, date)
-    
+    pagination = lpr_service.get_logs(
+        organization_id, page, per_page, vehicle_number,
+        date=request.args.get('date'),
+        status=request.args.get('status'),
+        direction=request.args.get('direction'),
+        on_site=request.args.get('on_site', 'false').lower() == 'true',
+    )
+
     return jsonify({
         'success': True,
         'data': logs_schema.dump(pagination.items),
@@ -105,6 +118,7 @@ def get_lpr_logs(organization_id):
 
 @bp.route('/<organization_id>/lpr/manual-entry', methods=['POST'])
 @jwt_required()
+@require_permission('lpr:create')
 def create_manual_entry(organization_id):
     """
     Create manual vehicle entry log
@@ -154,21 +168,27 @@ def create_manual_entry(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
+    data = request.get_json(silent=True) or {}
     try:
-        data = request.json
-        # In a strict implementation, we would use a Schema here to validate
-        # For now, passing raw data as per service design
-        entry = lpr_service.create_manual_entry(organization_id, data)
-        return jsonify({
-            'success': True,
-            'message': 'Manual entry created successfully',
-            'data': log_schema.dump(entry)
-        }), 201
-    except Exception as e:
+        entry = lpr_service.record_entry(organization_id, data, source="manual")
+    except ValueError as e:
         return jsonify({'success': False, 'message': str(e)}), 400
+
+    if entry.get('hotlist_alert'):
+        _emit_lpr_alert(organization_id, entry)
+
+    # Return the service dict as-is: it already carries ISO timestamps and the
+    # hotlist_alert flag the gate screen uses to show its warning.
+    return jsonify({
+        'success': True,
+        'message': 'Vehicle entry recorded',
+        'data': entry
+    }), 201
 
 @bp.route('/<organization_id>/lpr/stats', methods=['GET'])
 @jwt_required()
+@require_permission('lpr:read')
 def get_lpr_stats(organization_id):
     """
     Get LPR Dashboard Statistics
@@ -204,6 +224,7 @@ def get_lpr_stats(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     stats = lpr_service.get_dashboard_stats(organization_id)
     return jsonify({
         'success': True,
@@ -214,6 +235,7 @@ def get_lpr_stats(organization_id):
 
 @bp.route('/<organization_id>/lpr/hotlist', methods=['GET'])
 @jwt_required()
+@require_permission('lpr:read')
 def get_hotlist(organization_id):
     """
     Get active hotlist entries (flagged vehicles)
@@ -244,6 +266,7 @@ def get_hotlist(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     hotlist = lpr_service.get_hotlist(organization_id)
     return jsonify({
         'success': True,
@@ -252,6 +275,7 @@ def get_hotlist(organization_id):
 
 @bp.route('/<organization_id>/lpr/hotlist', methods=['POST'])
 @jwt_required()
+@require_permission('lpr:create')
 def add_to_hotlist(organization_id):
     """
     Add vehicle to hotlist (flag as suspicious/dangerous)
@@ -303,19 +327,23 @@ def add_to_hotlist(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     try:
-        data = hotlist_schema.load(request.json)
+        data = hotlist_schema.load(request.get_json(silent=True) or {})
         entry = lpr_service.add_to_hotlist(organization_id, data)
-        return jsonify({
-            'success': True,
-            'message': 'Vehicle added to hotlist successfully',
-            'data': hotlist_schema.dump(entry)
-        }), 201
     except ValidationError as err:
         return jsonify({'success': False, 'message': 'Validation error', 'errors': err.messages}), 400
+    except LPRConflictError as e:
+        return jsonify({'success': False, 'message': str(e)}), 409
+    return jsonify({
+        'success': True,
+        'message': 'Vehicle added to hotlist successfully',
+        'data': hotlist_schema.dump(entry)
+    }), 201
 
 @bp.route('/<organization_id>/lpr/hotlist/<entry_id>', methods=['DELETE'])
 @jwt_required()
+@require_permission('lpr:delete')
 def remove_from_hotlist(organization_id, entry_id):
     """
     Remove vehicle from hotlist (soft delete)
@@ -351,6 +379,7 @@ def remove_from_hotlist(organization_id, entry_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     success = lpr_service.remove_from_hotlist(entry_id, organization_id)
     if success:
         return jsonify({'success': True, 'message': 'Vehicle removed from hotlist'}), 200
@@ -360,6 +389,7 @@ def remove_from_hotlist(organization_id, entry_id):
 
 @bp.route('/<organization_id>/lpr/whitelist', methods=['GET'])
 @jwt_required()
+@require_permission('lpr:read')
 def get_whitelist(organization_id):
     """
     Get active whitelist entries (authorized vehicles)
@@ -390,6 +420,7 @@ def get_whitelist(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     whitelist = lpr_service.get_whitelist(organization_id)
     return jsonify({
         'success': True,
@@ -398,6 +429,7 @@ def get_whitelist(organization_id):
 
 @bp.route('/<organization_id>/lpr/whitelist', methods=['POST'])
 @jwt_required()
+@require_permission('lpr:create')
 def add_to_whitelist(organization_id):
     """
     Add vehicle to whitelist (authorize entry)
@@ -452,19 +484,23 @@ def add_to_whitelist(organization_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     try:
-        data = whitelist_schema.load(request.json)
+        data = whitelist_schema.load(request.get_json(silent=True) or {})
         entry = lpr_service.add_to_whitelist(organization_id, data)
-        return jsonify({
-            'success': True,
-            'message': 'Vehicle authorized successfully',
-            'data': whitelist_schema.dump(entry)
-        }), 201
     except ValidationError as err:
         return jsonify({'success': False, 'message': 'Validation error', 'errors': err.messages}), 400
+    except LPRConflictError as e:
+        return jsonify({'success': False, 'message': str(e)}), 409
+    return jsonify({
+        'success': True,
+        'message': 'Vehicle authorized successfully',
+        'data': whitelist_schema.dump(entry)
+    }), 201
 
 @bp.route('/<organization_id>/lpr/whitelist/<entry_id>', methods=['DELETE'])
 @jwt_required()
+@require_permission('lpr:delete')
 def remove_from_whitelist(organization_id, entry_id):
     """
     Remove vehicle from whitelist (revoke access)
@@ -500,7 +536,43 @@ def remove_from_whitelist(organization_id, entry_id):
       401:
         $ref: '#/responses/UnauthorizedError'
     """
+    assert_org_access(organization_id)
     success = lpr_service.remove_from_whitelist(entry_id, organization_id)
     if success:
         return jsonify({'success': True, 'message': 'Vehicle access revoked'}), 200
     return jsonify({'success': False, 'message': 'Entry not found'}), 404
+
+
+@bp.route('/<organization_id>/lpr/logs/<log_id>/exit', methods=['POST'])
+@jwt_required()
+@require_permission('lpr:update')
+def process_vehicle_exit(organization_id, log_id):
+    """
+    Mark a vehicle as having left: sets exit time, duration and overstay flag
+    ---
+    tags:
+      - LPR
+    parameters:
+      - name: organization_id
+        in: path
+        type: string
+        required: true
+      - name: log_id
+        in: path
+        type: string
+        required: true
+    responses:
+      200:
+        description: Exit recorded
+      404:
+        description: Log entry not found
+    """
+    assert_org_access(organization_id)
+    entry = lpr_service.process_exit(organization_id, log_id)
+    if not entry:
+        return jsonify({'success': False, 'message': 'Log entry not found'}), 404
+    return jsonify({
+        'success': True,
+        'message': 'Vehicle exit recorded',
+        'data': log_schema.dump(entry)
+    }), 200
