@@ -10,8 +10,9 @@ RUN npm install
 
 COPY . .
 
-# Backend URL baked into the bundle (.env is excluded by .dockerignore)
-ARG REACT_APP_API_BASE_URL=https://202-53-72-149.sslip.io
+# Optional fixed backend URL baked into the bundle (.env is excluded by .dockerignore).
+# Empty = the app finds the backend from the page address (see src/config.js).
+ARG REACT_APP_API_BASE_URL=
 ENV REACT_APP_API_BASE_URL=$REACT_APP_API_BASE_URL
 
 RUN npm run build

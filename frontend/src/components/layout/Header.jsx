@@ -37,6 +37,7 @@ const getNavigationItems = (role, user) => {
     case 'security':
       return [
         { name: 'Gate', href: '/security/gate', modules: [MODULES.VISITOR, MODULES.ACCESS, MODULES.LPR] },
+        { name: 'Event check-in', href: '/security/events', modules: [MODULES.EVENTS] },
         { name: 'Vehicle access', href: '/org-admin/lpr/dashboard', modules: [MODULES.LPR] },
         { name: 'Plate search', href: '/org-admin/lpr/search', modules: [MODULES.LPR] },
         { name: 'Alerts', href: '/org-admin/lpr/alerts', modules: [MODULES.LPR] },
@@ -227,8 +228,8 @@ const Header = () => {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link to="/login" className="ah-btn ah-btn-ghost ah-btn-sm">Sign in</Link>
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Link to="/login" className="hidden sm:inline-flex ah-btn ah-btn-ghost ah-btn-sm">Sign in</Link>
                 <Link to="/login" className="ah-btn ah-btn-primary ah-btn-sm">Get started</Link>
               </div>
             )}

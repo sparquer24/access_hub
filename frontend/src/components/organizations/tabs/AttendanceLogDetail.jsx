@@ -4,6 +4,7 @@ import moment from 'moment';
 import { Camera as CameraIcon, LogIn, LogOut, Trash2, ImageOff } from 'lucide-react';
 import { attendanceService } from '../../../services/organizationsService';
 import { useToast } from '../../../contexts/ToastContext';
+import SnapshotImage from '../../common/SnapshotImage';
 
 const EVENT_STYLE = {
     CHECK_IN: { label: 'Check in', icon: LogIn, className: 'bg-green-50 text-green-700 border-green-100' },
@@ -27,8 +28,7 @@ const Snapshot = ({ event, label, time }) => (
     <div className="rounded-xl border border-ink-200 overflow-hidden bg-white">
         <div className="aspect-[4/5] bg-ink-50 flex items-center justify-center">
             {event?.image ? (
-                <Image src={event.image} alt={`${label} snapshot`} className="object-cover" width="100%" height="100%"
-                    style={{ objectFit: 'cover' }} />
+                <SnapshotImage src={event.image} alt={`${label} snapshot`} fit="cover" />
             ) : (
                 <div className="flex flex-col items-center gap-2 text-ink-500 text-xs px-4 text-center">
                     <ImageOff className="w-6 h-6" aria-hidden="true" />

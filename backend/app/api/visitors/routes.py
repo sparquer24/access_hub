@@ -28,6 +28,8 @@ from ...schemas.visitor import (
 
     VisitorResponseSchema,
 
+    VisitorListItemSchema,
+
     VisitorListSchema,
 
     VisitorMovementLogSchema
@@ -38,7 +40,7 @@ from ...services.visitor_service import VisitorService
 
 from ...middlewares.rbac_middleware import require_permission
 
-from ...models import OrganizationVisitor, VisitorHistoryDetails, VisitorMovementLog, Location
+from ...models import OrganizationVisitor, VisitorHistoryDetails, VisitorMovementLog, Location, Employee
 
 from ...extensions import db, socketio
 
@@ -838,6 +840,11 @@ def get_alerts(org_id):
             .with_entities(OrganizationVisitor.id, OrganizationVisitor.name, OrganizationVisitor.phone)
             .filter(OrganizationVisitor.id.in_(visitor_ids)).all()
         } if visitor_ids else {}
+        employee_ids = {a.employee_id for a in alerts if getattr(a, 'employee_id', None)}
+        employee_names = dict(
+            Employee.query.with_entities(Employee.id, Employee.full_name)
+            .filter(Employee.id.in_(employee_ids)).all()
+        ) if employee_ids else {}
         if include_images:
             with_image = {a.id for a in alerts if a.annotated_image_base64}
         else:
@@ -852,11 +859,19 @@ def get_alerts(org_id):
         alert_data = []
         for alert in alerts:
             visitor = visitors.get(alert.visitor_id)
-            name = visitor.name if visitor else 'Unknown person'
+            if visitor:
+                name = visitor.name
+            elif alert.employee_id:
+                name = employee_names.get(alert.employee_id) or 'Employee'
+            else:
+                name = 'Spoof attempt' if alert.alert_type == 'spoof' else 'Unknown person'
             item = {
                 'id': alert.id,
                 'organization_id': alert.organization_id,
                 'visitor_id': alert.visitor_id,
+                'employee_id': alert.employee_id,
+                'person_type': 'visitor' if alert.visitor_id else 'employee' if alert.employee_id else 'unknown',
+                'severity': alert.severity,
                 'name': name,
                 'visitor_name': name,
                 'visitor_phone': visitor.phone if visitor else None,
@@ -1469,15 +1484,17 @@ def list_visitors(org_id):
 
         per_page = request.args.get('per_page', 20, type=int)
 
+        search = request.args.get('search') or request.args.get('q')
+
         
 
-        total, visitors = VisitorService.get_visitors_by_organization(org_id, page, per_page)
+        total, visitors = VisitorService.get_visitors_by_organization(org_id, page, per_page, search=search)
 
         
 
         # Format response with pagination
 
-        schema = VisitorResponseSchema(many=True)
+        schema = VisitorListItemSchema(many=True)
 
         result = {
 
@@ -1491,7 +1508,7 @@ def list_visitors(org_id):
 
                 'total': total,
 
-                'pages': (total + per_page - 1) // per_page
+                'pages': (total + per_page - 1) // per_page if per_page else 1
 
             }
 
@@ -1969,7 +1986,7 @@ def update_visitor(org_id, visitor_id):
 
     try:
 
-        data = request.get_json()
+        data = request.get_json(silent=True) or {}
 
         visitor = VisitorService.update_visitor(org_id, visitor_id, data)
 

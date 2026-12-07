@@ -1,8 +1,25 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
+import { openCamera } from '../../utils/camera';
+import { faceService } from '../../services/faceService';
+import { judgeFront } from '../../utils/faceAngles';
+import { centerPortraitRect, cropToDataUrl, passportPhotoFromCanvas } from '../../utils/passportPhoto';
 import { Camera as LuCamera, Check as LuCheck, CheckCircle2 as LuCheckCircle2, RefreshCw as LuRefreshCw, Square as LuSquare, Video as LuVideo } from 'lucide-react';
 
-const WebcamCapture = ({ onImageCapture, onBack }) => {
+const dataUrlToBlob = (dataUrl) => {
+  const [head, body] = dataUrl.split(',');
+  const bytes = atob(body);
+  const buffer = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) buffer[i] = bytes.charCodeAt(i);
+  return new Blob([buffer], { type: head.match(/data:([^;]+)/)?.[1] || 'image/jpeg' });
+};
+
+/**
+ * faceCrop: for enrollment photos. The photo is checked (one clear face, looking straight)
+ * and cropped to passport framing (head and shoulders, see utils/passportPhoto.js); a
+ * photo that fails the check is not used and the camera stays on to try again.
+ */
+const WebcamCapture = ({ onImageCapture, onBack, faceCrop = false }) => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
@@ -14,6 +31,8 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
   const [capturedImage, setCapturedImage] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [photoProblem, setPhotoProblem] = useState(null);
 
   const logStreamTracks = useCallback((label, stream) => {
     if (!stream || typeof stream.getTracks !== 'function') {
@@ -156,7 +175,7 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
       }
       
       // Request permission explicitly
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await openCamera({
         video: { 
           facingMode: 'user',
           width: { ideal: 1280, min: 640 },
@@ -275,7 +294,7 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
         errorMessage = 'Camera settings not supported. Trying with basic settings...';
         // Try again with basic constraints
         try {
-          const basicStream = await navigator.mediaDevices.getUserMedia({
+          const basicStream = await openCamera({
             video: true,
             audio: false
           });
@@ -353,8 +372,33 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       // Convert canvas to base64 + blob
-      const base64Image = canvas.toDataURL('image/jpeg', 0.95);
-      const imageBlob = await canvasToBlob(canvas, 'image/jpeg', 0.95);
+      let base64Image = canvas.toDataURL('image/jpeg', 0.95);
+      if (faceCrop) {
+        setPhotoProblem(null);
+        setChecking(true);
+        let check = null;
+        try {
+          check = await faceService.checkPhoto(base64Image);
+        } catch (checkError) {
+          console.warn('[Webcam] photo check failed, keeping the centre of the frame', checkError);
+        } finally {
+          if (isMountedRef.current) setChecking(false);
+        }
+        if (!isMountedRef.current) return;
+        if (check) {
+          const verdict = judgeFront(check);
+          if (!verdict.ok) {
+            setPhotoProblem(verdict.message);
+            return;
+          }
+          base64Image = passportPhotoFromCanvas(canvas, check);
+        } else {
+          // Check unavailable: keep what the portrait preview showed rather than block
+          // the form; enrollment checks the face again on the server
+          base64Image = cropToDataUrl(canvas, centerPortraitRect(canvas.width, canvas.height));
+        }
+      }
+      const imageBlob = faceCrop ? dataUrlToBlob(base64Image) : await canvasToBlob(canvas, 'image/jpeg', 0.95);
       
       console.log('📸 Image captured, stopping camera and sending to parent...');
       
@@ -389,6 +433,7 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
   const retakeImage = () => {
     setCapturedImage(null);
     setError(null);
+    setPhotoProblem(null);
     if (!isStreaming) {
       startWebcam();
     }
@@ -437,10 +482,14 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
                   LIVE
                 </div>
               )}
+              {/* Where to put the face (passport framing) */}
+              {isStreaming && faceCrop && (
+                <div className="pointer-events-none absolute left-1/2 top-[42%] h-[52%] aspect-[3/4] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-white/70" />
+              )}
               {/* Capture hint - only show when streaming */}
               {isStreaming && (
-                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg text-sm">
-                  Position yourself and click capture
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg text-sm text-center">
+                  {faceCrop ? 'Look straight at the camera, face inside the oval' : 'Position yourself and click capture'}
                 </div>
               )}
             </>
@@ -511,6 +560,10 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
 
       <canvas ref={canvasRef} className="hidden" />
 
+      {photoProblem && (
+        <p role="alert" className="-mt-2 text-center text-sm font-medium text-amber-700">{photoProblem}</p>
+      )}
+
       {/* Action Buttons */}
       <div className="flex gap-3 justify-center flex-wrap">
         
@@ -545,13 +598,14 @@ const WebcamCapture = ({ onImageCapture, onBack }) => {
           <>
             <button
               onClick={captureImage}
-              className="px-8 py-3 bg-green-600 hover:brightness-95 text-white font-semibold rounded-xl transition-all duration-300 flex items-center gap-3 shadow-lg hover:shadow-xl transform active:scale-95"
+              disabled={checking}
+              className="disabled:opacity-60 px-8 py-3 bg-green-600 hover:brightness-95 text-white font-semibold rounded-xl transition-all duration-300 flex items-center gap-3 shadow-lg hover:shadow-xl transform active:scale-95"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <LuCamera className="ah-icon" aria-hidden="true" /> Capture Photo
+              <LuCamera className="ah-icon" aria-hidden="true" /> {checking ? 'Checking…' : 'Capture Photo'}
             </button>
             <button
               onClick={stopWebcam}

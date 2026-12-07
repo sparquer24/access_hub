@@ -47,6 +47,7 @@ class EmployeeSchema(Schema, TimestampMixin):
     # Photo fields
     photo_id = fields.Method('get_photo_id', dump_only=True)
     photo_base64 = fields.Method('get_photo_base64', dump_only=True)
+    face_angles = fields.Method('get_face_angles', dump_only=True)
     images = fields.Method('get_images', dump_only=True)
     
     # Nested objects (dump_only) - using Method to convert SQLAlchemy objects to dicts
@@ -67,6 +68,12 @@ class EmployeeSchema(Schema, TimestampMixin):
             primary_image = obj.get_primary_image()
             return primary_image.image_base64 if primary_image else None
         return None
+
+    def get_face_angles(self, obj):
+        """Get saved face angle photos {left|right|up|down: data_url}"""
+        if hasattr(obj, 'get_face_angles'):
+            return obj.get_face_angles()
+        return {}
     
     def get_images(self, obj):
         """Get all images for this employee"""
@@ -126,7 +133,7 @@ class EmployeeListItemSchema(EmployeeSchema):
     The full image gallery (every enrolled image) made a 13-row page ~1 MB.
     """
     class Meta:
-        exclude = ('images',)
+        exclude = ('images', 'face_angles')
 
     @pre_dump(**_WHOLE_PAGE)
     def _load_photos(self, data, many, **kwargs):

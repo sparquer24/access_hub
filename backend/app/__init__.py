@@ -450,6 +450,15 @@ def create_app():
     from .api.floor_logs import bp as floor_logs_bp
     app.register_blueprint(floor_logs_bp)
 
+    # Access rules: zones, permissions, watchlist, visit access, emergency override
+    from .api.access_rules import bp as access_rules_bp
+    app.register_blueprint(access_rules_bp)
+
+    # Event Management (independent of Visitor Management)
+    from .api.event_management import admin_bp as events_admin_bp, public_bp as events_public_bp
+    app.register_blueprint(events_admin_bp, url_prefix='/api/v2/organizations')
+    app.register_blueprint(events_public_bp, url_prefix='/api/v2/public')
+
     # Organization modules: refuse a module's endpoints when the organization
     # hasn't enabled it (app/utils/modules.py)
     _register_module_guards(app)
@@ -539,7 +548,8 @@ def create_app():
     )
     
     # Register event handlers
-    socketio.init_app(app, cors_allowed_origins=allowed_origins())
+    from .utils.security_config import is_origin_allowed
+    socketio.init_app(app, cors_allowed_origins=is_origin_allowed)
     
     # Import and register event handlers
     from . import events
@@ -548,6 +558,10 @@ def create_app():
     # Bridge Postgres row changes to websocket events (alerts + visitor movement logs)
     from .events.db_realtime import setup_db_realtime_bridge
     setup_db_realtime_bridge(app)
+
+    # Notify when a camera stops sending video (off with CAMERA_HEALTH_SWEEP_SECONDS=0)
+    from .services.camera_health_service import start_camera_health_monitor
+    start_camera_health_monitor(app)
 
     return app
 
@@ -566,6 +580,7 @@ _MODULE_GUARDS = {
         },
     },
     'lpr_bp': {'modules': ('lpr_integration',)},
+    'event_management': {'modules': ('event_management',)},
     'attendance_api': {'modules': ('employee_attendance',)},
     'leaves_api': {'modules': ('employee_attendance',)},
     'attendance_change_requests_api': {'modules': ('employee_attendance',)},

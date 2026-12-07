@@ -20,7 +20,12 @@ class Camera(db.Model):
     # Location relationship
     location_id = db.Column(db.String(36), db.ForeignKey("locations.id"), nullable=False, index=True)
     location = db.relationship("Location", back_populates="cameras")
-    
+
+    # Access zone (access rules); None = the camera follows the old visitor floor rules
+    zone_id = db.Column(db.String(36), db.ForeignKey("access_zones.id", ondelete="SET NULL"),
+                        nullable=True, index=True)
+    zone = db.relationship("AccessZone")
+
     # Camera details
     name = db.Column(db.String(255), nullable=False)  # e.g., "Gate Cam 1", "Floor-2 Exit Cam"
     

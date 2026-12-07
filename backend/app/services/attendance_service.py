@@ -60,7 +60,14 @@ class AttendanceService:
         if data.get('liveness_verified'):
             attendance.liveness_verified = data['liveness_verified']
         
+        db.session.flush()
+        from .floor_log_service import FloorLogService
+        floor_log = FloorLogService.employee_movement(
+            employee, attendance, 'ENTRY', source='manual', camera_id=data.get('camera_id')
+        )
         db.session.commit()
+        if floor_log is not None:
+            FloorLogService.publish(floor_log)
 
         # Trigger late arrival notification if checked in past grace cutoff
         try:
@@ -119,7 +126,13 @@ class AttendanceService:
         if data.get('device_info') and not attendance.device_info:
             attendance.device_info = data['device_info']
         
+        from .floor_log_service import FloorLogService
+        floor_log = FloorLogService.employee_movement(
+            employee, attendance, 'EXIT', source='manual', camera_id=data.get('camera_id')
+        )
         db.session.commit()
+        if floor_log is not None:
+            FloorLogService.publish(floor_log)
         
         return attendance
     

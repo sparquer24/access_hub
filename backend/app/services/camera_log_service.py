@@ -26,6 +26,8 @@ EVENT_TYPES = {
     "reconnect_attempt", "process_crashed", "status_changed", "detection_started", "detection_stopped",
     # processing (recognizer + backend)
     "recognition_result", "recognition_error", "event_rejected", "processing_error",
+    # health (backend sweep, camera_health_service)
+    "camera_down_alert", "camera_recovered",
 }
 
 RETENTION_DAYS = int(os.getenv("CAMERA_LOG_RETENTION_DAYS", 30))

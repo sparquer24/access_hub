@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "../styles/VisitorRegistration.css";
 import { csrfAPI, visitorsAPI, API_BASE } from "../services/api";
 import { Camera as LuCamera } from 'lucide-react';
+import { openCamera, stopCamera } from "../utils/camera";
 
 
 const VisitorRegistration = () => {
@@ -13,6 +14,8 @@ const VisitorRegistration = () => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [stream, setStream] = useState(null);
+  // The stream for the unmount cleanup (the effect's own `stream` is the first render's: null)
+  const streamRef = useRef(null);
   const [showLive, setShowLive] = useState(true); // whether to render the live video
 
   // A helper to attach stream and start playback
@@ -67,12 +70,19 @@ const VisitorRegistration = () => {
 
   // Get camera and locations on mount
   useEffect(() => {
+    let left = false;
     (async () => {
       try {
-        const ms = await navigator.mediaDevices.getUserMedia({
-          video: { width: 640, height: 480, facingMode: "user" },
+        const ms = await openCamera({
+          // HD when the webcam has it: the photo is shown in the app and used for face matching
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
           audio: false,
         });
+        if (left) {
+          stopCamera(ms); // the page was closed while the camera was starting
+          return;
+        }
+        streamRef.current = ms;
         setStream(ms);
       } catch {
         alert("Camera permission denied");
@@ -117,8 +127,9 @@ const VisitorRegistration = () => {
 
     return () => {
       // cleanup: stop camera & revoke preview URL if any
+      left = true;
       if (preview.url) URL.revokeObjectURL(preview.url);
-      stream?.getTracks().forEach((t) => t.stop());
+      stopCamera(streamRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

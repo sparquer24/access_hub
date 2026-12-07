@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE } from '../config';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || '/api/v2';
+const API_BASE_URL = `${API_BASE}/api/v2`;
 
 const kioskClient = axios.create({
   baseURL: `${API_BASE_URL}/kiosk`,

@@ -398,13 +398,13 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
         <div className="space-y-3">
             {/* Filters */}
             <div className="bg-white p-3 rounded-lg shadow-sm border border-ink-200 flex flex-wrap gap-3 items-center justify-between">
-                <div className="flex gap-3 flex-1 min-w-[300px]">
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 flex-1 min-w-0 sm:min-w-[300px]">
                     <Input
                         prefix={<span><LuSearch className="ah-icon" aria-hidden="true" /></span>}
                         placeholder="Search..."
                         value={searchText}
                         onChange={e => setSearchText(e.target.value)}
-                        className="max-w-xs text-sm"
+                        className="w-full sm:max-w-xs text-sm"
                         size="small"
                     />
                     <RangePicker

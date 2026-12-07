@@ -585,7 +585,7 @@ const OrganizationShifts = ({ organizationId, organization }) => {
           </div>
 
           <Form.Item name="working_days" label="Working Days">
-            <Checkbox.Group options={DAY_OPTIONS} className="grid grid-cols-7 gap-1" />
+            <Checkbox.Group options={DAY_OPTIONS} className="grid grid-cols-4 gap-1.5 sm:grid-cols-7 sm:gap-1" />
           </Form.Item>
 
           <div className="grid grid-cols-2 gap-4 pt-2 border-t">

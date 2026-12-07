@@ -12,6 +12,7 @@ import {
   Camera
 } from 'lucide-react';
 import { authService } from '../services/authService';
+import { API_BASE } from '../config';
 
 function EmployeeProfile() {
   const [profile, setProfile] = useState(null);
@@ -36,7 +37,7 @@ function EmployeeProfile() {
         return;
       }
 
-      const response = await fetch('/api/employee/profile', {
+      const response = await fetch(`${API_BASE}/api/employee/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 

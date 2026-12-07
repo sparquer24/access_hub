@@ -6,6 +6,7 @@
  *   visitor_management   Visitor Management (check-in, passes, kiosk)
  *   access_control       Access Control (unauthorized-person alerts, floor logs, on-site roster)
  *   lpr_integration      License Plate Recognition
+ *   event_management     Event Management (events, registrations, QR check-in)
  *
  * The API returns the enforced result as `organization.modules` (and
  * `user.organization_modules`); use that when present so the UI never shows
@@ -17,6 +18,7 @@ export const MODULES = {
   VISITOR: 'visitor_management',
   ACCESS: 'access_control',
   LPR: 'lpr_integration',
+  EVENTS: 'event_management',
 };
 
 export const MODULE_LABELS = {
@@ -24,6 +26,7 @@ export const MODULE_LABELS = {
   visitor_management: 'Visitor Management',
   access_control: 'Access Control',
   lpr_integration: 'License Plate Recognition',
+  event_management: 'Event Management',
 };
 
 const MISSING_KEY_DEFAULT = {
@@ -31,13 +34,16 @@ const MISSING_KEY_DEFAULT = {
   visitor_management: false,
   access_control: false,
   lpr_integration: false,
+  event_management: false,
 };
 
+// Never-configured organizations get the original modules, not ones added later
 const ALL_ON = {
   employee_attendance: true,
   visitor_management: true,
   access_control: true,
   lpr_integration: true,
+  event_management: false,
 };
 
 /** {module: bool} from an enabled_features object (same rules as the backend). */

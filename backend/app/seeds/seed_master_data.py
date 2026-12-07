@@ -65,6 +65,7 @@ def create_roles():
                 "cameras": ["create", "read", "update", "delete"],
                 "locations": ["create", "read", "update", "delete"],
                 "lpr": ["create", "read", "update", "delete"],
+                "events": ["manage", "checkin"],
                 "analytics": ["read"],
                 "settings": ["read", "update"],
             }
@@ -106,6 +107,7 @@ def create_roles():
             "permissions": {
                 "lpr": ["create", "read", "update"],
                 "visitors": ["create", "read", "update", "checkin", "checkout"],
+                "events": ["checkin"],
                 "organizations": ["read"],
                 "cameras": ["read"],
                 "locations": ["read"],

@@ -4,6 +4,14 @@ import { visitorService } from '../../../services/visitorService';
 import { faceService } from '../../../services/faceService';
 import { visitorsAPI } from '../../../services/apiServices';
 import WebcamCapture from '../../common/WebcamCapture.jsx';
+import FaceAngleCapture from '../../common/FaceAngleCapture';
+import {
+  ANGLE_STEPS,
+  prefillFaceAngles,
+  serializeFaceAngles,
+  toDataUrl,
+} from '../../../utils/faceAngles';
+import { stopAllCameras } from '../../../utils/camera';
 import Loader from '../../common/Loader';
 import {
   User,
@@ -11,7 +19,8 @@ import {
   Calendar,
   ClipboardList,
   UserCheck,
-  Camera
+  Camera,
+  ScanFace
 } from 'lucide-react';
 import { Check as LuCheck } from 'lucide-react';
 
@@ -48,12 +57,16 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
   const [showWebcam, setShowWebcam] = useState(false);
   const [activePhotoSlot, setActivePhotoSlot] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [faceAngles, setFaceAngles] = useState({});
+  const [showAngleCapture, setShowAngleCapture] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastCheckedMobile, setLastCheckedMobile] = useState('');
   const [isUsingExistingImage, setIsUsingExistingImage] = useState(false);
   const [isExistingImageConfirmed, setIsExistingImageConfirmed] = useState(false);
   const [locations, setLocations] = useState([]);
+
+  useEffect(() => () => stopAllCameras(), []);
 
   // Fetch locations on mount
   useEffect(() => {
@@ -211,6 +224,10 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
           return;
         }
 
+        const existingPhoto = toDataUrl(
+          visitor.photo_base64 || visitor.visitor_image || visitor.image_base64
+        );
+
         setFormData(prev => ({
           ...prev,
           name: visitor.name || prev.name,
@@ -223,14 +240,18 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
           from_date: visitor.from_date || prev.from_date,
           to_date: visitor.to_date || prev.to_date,
           allowed_location_id: visitor.allowed_location_id || prev.allowed_location_id,
-          image_base64: visitor.image_base64 || prev.image_base64
+          image_base64: existingPhoto || prev.image_base64
         }));
 
-        if (visitor.image_base64) {
-          setImagePreview(visitor.image_base64);
+        if (existingPhoto) {
+          setImagePreview(existingPhoto);
           setIsUsingExistingImage(true);
           setIsExistingImageConfirmed(false);
           setShowWebcam(false);
+        }
+        if (visitor.face_angles && typeof visitor.face_angles === 'object') {
+          setFaceAngles(prefillFaceAngles(visitor.face_angles));
+          setShowAngleCapture(false);
         }
       } catch (lookupError) {
         // Keep silent - no extra UI section for lookup state/errors.
@@ -362,7 +383,10 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
 
   const handleClearImage = () => {
     console.log('🗑️ Clearing captured image');
+    stopAllCameras();
     setImagePreview(null);
+    setFaceAngles({});
+    setShowAngleCapture(false);
     setFormData(prev => ({ ...prev, image_base64: '' }));
     setIsUsingExistingImage(false);
     setIsExistingImageConfirmed(false);
@@ -377,6 +401,8 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
 
   const handleRetakeImage = () => {
     setImagePreview(null);
+    setFaceAngles({});
+    setShowAngleCapture(false);
     setFormData(prev => ({ ...prev, image_base64: '' }));
     setIsUsingExistingImage(false);
     setIsExistingImageConfirmed(false);
@@ -486,17 +512,25 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
 
       // Enroll visitor face using VMS endpoint /api/v1/face/enroll_VMS
       try {
-        await faceService.enrollFaceVms(visitor_id, formData.image_base64);
+        const angleMap = serializeFaceAngles(faceAngles);
+        await faceService.enrollFaceVms(visitor_id, {
+          mainPhoto: formData.image_base64,
+          faceAngles: angleMap,
+        });
         console.log('✅ Face enrollment successful');
       } catch (enrollmentError) {
         // Non-blocking error - visitor check-in still successful
         console.warn('⚠️ Face enrollment failed (non-blocking):', enrollmentError);
+        showError('Visitor checked in, but face registration could not start yet. You can retry from Edit Visitor.');
       }
 
       // Reset form
       setFormData(initialFormData);
       setImagePreview(null);
+      setFaceAngles({});
+      setShowAngleCapture(false);
       setShowWebcam(false);
+      stopAllCameras();
       setErrors({});
       setLastCheckedMobile('');
       setIsUsingExistingImage(false);
@@ -740,7 +774,10 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                       </div>
                       <button
                         type="button"
-                        onClick={() => setShowWebcam(true)}
+                        onClick={() => {
+                          setShowAngleCapture(false);
+                          setShowWebcam(true);
+                        }}
                         className={`px-6 py-3 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl ${errors.image_base64 ? 'bg-red-500 text-white' : 'bg-ink-800 hover:brightness-95 text-white'}`}
                       >
                         <Camera className="w-4 h-4" />
@@ -754,29 +791,87 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                   )}
                   {showWebcam && (
                     <div className="w-full">
-                      <WebcamCapture onImageCapture={handleImageCapture} onBack={handleCloseWebcam} />
+                      <WebcamCapture faceCrop onImageCapture={handleImageCapture} onBack={handleCloseWebcam} />
                     </div>
                   )}
                   {imagePreview && (
-                    <div className="bg-green-50 rounded-lg p-3 border border-green-200 w-full">
-                      <img src={imagePreview} alt="Captured visitor" className="w-full h-32 object-cover rounded-md border border-ink-200" />
-                      <div className="mt-3 flex gap-2">
-                        {isUsingExistingImage && !isExistingImageConfirmed ? (
-                          <>
-                            <button type="button" onClick={handleConfirmExistingImage} className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-1">
-                              <UserCheck className="w-4 h-4" />
-                              Confirm
-                            </button>
-                            <button type="button" onClick={handleRetakeImage} className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center justify-center gap-1">
+                    <div className="w-full space-y-3">
+                      <div className="bg-green-50 rounded-lg p-3 border border-green-200 w-full">
+                        <img src={toDataUrl(imagePreview)} alt="Captured visitor" className="mx-auto h-40 aspect-[7/9] object-cover rounded-md border border-ink-200" />
+                        <div className="mt-3 flex gap-2">
+                          {isUsingExistingImage && !isExistingImageConfirmed ? (
+                            <>
+                              <button type="button" onClick={handleConfirmExistingImage} className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-1">
+                                <UserCheck className="w-4 h-4" />
+                                Confirm
+                              </button>
+                              <button type="button" onClick={handleRetakeImage} className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center justify-center gap-1">
+                                <Camera className="w-4 h-4" />
+                                Retake
+                              </button>
+                            </>
+                          ) : (
+                            <button type="button" onClick={isUsingExistingImage ? handleRetakeImage : handleClearImage} className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors flex items-center justify-center gap-1">
                               <Camera className="w-4 h-4" />
-                              Retake
+                              Retake Photo
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg border border-ink-200 bg-white p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h5 className="text-xs font-bold text-ink-800">
+                              Face angles <span className="font-normal text-ink-500">(recommended)</span>
+                            </h5>
+                            <p className="mt-0.5 text-[11px] text-ink-500">
+                              Four extra views (left, right, chin up, chin down) help cameras recognise the visitor while walking.
+                            </p>
+                          </div>
+                          {Object.keys(faceAngles).length > 0 && !showAngleCapture && (
+                            <span className="shrink-0 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700">
+                              {Object.keys(faceAngles).length} of {ANGLE_STEPS.length}
+                            </span>
+                          )}
+                        </div>
+
+                        {showAngleCapture ? (
+                          <div className="mt-3">
+                            <FaceAngleCapture
+                              straightPhoto={toDataUrl(imagePreview)}
+                              value={faceAngles}
+                              onChange={setFaceAngles}
+                              onDone={() => {
+                                stopAllCameras();
+                                setShowAngleCapture(false);
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <>
+                            {Object.keys(faceAngles).length > 0 && (
+                              <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                                {ANGLE_STEPS.filter((s) => faceAngles[s.key]).map((s) => (
+                                  <figure key={s.key} className="text-center">
+                                    <img src={toDataUrl(faceAngles[s.key].image)} alt={s.title} className="mx-auto h-14 aspect-[7/9] rounded object-cover" />
+                                    <figcaption className="mt-0.5 text-[10px] text-ink-500">{s.title}</figcaption>
+                                  </figure>
+                                ))}
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowWebcam(false);
+                                setShowAngleCapture(true);
+                              }}
+                              className="mt-2.5 w-full ah-btn ah-btn-secondary ah-btn-sm"
+                            >
+                              <ScanFace className="w-4 h-4" />
+                              {Object.keys(faceAngles).length > 0 ? 'Change face angles' : 'Add face angles'}
                             </button>
                           </>
-                        ) : (
-                          <button type="button" onClick={isUsingExistingImage ? handleRetakeImage : handleClearImage} className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors flex items-center justify-center gap-1">
-                            <Camera className="w-4 h-4" />
-                            Retake Photo
-                          </button>
                         )}
                       </div>
                     </div>

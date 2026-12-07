@@ -1,4 +1,4 @@
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, model_validator, Field
 from typing import List, Optional
 
 
@@ -29,14 +29,14 @@ class _PersonEmbeddings(BaseModel):
 
 
 class Data(_PersonEmbeddings):
-    visitor_id: str
-
-
-class DataAMS(_PersonEmbeddings):
-    employee_id: str
+    """Unified embedding request - person_type determines visitor/employee"""
+    visitor_id: str  # person_id field (visitor_id or employee_id)
+    person_type: str = Field(pattern="^(visitor|employee)$")
 
 
 class SearchRequest(BaseModel):
     embedding: List[float]
     # When set, only people enrolled in this organization can match.
     organization_id: Optional[str] = None
+    # Filter by person_type: "visitor" (VMS) or "employee" (AMS)
+    person_type: Optional[str] = Field(default=None, pattern="^(visitor|employee)$")

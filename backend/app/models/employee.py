@@ -1,14 +1,16 @@
 from ..extensions import db
 from datetime import datetime
 import uuid
+from .face_mixin import FaceEnrollmentMixin
 
 
-class Employee(db.Model):
+class Employee(FaceEnrollmentMixin, db.Model):
     """
     Employee profile linked to User for authentication.
     Contains all employee-specific information.
     """
     __tablename__ = "employees"
+    _face_entity_type = "employee"
 
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     
@@ -61,21 +63,6 @@ class Employee(db.Model):
     face_enrollment_updated_at = db.Column(db.DateTime, nullable=True)
     face_photos_enrolled = db.Column(db.Integer, nullable=True)
 
-    @property
-    def enrollment_state(self):
-        """Status as the app should show it: a job still 'processing' after
-        15 minutes was killed (threads die with the container) -> failed."""
-        status = self.face_enrollment_status
-        if status == "processing" and self.face_enrollment_updated_at and                 (datetime.utcnow() - self.face_enrollment_updated_at).total_seconds() > 900:
-            return "failed"
-        return status or "unknown"
-
-    @property
-    def enrollment_error(self):
-        if self.enrollment_state == "failed" and self.face_enrollment_status == "processing":
-            return "Interrupted (the server restarted during enrollment). Retry."
-        return self.face_enrollment_error
-    
     # Relationships
     face_embeddings = db.relationship("FaceEmbedding", back_populates="employee", cascade="all, delete-orphan")
     attendance_records = db.relationship("AttendanceRecord", back_populates="employee")
@@ -88,30 +75,6 @@ class Employee(db.Model):
         viewonly=True
     )
     presence_events = db.relationship("PresenceEvent", back_populates="employee")
-    
-    # Images relationship - references the unified Image table
-    # Images with entity_type='employee' and entity_id=this.id
-    def get_images(self):
-        """Get all images associated with this employee"""
-        from .image import Image
-        return Image.query.filter_by(
-            entity_type='employee',
-            entity_id=self.id,
-            organization_id=self.organization_id,
-            deleted=False
-        ).all()
-    
-    def get_primary_image(self):
-        """Get the primary/profile photo of this employee"""
-        from .image import Image
-        return Image.query.filter_by(
-            entity_type='employee',
-            entity_id=self.id,
-            organization_id=self.organization_id,
-            primary=True,
-            deleted=False,
-            is_active=True
-        ).first()
     
     # Unique constraint: org_id + employee_code
     __table_args__ = (
@@ -168,7 +131,7 @@ class Employee(db.Model):
             }
         
         if include_face:
-            data["has_face_registered"] = len(self.face_embeddings) > 0
+            data["has_face_registered"] = self.has_face_registered
         
         if include_photo:
             primary_image = self.get_primary_image()

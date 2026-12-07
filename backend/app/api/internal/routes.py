@@ -211,13 +211,18 @@ def _employee_event(data, camera, org_id, event_type=None):
     """
     A recognized employee. On a check-in / check-out camera with attendance on
     (and Employee Management enabled) it updates attendance; every sighting goes
-    to the floor log as authorized. Employees never raise alerts.
+    to the floor log, checked against the access rules (an alert on a violation
+    never stops attendance). A deactivated or deleted employee gets no attendance
+    but a former-employee alert.
     """
     employee_id = data.get('employee_id')
     kind = event_type or 'Presence'
     # Deactivated employees must not get attendance even if their face is still indexed
     employee = Employee.query.filter_by(id=employee_id, deleted_at=None, is_active=True).first()
     if not employee:
+        former = Employee.query.filter_by(id=employee_id).first() if employee_id else None
+        if former is not None and (not org_id or former.organization_id == org_id):
+            return _former_employee_event(data, camera, former)
         return _reject_event(camera, 404, 'Employee not found or inactive', kind, {'employee_id': employee_id})
 
     # A camera may only record its own organization's employees
@@ -250,7 +255,7 @@ def _employee_event(data, camera, org_id, event_type=None):
             )
 
     direction = {'CHECK_IN': 'ENTRY', 'CHECK_OUT': 'EXIT'}.get(event_type)
-    log, _ = FloorLogService.employee_sighting(
+    log, alert, alert_created = FloorLogService.employee_sighting(
         employee=employee, camera=camera, event_time=event_time, confidence=confidence,
         snapshot=snapshot, presence_event=presence_event, attendance_record=record, direction=direction,
     )
@@ -264,7 +269,9 @@ def _employee_event(data, camera, org_id, event_type=None):
             {'employee_id': employee.id, 'event_type': event_type or 'SEEN',
              'confidence': round(float(confidence), 3) if confidence is not None else None,
              'attendance_record_id': record.id if record is not None else None,
-             'floor_log_id': log.id, 'attendance_skipped': attendance_note},
+             'floor_log_id': log.id, 'attendance_skipped': attendance_note,
+             'access_status': log.access_status, 'reason': log.reason,
+             'alert_id': alert.id if alert else None},
             source='backend',
         )
 
@@ -275,11 +282,45 @@ def _employee_event(data, camera, org_id, event_type=None):
         current_app.logger.exception(f"[INTERNAL] Could not store employee event: {e}")
         return jsonify({'success': False, 'message': str(e)}), 500
 
-    FloorLogService.publish(log)
+    FloorLogService.publish(log, alert, alert_created)
+    if alert_created:
+        FloorLogService.notify_alert(alert)
     message = f"{event_type} recorded for {employee_id}" if record is not None else f"Sighting logged for {employee_id}"
     return jsonify({
         'success': True, 'message': message, 'floor_log_id': log.id,
         'attendance_recorded': record is not None, 'attendance_skipped': attendance_note,
+        'access_status': log.access_status, 'reason': log.reason,
+        'alert_id': alert.id if alert else None, 'alert_created': alert_created,
+    }), 200
+
+
+def _former_employee_event(data, camera, employee):
+    """A deactivated / deleted employee's face: no attendance, a former-employee alert."""
+    event_time = _event_time(data)
+    log, alert, alert_created = FloorLogService.former_employee_sighting(
+        employee=employee, camera=camera, event_time=event_time,
+        confidence=data.get('confidence'), snapshot=data.get('snapshot'),
+    )
+    if camera:
+        camera.last_activity_at = datetime.utcnow()
+        CameraLogService.log(
+            camera, 'recognition_result', 'warning', f"Former employee {employee.full_name} seen",
+            {'employee_id': employee.id, 'floor_log_id': log.id, 'alert_id': alert.id if alert else None},
+            source='backend',
+        )
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.exception(f"[INTERNAL] Could not store former-employee event: {e}")
+        return jsonify({'success': False, 'message': str(e)}), 500
+    FloorLogService.publish(log, alert, alert_created)
+    if alert_created:
+        FloorLogService.notify_alert(alert)
+    return jsonify({
+        'success': True, 'message': f'Former employee {employee.id} seen', 'floor_log_id': log.id,
+        'attendance_recorded': False, 'access_status': log.access_status, 'reason': log.reason,
+        'alert_id': alert.id if alert else None, 'alert_created': alert_created,
     }), 200
 
 
@@ -329,25 +370,34 @@ def _visitor_event(data, camera, org_id, visitor_id):
 
 
 def _unknown_event(data, camera, org_id):
-    """Someone the cameras don't recognize: an unauthorized-entry alert, where enabled."""
+    """
+    Someone the cameras don't recognize: an unauthorized-entry alert, where enabled.
+    event_type "spoof" (the recognizer's liveness check: a face on a photo or
+    screen) raises a spoof alert instead.
+    """
     org_id = org_id or data.get('organization_id')
     if not org_id:
         return jsonify({'success': False, 'message': 'organization_id or camera_id required for unknown person'}), 400
     event_time = _event_time(data)
     snapshot = data.get('snapshot') or data.get('annotated_image_base64')
     floor = None if camera else data.get('camera_floor')
+    spoof = (data.get('event_type') or '').lower() == 'spoof'
     log, alert, alert_created = FloorLogService.unknown_sighting(
         organization_id=org_id, camera=camera, event_time=event_time, snapshot=snapshot, floor=floor,
+        spoof=spoof,
     )
     if log is None:
-        # Organization without VMS / Access Control, or a camera that doesn't track visitors
+        # Organization without VMS / Access Control (or UNKNOWN_ALERTS_ALL_CAMERAS=false
+        # and a camera that doesn't track visitors)
         return jsonify({'success': True, 'ignored': True,
                         'message': 'Unknown-person detection is off for this camera or organization'}), 200
     if camera:
         camera.last_activity_at = datetime.utcnow()
         CameraLogService.log(
-            camera, 'recognition_result', 'warning', 'Unknown person: unauthorized-entry alert',
-            {'floor_log_id': log.id, 'alert_id': alert.id if alert else None}, source='backend',
+            camera, 'recognition_result', 'warning',
+            'Spoof attempt: face shown on a photo or screen' if spoof else 'Unknown person: unauthorized-entry alert',
+            {'floor_log_id': log.id, 'alert_id': alert.id if alert else None,
+             'alert_created': alert_created, 'reason': log.reason}, source='backend',
         )
     try:
         db.session.commit()

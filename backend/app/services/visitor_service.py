@@ -61,7 +61,7 @@ class VisitorService:
                 phone=visitor_data['phone']
             ).first()
             
-            # Create new visitor if doesn't exist
+            # Create new visitor if doesn't exist; otherwise keep profile info up to date
             if not visitor:
                 visitor = OrganizationVisitor(
                     organization_id=org_id,
@@ -72,6 +72,13 @@ class VisitorService:
                 )
                 db.session.add(visitor)
                 db.session.flush()  # Get the visitor ID
+            else:
+                if visitor_data.get('name'):
+                    visitor.name = visitor_data['name']
+                if visitor_data.get('email') is not None:
+                    visitor.email = visitor_data.get('email')
+                if visitor_data.get('gender') is not None:
+                    visitor.gender = visitor_data.get('gender')
             
             # Create history record for this visit
             # Get valid location_id (either from new system or derive from legacy fields)
@@ -134,7 +141,15 @@ class VisitorService:
                                                  event_time=history.check_in_time)
             db.session.commit()
             FloorLogService.publish(log)
-            
+
+            photo_b64 = visitor_data.get('image_base64') or visitor_data.get('photo_base64')
+            if photo_b64:
+                try:
+                    from ..utils.face_index import save_primary_face_photo
+                    save_primary_face_photo('visitor', visitor.id, org_id, photo_b64)
+                except Exception as img_err:
+                    current_app.logger.warning(f"Failed to save visitor check-in photo: {img_err}")
+
             return visitor, history
             
         except Exception as e:
@@ -228,9 +243,9 @@ class VisitorService:
         }
 
     @staticmethod
-    def get_visitors_by_organization(organization_id, page=1, limit=10, from_date=None, to_date=None):
+    def get_visitors_by_organization(organization_id, page=1, limit=10, from_date=None, to_date=None, search=None):
         """
-        Return (total, visitors) for an organization with optional check-in date filtering and pagination.
+        Return (total, visitors) for an organization with optional check-in date / search filtering and pagination.
         `from_date` and `to_date` are expected as 'YYYY-MM-DD' strings (or None).
         """
         # Pagination validation
@@ -243,16 +258,28 @@ class VisitorService:
         if page < 1 or limit < 1:
             raise ValueError('Page and limit must be positive integers')
 
+        latest_expr = func.coalesce(func.max(VisitorHistoryDetails.created_at), OrganizationVisitor.created_at)
+
         # Build query to get visitor IDs grouped by visitor_id with latest visit timestamp
         visitor_ids_query = db.session.query(
             OrganizationVisitor.id,
-            func.max(VisitorHistoryDetails.created_at).label('latest_visit')
-        ).join(
+            latest_expr.label('latest_visit')
+        ).outerjoin(
             VisitorHistoryDetails,
             VisitorHistoryDetails.visitor_id == OrganizationVisitor.id
         ).filter(
             OrganizationVisitor.organization_id == organization_id
         )
+
+        if search and search.strip():
+            term = f"%{search.strip()}%"
+            visitor_ids_query = visitor_ids_query.filter(
+                or_(
+                    OrganizationVisitor.name.ilike(term),
+                    OrganizationVisitor.phone.ilike(term),
+                    OrganizationVisitor.email.ilike(term),
+                )
+            )
 
         # Apply optional date filters on visit history
         if from_date:
@@ -273,21 +300,24 @@ class VisitorService:
         visitor_ids_query = visitor_ids_query.group_by(OrganizationVisitor.id)
         total = visitor_ids_query.count()
 
-        # Order by latest visit and apply pagination
+        # Order by latest visit/created and apply pagination
         visitor_ids_list = visitor_ids_query.order_by(
-            func.max(VisitorHistoryDetails.created_at).desc()
+            latest_expr.desc()
         ).offset(
             (page - 1) * limit
         ).limit(limit).all()
 
-        # Extract visitor IDs
+        # Extract visitor IDs preserving order
         visitor_id_list = [vid[0] for vid in visitor_ids_list]
 
-        # Fetch actual visitor objects in correct order
         if visitor_id_list:
-            visitors = db.session.query(OrganizationVisitor).filter(
-                OrganizationVisitor.id.in_(visitor_id_list)
-            ).all()
+            by_id = {
+                v.id: v
+                for v in db.session.query(OrganizationVisitor).filter(
+                    OrganizationVisitor.id.in_(visitor_id_list)
+                ).all()
+            }
+            visitors = [by_id[vid] for vid in visitor_id_list if vid in by_id]
         else:
             visitors = []
 
@@ -363,7 +393,7 @@ class VisitorService:
         visitor = OrganizationVisitor(
             organization_id=organization_id,
             name=name,
-            mobile_number=mobile,
+            phone=mobile,
             email=email,
             gender=gender
         )
@@ -682,30 +712,75 @@ class VisitorService:
     @staticmethod
     def update_visitor(organization_id, visitor_id, data):
         """
-        Update visitor information.
-        
-        Expected `data` keys:
-          - name
-          - email
-          - gender
-          - mobile_number
+        Update visitor profile and (optionally) latest visit details + primary photo.
         """
+        from ..utils.face_index import save_primary_face_photo
+
         visitor = VisitorService.get_visitor(organization_id, visitor_id)
-        
+
         if not visitor:
             raise ValueError(f'Visitor not found: {visitor_id}')
-        
-        # Update only allowed fields
+
+        data = data or {}
         if data.get('name'):
-            visitor.name = data.get('name')
+            visitor.name = data['name']
         if data.get('email') is not None:
-            visitor.email = data.get('email')
+            visitor.email = data.get('email') or None
         if data.get('gender') is not None:
-            visitor.gender = data.get('gender')
-        if data.get('mobile_number'):
-            visitor.mobile_number = data.get('mobile_number')
-        
+            visitor.gender = data.get('gender') or None
+        phone = data.get('phone') or data.get('mobile_number') or data.get('phone_number')
+        if phone:
+            visitor.phone = phone
+
+        # Optionally update the latest visit history fields if sent from edit modal
+        visit_keys = (
+            'visitor_type', 'purpose_of_visit', 'host_name', 'host_number',
+            'allowed_location_id', 'allowed_floor', 'allowed_tower',
+            'from_date', 'to_date', 'current_floor',
+        )
+        if any(k in data for k in visit_keys):
+            latest = VisitorHistoryDetails.query.filter_by(
+                visitor_id=visitor.id,
+                organization_id=organization_id,
+            ).order_by(VisitorHistoryDetails.created_at.desc()).first()
+            if latest:
+                for field in ('visitor_type', 'purpose_of_visit', 'host_name', 'host_number', 'current_floor'):
+                    if field in data and data[field] is not None:
+                        setattr(latest, field, data[field])
+                if 'allowed_location_id' in data and data['allowed_location_id']:
+                    loc = Location.query.filter_by(
+                        id=data['allowed_location_id'],
+                        organization_id=organization_id,
+                        is_active=True,
+                        deleted_at=None,
+                    ).first()
+                    if loc:
+                        latest.allowed_location_id = loc.id
+                        latest.allowed_floor = loc.floor or data.get('allowed_floor') or latest.allowed_floor
+                        latest.allowed_tower = loc.building or data.get('allowed_tower') or latest.allowed_tower
+                else:
+                    if data.get('allowed_floor') is not None:
+                        latest.allowed_floor = data.get('allowed_floor')
+                    if data.get('allowed_tower') is not None:
+                        latest.allowed_tower = data.get('allowed_tower')
+                for dkey in ('from_date', 'to_date'):
+                    if dkey in data:
+                        val = data[dkey]
+                        if isinstance(val, str) and val.strip():
+                            setattr(latest, dkey, datetime.strptime(val.strip(), '%Y-%m-%d').date())
+                        elif val is None or val == '':
+                            if dkey == 'to_date':
+                                latest.to_date = None
+                        else:
+                            setattr(latest, dkey, val)
+
+        visitor.updated_at = datetime.utcnow()
         db.session.commit()
+
+        photo_b64 = data.get('photo_base64') or data.get('image_base64')
+        if photo_b64:
+            save_primary_face_photo('visitor', visitor.id, organization_id, photo_b64)
+
         return visitor
 
     @staticmethod
@@ -714,13 +789,18 @@ class VisitorService:
         Delete a visitor record.
         Raises ValueError if visitor not found.
         """
+        from app.utils import face_index
+
         visitor = VisitorService.get_visitor(organization_id, visitor_id)
-        
+
         if not visitor:
             raise ValueError(f'Visitor not found: {visitor_id}')
-        
+
         db.session.delete(visitor)
         db.session.commit()
+
+        # Stop the cameras recognizing this person
+        face_index.on_visitor_removed(visitor_id, organization_id)
 
     @staticmethod
     def save_visitor_profile_picture(organization_id, visitor_id, image_base64, file_name=None, mime_type='image/jpeg', captured_by=None):
@@ -786,8 +866,9 @@ class VisitorService:
             Image.organization_id == organization_id,
             Image.primary == True,
             Image.is_active == True,
-            Image.image_type == 'profile'
-        ).first()
+            Image.deleted == False,
+            Image.image_type.in_(('photo', 'profile'))
+        ).order_by(Image.created_at.desc()).first()
         
         return image
 
@@ -843,10 +924,18 @@ class VisitorService:
         """
         visitor = db.session.query(OrganizationVisitor).filter(
             OrganizationVisitor.organization_id == organization_id,
-            OrganizationVisitor.mobile_number == phone_number
+            OrganizationVisitor.phone == phone_number
         ).first()
         
         return visitor
+
+    @staticmethod
+    def get_visitor_history(organization_id, visitor_id, limit=50):
+        """Fetch visit history records for a specific visitor ID."""
+        return db.session.query(VisitorHistoryDetails).filter(
+            VisitorHistoryDetails.organization_id == organization_id,
+            VisitorHistoryDetails.visitor_id == visitor_id,
+        ).order_by(VisitorHistoryDetails.created_at.desc()).limit(limit).all()
 
     @staticmethod
     def get_visitor_with_history(organization_id, phone_number):
@@ -953,7 +1042,7 @@ class VisitorService:
         records = db.session.query(VisitorHistoryDetails, OrganizationVisitor).filter(
             VisitorHistoryDetails.organization_id == organization_id,
             VisitorHistoryDetails.visitor_id == OrganizationVisitor.id,
-            OrganizationVisitor.mobile_number == phone_number
+            OrganizationVisitor.phone == phone_number
         ).order_by(VisitorHistoryDetails.created_at.desc()).limit(limit).all()
         
         return records

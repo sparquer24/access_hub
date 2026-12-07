@@ -33,7 +33,7 @@ export const visitorService = {
       console.log('📊 Visitors list API response:', {
         status: response.status,
         success: response.data?.success,
-        visitorsLength: response.data?.data?.visitors?.length,
+        visitorsLength: response.data?.data?.items?.length ?? response.data?.data?.visitors?.length,
         pagination: response.data?.data?.pagination
       });
 

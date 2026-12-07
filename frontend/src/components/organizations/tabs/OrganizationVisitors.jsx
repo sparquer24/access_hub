@@ -4,12 +4,15 @@ import VisitorEntryForm from './VisitorEntryForm';
 import VisitorLogsList from './VisitorLogsList';
 import VisitorOverview from './VisitorOverview';
 import VisitorPreRegistration from './VisitorPreRegistration';
-import { Users, BarChart3, UserCheck, RefreshCw, MapPin, QrCode } from 'lucide-react';
+import VisitorDirectoryList from './VisitorDirectoryList';
+import VisitorEditModal from './VisitorEditModal';
+import { Users, UserRound, BarChart3, UserCheck, RefreshCw, MapPin, QrCode } from 'lucide-react';
 import { getOrgModules } from '../../../utils/modules';
 
 // Ids are URL segments (kept for old links); labels say what you can do there
 const VISITOR_TABS = [
   { id: 'activeVisitors', label: 'Inside Now', hint: 'Visitors who are currently on site', icon: Users },
+  { id: 'visitors', label: 'Visitors List', hint: 'All visitors, face status, and editing', icon: UserRound },
   { id: 'checkin', label: 'Check In a Visitor', hint: 'Register a guest who has just arrived', icon: UserCheck },
   { id: 'preRegistration', label: 'Expected Visitors', hint: 'Invite guests ahead of time and send them a pass', icon: QrCode },
   { id: 'floorLogs', label: 'Visit History', hint: 'Every visit, past and present', icon: MapPin },
@@ -25,9 +28,10 @@ const OrganizationVisitors = ({
 }) => {
   const [internalActiveSubTab, setInternalActiveSubTab] = useState('activeVisitors');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [editingVisitor, setEditingVisitor] = useState(null);
   const modules = getOrgModules(organization);
 
-  const visitorTabs = ['activeVisitors', 'preRegistration', 'floorLogs', 'overview', 'checkin'];
+  const visitorTabs = ['activeVisitors', 'visitors', 'preRegistration', 'floorLogs', 'overview', 'checkin'];
   const selectedSubTab = visitorTabs.includes(activeSubTab) ? activeSubTab : internalActiveSubTab;
 
   const setActiveSubTab = (subTabId) => {
@@ -106,6 +110,15 @@ const OrganizationVisitors = ({
             showTabs={false}
             modules={modules}
             onOpenEntryLog={onOpenEntryLog}
+            onEditVisitor={setEditingVisitor}
+          />
+        )}
+
+        {selectedSubTab === 'visitors' && (
+          <VisitorDirectoryList
+            organizationId={organizationId}
+            refreshTrigger={refreshTrigger}
+            onEditVisitor={setEditingVisitor}
           />
         )}
 
@@ -131,6 +144,14 @@ const OrganizationVisitors = ({
           />
         )}
       </div>
+
+      <VisitorEditModal
+        open={!!editingVisitor}
+        organizationId={organizationId}
+        visitor={editingVisitor}
+        onClose={() => setEditingVisitor(null)}
+        onSaved={() => setRefreshTrigger((prev) => prev + 1)}
+      />
     </div>
   );
 };

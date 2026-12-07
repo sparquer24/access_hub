@@ -20,13 +20,21 @@ from app.extensions import db  # noqa: E402
 from app.models import Employee  # noqa: E402
 
 QDRANT_URL = os.environ.get("QDRANT_URL", "http://qdrant:6333").rstrip("/")
-COLLECTION = os.environ.get("QDRANT_COLLECTION_AMS", "vector-embeddings_AMS-v2")
+COLLECTION = os.environ.get("QDRANT_COLLECTION", "vector-embeddings")
 
 
 def vector_count(employee_id):
     r = requests.post(
         f"{QDRANT_URL}/collections/{COLLECTION}/points/count",
-        json={"exact": True, "filter": {"must": [{"key": "employee_id", "match": {"value": employee_id}}]}},
+        json={
+            "exact": True,
+            "filter": {
+                "must": [
+                    {"key": "person_type", "match": {"value": "employee"}},
+                    {"key": "person_id", "match": {"value": employee_id}},
+                ]
+            },
+        },
         timeout=15,
     )
     r.raise_for_status()

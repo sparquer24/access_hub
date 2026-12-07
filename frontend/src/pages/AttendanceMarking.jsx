@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, RefreshCw, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import { attendanceAPI } from '../services/apiServices';
 import { useAuth } from '../contexts/AuthContext';
+import { openCamera, stopCamera as stopStream } from '../utils/camera';
 
 function AttendanceMarking() {
     const { user } = useAuth();
@@ -15,27 +16,40 @@ function AttendanceMarking() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    // The current stream, for stopping it on unmount: the unmount cleanup only sees the
+    // first render's `stream` state (null), so the camera used to stay on after leaving
+    const streamRef = useRef(null);
+    const leftRef = useRef(false);
+
     const stopCamera = useCallback(() => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            setStream(null);
-        }
-    }, [stream]);
+        stopStream(streamRef.current);
+        streamRef.current = null;
+        setStream(null);
+    }, []);
 
     useEffect(() => {
+        leftRef.current = false;
         startCamera();
-        return () => stopCamera();
-        // stopCamera depends on `stream`, which is set by startCamera itself; including it
-        // here would re-run this mount/unmount effect (and restart the camera) every time the
-        // stream changes. This effect is intentionally start-on-mount/stop-on-unmount only.
+        return () => {
+            leftRef.current = true;
+            stopCamera();
+        };
+        // Start on mount, stop on unmount only
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const startCamera = async () => {
         try {
-            const mediaStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user' }
+            stopCamera(); // "Start camera" again: never leave the previous stream running
+            const mediaStream = await openCamera({
+                // Without a size browsers open the webcam at 640x480; ask for HD when it has it
+                video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
             });
+            if (leftRef.current) {
+                stopStream(mediaStream); // the page was closed while the camera was starting
+                return;
+            }
+            streamRef.current = mediaStream;
             setStream(mediaStream);
             if (videoRef.current) {
                 videoRef.current.srcObject = mediaStream;

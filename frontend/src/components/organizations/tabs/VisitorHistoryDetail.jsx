@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { visitorService } from '../../../services/visitorService';
 import { useToast } from '../../../contexts/ToastContext';
-import { Clock, User, Building, MapPin, Phone, Mail, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
+import { Clock, Edit3, User, Building, MapPin, Phone, Mail, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
 import Loader from '../../common/Loader';
 import moment from 'moment';
 
-const VisitorHistoryDetail = ({ organizationId, visitorId, visitorName, onClose }) => {
+const VisitorHistoryDetail = ({ organizationId, visitorId, visitorName, onClose, onEdit }) => {
   const { error: showError } = useToast();
   const [history, setHistory] = useState(null);
   const [visitor, setVisitor] = useState(null);
@@ -300,6 +300,16 @@ const VisitorHistoryDetail = ({ organizationId, visitorId, visitorName, onClose 
 
       {/* Close Button */}
       <div className="flex justify-end gap-2 pt-4 border-t border-ink-200">
+        {typeof onEdit === 'function' && (
+          <button
+            type="button"
+            onClick={() => onEdit({ id: visitorId, visitor_id: visitorId, name: visitor?.name || visitorName })}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand-50 text-brand-700 rounded hover:bg-brand-100 transition-colors font-semibold"
+          >
+            <Edit3 className="w-4 h-4" />
+            Edit Visitor
+          </button>
+        )}
         <button
           onClick={onClose}
           className="px-4 py-2 bg-ink-200 text-ink-900 rounded hover:bg-ink-300 transition-colors"

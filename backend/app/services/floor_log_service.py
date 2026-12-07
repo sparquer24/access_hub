@@ -3,20 +3,37 @@ Unified floor log and unauthorized-entry alerts.
 
 Every movement on an organization's premises goes through here, whoever saw it:
 
-    camera  ──► employee  ──► floor log (authorized)            [+ attendance, done by the caller]
-            ──► visitor   ──► authorize_visitor()
+    camera  ──► employee  ──► access rules ──► floor log (+ alert on a violation)  [+ attendance, by the caller]
+            ──► former employee ──► floor log + alert
+            ──► visitor   ──► authorize_visitor() + access rules
                               ├─ authorized   ──► floor log
                               └─ unauthorized ──► floor log + alert
             ──► unknown   ──► floor log + alert
     reception / kiosk / pre-registration check-in & check-out ──► floor log
 
+The access rules (services/access_rules_service.py, ACCESS_RULES_PLAN.md) add zones,
+grants, visit zones and hours, the watchlist and the emergency override. A camera
+without a zone keeps the rules below unchanged.
+
 Which of these an organization gets depends on its modules (app/utils/modules.py)
 and on the camera's own switches:
 
-  * employees are never alerted on; a recognized employee is always authorized;
-  * unauthorized visitors and unrecognized people raise alerts only when the
-    organization has Visitor Management or Access Control, and only on cameras
-    with visitor tracking on (cameras without it ignore strangers entirely);
+  * employees are authorized unless the access rules say otherwise (blocklist,
+    restricted / no-entry zone without a grant, zone closed); without zones they
+    are never alerted on;
+  * alerts need Visitor Management or Access Control. Unrecognized people (and
+    spoofs) raise them at every camera, attendance and tracking alike;
+    unauthorized registered visitors on cameras with visitor tracking on or in a
+    zone; blocked / watched people wherever they are seen;
+  * a face shown on a photo or screen (the recognizer's liveness check) is a
+    'spoof' alert, kept apart from ordinary unknown people;
+  * repeat sightings at the same camera within the merge window are counted on
+    the open alert instead of raising a new one, unknown people included (their
+    floor log row merges with the alert; the row's photo is the latest face, the
+    alert's the first);
+  * a camera's `notification_enabled` off mutes its bell notifications only;
+  * a visitor who checked out is still let through for a short grace period
+    (VISITOR_CHECKOUT_GRACE_MINUTES) so walking out past the cameras isn't an alert;
   * attendance is the caller's job and only happens with Employee Management.
 
 Times are stored in UTC like visitor and LPR logs (see utils/org_time.py) and
@@ -41,6 +58,7 @@ from ..models import (
 )
 from ..utils import modules as mod
 from ..utils.org_time import org_zone, utc_to_org_local
+from .access_rules_service import AccessRulesService
 
 SNAPSHOT_ENTITY = 'floor_log'
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
@@ -57,6 +75,18 @@ REASON_LABELS = {
     'visit_expired': 'Visit ended or expired',
     'floor_not_allowed': 'Not allowed on this floor',
     'unregistered_person': 'Not registered',
+    'spoof_detected': 'Face shown on a photo or screen',
+    'recently_checked_out': 'Leaving after check-out',
+    'outside_visit_hours': 'Outside visit hours',
+    'zone_not_allowed': 'Zone not in the visit',
+    'zone_restricted': 'Restricted zone, no permission',
+    'zone_no_entry': 'No-entry zone',
+    'after_hours': 'Outside the zone\'s open hours',
+    'blocklisted': 'Blocked person',
+    'watchlisted': 'On the watchlist',
+    'former_employee': 'Former or deactivated employee',
+    'public_zone': 'Public area',
+    'emergency_override': 'Emergency override active',
     'reception_check_in': 'Checked in at reception',
     'reception_check_out': 'Checked out at reception',
     'kiosk_check_in': 'Checked in at kiosk',
@@ -70,6 +100,14 @@ def _merge_window():
         return max(0, int(os.getenv('FLOOR_LOG_MERGE_SECONDS', '120')))
     except ValueError:
         return 120
+
+
+def _checkout_grace():
+    """How long after checking out a visitor may still be seen leaving without an alert."""
+    try:
+        return timedelta(minutes=max(0, int(os.getenv('VISITOR_CHECKOUT_GRACE_MINUTES', '20'))))
+    except ValueError:
+        return timedelta(minutes=20)
 
 
 def _iso_utc(value):
@@ -157,10 +195,31 @@ def visible_person_types(modules):
 
 
 def alerts_enabled(organization_id, camera):
-    """Unauthorized people are alerted on only with VMS or Access Control, on cameras that track visitors."""
+    """Unauthorized visitors are alerted on only with VMS or Access Control, on cameras that track visitors."""
     if camera is not None and not camera.visitor_tracking_enabled:
         return False
     return mod.has_module(organization_id, mod.VISITOR_MANAGEMENT, mod.ACCESS_CONTROL)
+
+
+def unknown_alerts_enabled(organization_id, camera):
+    """
+    Unknown people and spoofs are alerted on at every camera, attendance and
+    tracking alike (whatever its visitor-tracking switch), with VMS or Access
+    Control (the modules that show alerts). UNKNOWN_ALERTS_ALL_CAMERAS=false
+    goes back to visitor-tracking cameras only.
+    """
+    if os.getenv('UNKNOWN_ALERTS_ALL_CAMERAS', 'true').lower() == 'false':
+        return alerts_enabled(organization_id, camera)
+    return mod.has_module(organization_id, mod.VISITOR_MANAGEMENT, mod.ACCESS_CONTROL)
+
+
+def alert_person_name(alert):
+    """Who an alert is about, for screens and notifications."""
+    if alert.visitor is not None:
+        return alert.visitor.name
+    if alert.employee is not None:
+        return alert.employee.full_name
+    return 'Spoof attempt' if alert.alert_type == 'spoof' else UNKNOWN_NAME
 
 
 class FloorLogService:
@@ -190,8 +249,9 @@ class FloorLogService:
         """
         (access_status, reason, visit) for a registered visitor seen by `camera`.
         Authorized only with a visit that is open right now (checked in and not
-        checked out, or pre-registered for today) and, away from the gates, only
-        on the floor / location the visit allows.
+        checked out, or pre-registered for today, or checked out within the
+        grace period so they can walk out) and, away from the gates, only on the
+        floor / location the visit allows.
         """
         today = utc_to_org_local(event_time_utc, visitor.organization_id).date()
         visits = (VisitorHistoryDetails.query
@@ -213,10 +273,25 @@ class FloorLogService:
                           and v.check_out_time is None and in_dates(v)), None)
             reason = 'pre_registered'
         if visit is None:
+            grace = _checkout_grace()
+            if grace:
+                # Checked out at reception moments ago and now walking out past the cameras.
+                # No upper bound: seen before the check-out was pressed means still checked in.
+                visit = next((v for v in visits if v.check_out_time is not None
+                              and v.check_out_time >= event_time_utc - grace), None)
+                reason = 'recently_checked_out'
+        if visit is None:
             latest = visits[0] if visits else None
             return 'unauthorized', ('visit_expired' if latest else 'no_active_visit'), latest
         if visit.to_date and visit.to_date < today:
             return 'unauthorized', 'visit_expired', visit
+        if not AccessRulesService.visit_hours_ok(visit, visitor.organization_id, event_time_utc):
+            return 'unauthorized', 'outside_visit_hours', visit
+        # A camera in an access zone: the zone decides, not the floor
+        zone_check = AccessRulesService.visitor_zone_check(visitor, visit, camera, event_time_utc)
+        if zone_check is not None:
+            allowed, zone_reason = zone_check
+            return ('authorized', reason, visit) if allowed else ('unauthorized', zone_reason, visit)
         if not FloorLogService._floor_allowed(visit, camera):
             return 'unauthorized', 'floor_not_allowed', visit
         return 'authorized', reason, visit
@@ -224,10 +299,15 @@ class FloorLogService:
     # ── writing ─────────────────────────────────────────────────────────────
 
     @staticmethod
-    def _store_snapshot(log, snapshot, camera):
+    def _store_snapshot(log, snapshot, camera, replace=False):
         size = _valid_jpeg_size(snapshot) if snapshot else None
         if not size:
             return
+        if replace:
+            current = Image.query.filter_by(entity_type=SNAPSHOT_ENTITY, entity_id=log.id, deleted=False).first()
+            if current is not None:
+                current.image_base64, current.file_size = snapshot, size
+                return
         db.session.add(Image(
             entity_type=SNAPSHOT_ENTITY,
             entity_id=log.id,
@@ -244,13 +324,16 @@ class FloorLogService:
     def record(*, organization_id, person_type, event_time, camera=None, employee=None,
                visitor=None, visit=None, access_status='authorized', reason=None,
                direction=None, source='camera', confidence=None, snapshot=None,
-               alert=None, presence_event=None, attendance_record=None,
+               alert=None, alert_created=True, presence_event=None, attendance_record=None,
                location_id=None, floor=None, building=None):
         """
         Add (or merge into) a floor log row; the caller commits.
         Returns (log, created). A known person seen again at the same camera, in
         the same direction and with the same decision within the merge window
-        updates that row; unknown people always get a new row.
+        updates that row. Unknown people (who can't be told apart) are merged only
+        along with their alert: a sighting counted on an open alert updates that
+        alert's latest row at this camera, whose photo becomes the latest face
+        (the alert keeps the first one).
         """
         if person_type not in PERSON_TYPES:
             raise ValueError(f"person_type must be one of {', '.join(PERSON_TYPES)}")
@@ -261,6 +344,21 @@ class FloorLogService:
         building = building or cam_building
 
         window = _merge_window()
+        if camera is not None and person_type == 'unknown' and alert is not None and not alert_created and window:
+            existing = (FloorLog.query
+                        .filter(FloorLog.alert_id == alert.id,
+                                FloorLog.camera_id == camera.id,
+                                FloorLog.last_seen_at >= event_time - timedelta(seconds=window))
+                        .order_by(FloorLog.last_seen_at.desc())
+                        .first())
+            if existing is not None:
+                existing.last_seen_at = max(existing.last_seen_at, event_time)
+                existing.first_seen_at = min(existing.first_seen_at, event_time)
+                existing.sighting_count = (existing.sighting_count or 1) + 1
+                if snapshot:
+                    FloorLogService._store_snapshot(existing, snapshot, camera, replace=True)
+                return existing, False
+
         if camera is not None and person_type != 'unknown' and window:
             query = FloorLog.query.filter(
                 FloorLog.organization_id == organization_id,
@@ -322,29 +420,40 @@ class FloorLogService:
         db.session.add(log)
         db.session.flush()
         # Employees' and alerted people's photos are already stored with the
-        # presence event / alert; keep our own copy only for the rest.
-        if snapshot and presence_event is None and alert is None:
+        # presence event / alert; keep our own copy only for the rest, and for a
+        # sighting counted on an earlier alert (its photo is someone else's moment).
+        if snapshot and presence_event is None and (alert is None or not alert_created):
             FloorLogService._store_snapshot(log, snapshot, camera)
         return log, True
 
     @staticmethod
     def raise_alert(*, organization_id, camera, visitor, alert_type, reason, event_time, snapshot,
-                    location_id=None, floor=None):
+                    location_id=None, floor=None, employee=None, severity=None):
         """
-        Add an unauthorized-entry alert (or count another sighting on the open
-        alert for the same visitor at the same camera); the caller commits.
-        Returns (alert, created).
+        Add an alert (or count another sighting on the open alert of the same type
+        for the same visitor / employee, or for unknown people, at the same
+        camera); the caller commits. Returns (alert, created).
+
+        Unknown people are merged too: one stranger standing in front of a camera
+        would otherwise raise a new alert every few seconds. Two strangers within
+        the window share one alert; each still has their own floor log row and photo.
         """
         cam_location, cam_floor, _ = _camera_place(camera)
         location_id = location_id or cam_location
         floor = floor or cam_floor
 
         window = _merge_window()
-        if visitor is not None and camera is not None and window:
+        if camera is not None and window:
+            if visitor is not None:
+                same_person = Alert.visitor_id == visitor.id
+            elif employee is not None:
+                same_person = Alert.employee_id == employee.id
+            else:
+                same_person = Alert.visitor_id.is_(None) & Alert.employee_id.is_(None)
             existing = (Alert.query
                         .options(load_only(Alert.id, Alert.sighting_count, Alert.last_seen_at, Alert.alert_time))
                         .filter(Alert.organization_id == organization_id,
-                                Alert.visitor_id == visitor.id,
+                                same_person,
                                 Alert.camera_id == camera.id,
                                 Alert.alert_type == alert_type,
                                 Alert.alert_status != 'handled',
@@ -362,6 +471,8 @@ class FloorLogService:
             id=str(uuid.uuid4()),
             organization_id=organization_id,
             visitor_id=visitor.id if visitor else None,
+            employee_id=employee.id if employee else None,
+            severity=severity,
             camera_id=camera.id if camera else None,
             location_id=location_id,
             floor=floor,
@@ -377,7 +488,8 @@ class FloorLogService:
         )
         db.session.add(alert)
         db.session.flush()
-        FloorLogService._legacy_visitor_alert(alert, camera)
+        if employee is None:  # visitor_alerts is about visitors and unknown people only
+            FloorLogService._legacy_visitor_alert(alert, camera)
         return alert, True
 
     @staticmethod
@@ -406,50 +518,106 @@ class FloorLogService:
     @staticmethod
     def employee_sighting(*, employee, camera, event_time, confidence=None, snapshot=None,
                           presence_event=None, attendance_record=None, direction=None):
-        """A recognized employee: always authorized, never alerted on. Caller commits."""
-        return FloorLogService.record(
-            organization_id=employee.organization_id, person_type='employee', event_time=event_time,
-            camera=camera, employee=employee, access_status='authorized', reason='employee',
-            direction=direction, confidence=confidence, snapshot=snapshot,
-            presence_event=presence_event, attendance_record=attendance_record,
-        )
-
-    @staticmethod
-    def visitor_sighting(*, visitor, camera, event_time, confidence=None, snapshot=None):
         """
-        A recognized visitor: decide authorized / unauthorized, log it, alert when
-        unauthorized. Caller commits. Returns (log, alert or None, alert_created).
+        A recognized employee. Authorized unless the access rules say otherwise
+        (blocklist, restricted / no-entry zone without a grant, zone closed); a
+        violation is logged and alerted with VMS or Access Control, and never
+        stops attendance (the caller's job). Caller commits.
+        Returns (log, alert or None, alert_created).
         """
-        status, reason, visit = FloorLogService.authorize_visitor(visitor, camera, event_time)
+        org_id = employee.organization_id
+        decision = AccessRulesService.decide_employee(employee, camera, event_time)
         alert, alert_created = None, False
-        if status == 'unauthorized' and alerts_enabled(visitor.organization_id, camera):
+        if decision.alert_type and mod.has_module(org_id, mod.VISITOR_MANAGEMENT, mod.ACCESS_CONTROL):
             alert, alert_created = FloorLogService.raise_alert(
-                organization_id=visitor.organization_id, camera=camera, visitor=visitor,
-                alert_type='unauthorized', reason=reason, event_time=event_time, snapshot=snapshot,
+                organization_id=org_id, camera=camera, visitor=None, employee=employee,
+                alert_type=decision.alert_type, reason=decision.reason, severity=decision.severity,
+                event_time=event_time, snapshot=snapshot,
             )
         log, _ = FloorLogService.record(
-            organization_id=visitor.organization_id, person_type='visitor', event_time=event_time,
-            camera=camera, visitor=visitor, visit=visit, access_status=status, reason=reason,
-            confidence=confidence, snapshot=snapshot, alert=alert,
+            organization_id=org_id, person_type='employee', event_time=event_time,
+            camera=camera, employee=employee, access_status=decision.access_status, reason=decision.reason,
+            direction=direction, confidence=confidence, snapshot=snapshot, alert=alert,
+            alert_created=alert_created, presence_event=presence_event, attendance_record=attendance_record,
         )
         return log, alert, alert_created
 
     @staticmethod
-    def unknown_sighting(*, organization_id, camera, event_time, snapshot=None, floor=None):
+    def former_employee_sighting(*, employee, camera, event_time, confidence=None, snapshot=None):
         """
-        Someone the cameras don't recognize. Ignored (None, None, False) when the
-        organization or camera doesn't do unauthorized-person detection.
+        A deactivated or deleted employee whose face is still recognized: no
+        attendance, an unauthorized floor log row and a critical alert (with VMS
+        or Access Control). Caller commits. Returns (log, alert or None, alert_created).
         """
-        if not alerts_enabled(organization_id, camera):
-            return None, None, False
-        alert, created = FloorLogService.raise_alert(
-            organization_id=organization_id, camera=camera, visitor=None, alert_type='unknown_visitor',
-            reason='unregistered_person', event_time=event_time, snapshot=snapshot, floor=floor,
+        org_id = employee.organization_id
+        alert, alert_created = None, False
+        if unknown_alerts_enabled(org_id, camera):
+            alert, alert_created = FloorLogService.raise_alert(
+                organization_id=org_id, camera=camera, visitor=None, employee=employee,
+                alert_type='former_employee', reason='former_employee', severity='critical',
+                event_time=event_time, snapshot=snapshot,
+            )
+        log, _ = FloorLogService.record(
+            organization_id=org_id, person_type='employee', event_time=event_time, camera=camera,
+            employee=employee, access_status='unauthorized', reason='former_employee',
+            confidence=confidence, snapshot=snapshot, alert=alert, alert_created=alert_created,
         )
+        return log, alert, alert_created
+
+    @staticmethod
+    def visitor_sighting(*, visitor, camera, event_time, confidence=None, snapshot=None):
+        """
+        A recognized visitor: decide authorized / unauthorized (visit, zone, hours,
+        watchlist), log it, alert on violations. Caller commits.
+        Returns (log, alert or None, alert_created).
+        """
+        org_id = visitor.organization_id
+        status, reason, visit = FloorLogService.authorize_visitor(visitor, camera, event_time)
+        decision = AccessRulesService.decide_visitor(visitor, camera, event_time, status, reason)
+        alert, alert_created = None, False
+        # Visitor rules alert on visitor-tracking cameras and on cameras in a zone;
+        # the blocklist and watchlist wherever the person is seen.
+        wanted = decision.alert_type and (
+            alerts_enabled(org_id, camera)
+            or (mod.has_module(org_id, mod.VISITOR_MANAGEMENT, mod.ACCESS_CONTROL)
+                and (decision.alert_type in ('blocklist', 'watchlist')
+                     or AccessRulesService.zone_for(camera) is not None)))
+        if wanted:
+            alert, alert_created = FloorLogService.raise_alert(
+                organization_id=org_id, camera=camera, visitor=visitor,
+                alert_type=decision.alert_type, reason=decision.reason, severity=decision.severity,
+                event_time=event_time, snapshot=snapshot,
+            )
+        log, _ = FloorLogService.record(
+            organization_id=org_id, person_type='visitor', event_time=event_time,
+            camera=camera, visitor=visitor, visit=visit, access_status=decision.access_status,
+            reason=decision.reason, confidence=confidence, snapshot=snapshot, alert=alert,
+            alert_created=alert_created,
+        )
+        return log, alert, alert_created
+
+    @staticmethod
+    def unknown_sighting(*, organization_id, camera, event_time, snapshot=None, floor=None, spoof=False):
+        """
+        Someone the cameras don't recognize, or (spoof=True) a face shown on a
+        photo or screen, at any camera. Ignored (None, None, False) when the
+        organization doesn't do unauthorized-person detection; only logged (no
+        alert) in a zone with unknown-person alerts turned off.
+        """
+        if not unknown_alerts_enabled(organization_id, camera):
+            return None, None, False
+        alert_type, reason = ('spoof', 'spoof_detected') if spoof else ('unknown_visitor', 'unregistered_person')
+        alert, created = None, False
+        if spoof or AccessRulesService.unknown_alert_wanted(camera):
+            alert, created = FloorLogService.raise_alert(
+                organization_id=organization_id, camera=camera, visitor=None, alert_type=alert_type,
+                reason=reason, event_time=event_time, snapshot=snapshot, floor=floor,
+                severity=AccessRulesService.unknown_severity(camera, spoof=spoof),
+            )
         log, _ = FloorLogService.record(
             organization_id=organization_id, person_type='unknown', event_time=event_time, camera=camera,
-            access_status='unauthorized', reason='unregistered_person', snapshot=snapshot, alert=alert,
-            floor=floor,
+            access_status='unauthorized', reason=reason, snapshot=snapshot, alert=alert,
+            alert_created=created, floor=floor,
         )
         return log, alert, created
 
@@ -482,6 +650,37 @@ class FloorLogService:
             current_app.logger.warning(f"[FLOOR_LOG] could not log visit {getattr(visit, 'id', '?')} {direction}: {e}")
             return None
 
+    @staticmethod
+    def employee_movement(employee, attendance_record, direction, source='manual',
+                          reason=None, event_time=None, camera_id=None):
+        """
+        An employee checked in (ENTRY) or out (EXIT) manually via the app/API.
+        Never raises: attendance check-in/out must not fail because of the log.
+        Caller commits.
+        """
+        try:
+            if employee is None:
+                return None
+            camera = Camera.query.filter_by(id=camera_id).first() if camera_id else None
+            log, _ = FloorLogService.record(
+                organization_id=employee.organization_id,
+                person_type='employee',
+                event_time=event_time or datetime.utcnow(),
+                camera=camera,
+                employee=employee,
+                access_status='authorized',
+                reason=reason or ('manual_check_in' if direction == 'ENTRY' else 'manual_check_out'),
+                direction=direction,
+                source=source,
+                attendance_record=attendance_record,
+            )
+            return log
+        except Exception as e:
+            current_app.logger.warning(
+                f"[FLOOR_LOG] could not log employee {getattr(employee, 'id', '?')} {direction}: {e}"
+            )
+            return None
+
     # ── realtime ────────────────────────────────────────────────────────────
 
     @staticmethod
@@ -502,7 +701,10 @@ class FloorLogService:
                     'id': alert.id,
                     'organization_id': alert.organization_id,
                     'visitor_id': alert.visitor_id,
-                    'visitor_name': alert.visitor.name if alert.visitor else UNKNOWN_NAME,
+                    'employee_id': alert.employee_id,
+                    'visitor_name': alert_person_name(alert),
+                    'person_type': 'visitor' if alert.visitor_id else 'employee' if alert.employee_id else 'unknown',
+                    'severity': alert.severity,
                     'alert_type': alert.alert_type,
                     'reason': alert.reason,
                     'reason_label': REASON_LABELS.get(alert.reason),
@@ -523,15 +725,22 @@ class FloorLogService:
 
     @staticmethod
     def notify_alert(alert):
-        """In-app bell notification for a new unauthorized-entry alert."""
+        """
+        In-app bell notification for a new unauthorized-entry alert, unless the
+        camera's notifications are off (the alert itself is still recorded and
+        shown on the Alerts tab).
+        """
         try:
             from .notification_service import NotificationService
             camera = alert.camera
+            if camera is not None and camera.notification_enabled is False:
+                return
             where = alert.floor or (alert.location.name if alert.location else None) or 'site'
-            name = alert.visitor.name if alert.visitor else UNKNOWN_NAME
+            name = alert_person_name(alert)
+            unknown = alert.alert_type == 'unknown_visitor'
             NotificationService.create_notification(
                 organization_id=alert.organization_id,
-                type='unknown_visitor' if alert.visitor_id is None else 'security_alert',
+                type='unknown_visitor' if unknown else 'security_alert',
                 title=f"Alert: {name} on {camera.name if camera else 'site camera'}",
                 message=f"{REASON_LABELS.get(alert.reason, 'Unauthorized')} — {where}, "
                         f"{utc_to_org_local(alert.alert_time, alert.organization_id).strftime('%H:%M:%S')}.",
@@ -543,6 +752,8 @@ class FloorLogService:
                     'location_id': alert.location_id,
                     'alert_type': alert.alert_type,
                     'reason': alert.reason,
+                    'severity': alert.severity,
+                    'employee_id': alert.employee_id,
                     'visitor_name': name,
                 },
             )

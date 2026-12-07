@@ -359,7 +359,7 @@ const EmployeeAnalytics = ({ organizationId }) => {
                         <p className="text-sm text-fg-subtle">Leave data is unavailable right now.</p>
                     ) : (
                         <>
-                            <dl className="grid grid-cols-3 gap-2 mb-4">
+                            <dl className="grid grid-cols-1 gap-2 mb-4 sm:grid-cols-3">
                                 {[
                                     ['Pending', leaveData.pending, leaveData.pending > 0 ? 'text-brand-600' : 'text-fg'],
                                     ['Approved this month', leaveData.approvedThisMonth, 'text-fg'],

@@ -8,7 +8,6 @@ import { API_BASE as BASE_URL } from "../config";
 // Re-export constants
 export const API_BASE = BASE_URL;
 export const API_BASE_URL = BASE_URL;
-
 export const profileAPI = {
   me: () => api.get('/api/me'),
 };

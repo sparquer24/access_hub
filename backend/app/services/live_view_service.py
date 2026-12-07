@@ -70,6 +70,10 @@ class LiveViewService:
         out = []
         for face in faces:
             item = {"box": face["box"], "status": face["status"], "event": face.get("event", False)}
+            if face.get("body_box"):
+                item["body_box"] = face["body_box"]
+            if face.get("track_id") is not None:
+                item["track_id"] = face["track_id"]
             if face["status"] == "known":
                 item["person_type"] = face.get("person_type")
                 if camera.overlay_show_names:

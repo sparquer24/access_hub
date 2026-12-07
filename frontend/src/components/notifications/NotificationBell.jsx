@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Bell, Clock, UserX, CheckCircle, XCircle, FileText, Check, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Bell, Clock, UserX, CheckCircle, XCircle, FileText, Check, RefreshCw, AlertTriangle, Video, VideoOff } from 'lucide-react';
 import moment from 'moment';
 import { notificationsService } from '../../services/notificationsService';
 import socketService from '../../services/socketService';
@@ -13,6 +13,18 @@ const getNotificationIcon = (type, title = '') => {
       return (
         <div className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
           <AlertTriangle className="w-4 h-4" />
+        </div>
+      );
+    case 'camera_offline':
+      return (
+        <div className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <VideoOff className="w-4 h-4" />
+        </div>
+      );
+    case 'camera_online':
+      return (
+        <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <Video className="w-4 h-4" />
         </div>
       );
     case 'late_arrival':

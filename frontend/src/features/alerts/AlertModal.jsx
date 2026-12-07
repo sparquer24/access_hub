@@ -1,5 +1,6 @@
 import React from 'react';
 import { X as LuX } from 'lucide-react';
+import SnapshotImage from '../../components/common/SnapshotImage';
 
 export default function AlertModal({ imageUrl, open, onClose }) {
   if (!open) return null;
@@ -8,7 +9,7 @@ export default function AlertModal({ imageUrl, open, onClose }) {
       <div className="alerts-modal" onClick={(e) => e.stopPropagation()}>
         <button className="alerts-modal-close" onClick={onClose}><LuX className="ah-icon" aria-hidden="true" /></button>
         {imageUrl ? (
-          <img src={imageUrl} alt="alert" className="alerts-modal-image" />
+          <SnapshotImage src={imageUrl} alt="Person seen by the camera" preview={false} className="alerts-modal-image" />
         ) : (
           <div className="alerts-no-image">No image available</div>
         )}

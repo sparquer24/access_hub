@@ -29,7 +29,7 @@ from ..services.live_view_service import LiveViewService
 from ..utils.exceptions import NotFoundError
 
 # How often the loop looks for a new frame (the pipeline publishes at most ~5 fps)
-POLL_SECONDS = 0.1
+POLL_SECONDS = 0.05
 IDLE_SECONDS = 0.5
 # Camera settings are reloaded this often, so overlay edits reach open viewers
 SETTINGS_REFRESH_SECONDS = 10

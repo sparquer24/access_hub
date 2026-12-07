@@ -47,6 +47,11 @@ const MANAGEMENT_FLAG_PRESETS = {
     visitor_tracking_enabled: false,
     people_logs_enabled: true,
   },
+  MIXED: {
+    attendance_enabled: true,
+    visitor_tracking_enabled: true,
+    people_logs_enabled: true,
+  },
 };
 
 const TYPE_LABELS = { CHECK_IN: 'Entry', CHECK_OUT: 'Exit', CCTV: 'CCTV' };
@@ -231,6 +236,9 @@ const OrganizationCameras = ({ organizationId, organization }) => {
     const explicitType = camera.management_type;
     if (explicitType && MANAGEMENT_FLAG_PRESETS[explicitType]) {
       return explicitType;
+    }
+    if (camera.attendance_enabled && camera.visitor_tracking_enabled && camera.people_logs_enabled) {
+      return 'MIXED';
     }
     if (camera.visitor_tracking_enabled) return 'VISITORS';
     if (camera.people_logs_enabled) return 'PEOPLE_LOGS';
@@ -860,6 +868,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
                     <Option value="ATTENDANCE">Employee attendance</Option>
                     <Option value="VISITORS">Visitors</Option>
                     <Option value="PEOPLE_LOGS">Entry log (everyone it sees)</Option>
+                    <Option value="MIXED">All modules (Attendance, Visitors &amp; Entry log)</Option>
                   </Select>
                 </Form.Item>
                 <Form.Item name="auto_check_out_hours" label="Check people out automatically after">
@@ -879,7 +888,12 @@ const OrganizationCameras = ({ organizationId, organization }) => {
                 <Form.Item name="require_manual_approval" label="Ask a person to approve each match" valuePropName="checked">
                   <Switch />
                 </Form.Item>
-                <Form.Item name="notification_enabled" label="Send notifications" valuePropName="checked">
+                <Form.Item
+                  name="notification_enabled"
+                  label="Send notifications"
+                  valuePropName="checked"
+                  extra="Bell alerts for unknown people, spoofs and unauthorized visitors seen here, and when this camera goes offline. Alerts are still recorded when off."
+                >
                   <Switch defaultChecked />
                 </Form.Item>
                 {editingCamera && (

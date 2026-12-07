@@ -213,7 +213,7 @@ class EmployeeService:
         # reactivated ones are re-enrolled from their stored photos.
         is_active = bool(employee.is_active)
         if was_active and not is_active:
-            face_index.on_employee_removed(employee.id)
+            face_index.on_employee_removed(employee.id, employee.organization_id)
         elif not was_active and is_active:
             face_index.on_employee_reactivated(employee.id)
 
@@ -223,6 +223,7 @@ class EmployeeService:
     def delete_employee(employee_id, soft_delete=True):
         """Delete an employee (soft delete by default)"""
         employee = EmployeeService.get_employee(employee_id)
+        org_id = employee.organization_id if employee else None
 
         if soft_delete:
             # Soft delete
@@ -235,7 +236,7 @@ class EmployeeService:
             db.session.commit()
 
         # Stop the cameras recognizing this person
-        face_index.on_employee_removed(employee_id)
+        face_index.on_employee_removed(employee_id, org_id)
 
         return True
     

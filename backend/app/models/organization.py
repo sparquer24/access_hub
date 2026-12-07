@@ -17,6 +17,7 @@ class Organization(db.Model):
     address = db.Column(db.Text)
     contact_email = db.Column(db.String(120))
     contact_phone = db.Column(db.String(32))
+    website = db.Column(db.String(255))
     
     # Subscription management
     subscription_tier = db.Column(
@@ -85,6 +86,7 @@ class Organization(db.Model):
             "address": self.address,
             "contact_email": self.contact_email,
             "contact_phone": self.contact_phone,
+            "website": self.website,
             "organization_type": self.organization_type,
             "timezone": self.timezone,
             "working_hours": self.working_hours,

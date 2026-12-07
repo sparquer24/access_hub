@@ -32,6 +32,7 @@ const directStreamKind = (url) => {
 
 const faceLabel = (face, show) => {
   let label = face.status === 'known' ? (show.names && face.name) || 'Known' : STATUS_LABELS[face.status] || 'Unknown';
+  if (face.track_id != null) label += ` #${face.track_id}`;
   if (show.scores && face.score != null) label += ` ${(face.score * 100).toFixed(0)}%`;
   return label;
 };
@@ -86,6 +87,16 @@ const CameraLiveView = ({ camera, open, onClose }) => {
     facesRef.current.forEach((face) => {
       const [x1, y1, x2, y2] = face.box;
       const color = COLORS[face.status] || COLORS.unknown;
+      if (Array.isArray(face.body_box) && face.body_box.length === 4) {
+        const [bx1, by1, bx2, by2] = face.body_box;
+        ctx.save();
+        ctx.lineWidth = 1.5 * scale;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.7;
+        ctx.setLineDash([6 * scale, 4 * scale]);
+        ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+        ctx.restore();
+      }
       ctx.lineWidth = (face.event ? 3 : 2) * scale;
       ctx.strokeStyle = color;
       ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
@@ -264,7 +275,7 @@ const CameraLiveView = ({ camera, open, onClose }) => {
   // Pushed frames carry their age when sent, so keep counting while none arrive
   useEffect(() => {
     if (!open || mode !== 'recognition') return undefined;
-    const id = setInterval(() => setClock(Date.now()), 1000);
+    const id = setInterval(() => setClock(Date.now()), 250);
     return () => clearInterval(id);
   }, [open, mode]);
 

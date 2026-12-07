@@ -169,7 +169,7 @@ html {
 
   /* Segmented control (sub-tabs, period toggles) */
   .ah-segmented {
-    @apply inline-flex items-center gap-1 rounded-xl bg-ink-100 p-1;
+    @apply inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink-100 p-1 no-scrollbar;
   }
   .ah-segment {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-[13px] font-semibold transition-all duration-150;
@@ -497,8 +497,11 @@ html {
 @media (min-width: 1024px) { .ah-scroll { --ah-sticky-top: 4.6rem; } }
 .ah-sticky-head { overflow: visible; }
 .ah-sticky-head thead { position: static !important; }
+/* position needs !important: Ant Design's `.ant-table-wrapper .ant-table-thead > tr > th`
+   is more specific and sets position:relative. With relative, `top` pushes the heading
+   down by the offset and draws it over the rows (on a short table, at its bottom). */
 .ah-sticky-head thead th {
-  position: sticky;
+  position: sticky !important;
   top: var(--ah-sticky-top, 4.6rem);
   z-index: 10;
   background-color: rgb(var(--ah-surface-muted));
@@ -506,6 +509,9 @@ html {
 }
 .ah-sticky-head thead th:first-child { border-top-left-radius: 1rem; }
 .ah-sticky-head thead th:last-child { border-top-right-radius: 1rem; }
+
+/* SnapshotImage: a picture smaller than its box is centred instead of stretched */
+.ah-snapshot { display: flex !important; align-items: center; justify-content: center; }
 
 /* 6. Dark mode -------------------------------------------------------------
    New components use semantic tokens and need nothing here. These rules
@@ -627,4 +633,29 @@ html {
   height: 1em;
   vertical-align: -0.125em;
   flex-shrink: 0;
+}
+
+/* Mobile-friendly Ant Design Modals, Drawers, Tables & DatePickers */
+@media (max-width: 639px) {
+  .ant-modal {
+    max-width: calc(100vw - 16px) !important;
+    margin: 8px auto !important;
+  }
+  .ant-modal .ant-modal-content {
+    padding: 16px !important;
+  }
+  .ant-drawer .ant-drawer-content-wrapper {
+    max-width: 100vw !important;
+  }
+  .ant-drawer .ant-drawer-header,
+  .ant-drawer .ant-drawer-body {
+    padding: 16px !important;
+  }
+  .ant-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .ant-picker-dropdown {
+    max-width: calc(100vw - 16px) !important;
+  }
 }

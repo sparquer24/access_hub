@@ -26,6 +26,11 @@ from .alerts import Alert
 from .floor_log import FloorLog
 from .holiday import Holiday
 from .notification import Notification
+from .event import (
+    EventCategory, Event, EventRegistrationType, EventRegistration,
+    EventParticipant, EventCheckin,
+)
+from .access import AccessZone, AccessGrant, AccessWatchlist, visit_allowed_zones
 
 __all__ = [
     "Organization",
@@ -54,6 +59,16 @@ __all__ = [
     "FloorLog",
     "Holiday",
     "Notification",
+    "EventCategory",
+    "Event",
+    "EventRegistrationType",
+    "EventRegistration",
+    "EventParticipant",
+    "EventCheckin",
+    "AccessZone",
+    "AccessGrant",
+    "AccessWatchlist",
+    "visit_allowed_zones",
 ]
 
 # Backwards-compat: some older code and migrations expect legacy models

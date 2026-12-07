@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Check, ScanFace, Video, UserPlus, BarChart3,
   Building2, Lock, BellRing, Car, ShieldCheck, Heart, GraduationCap,
   Factory, Menu, X, Plus, Quote, Users,
-  Store, Landmark,
+  Store, Landmark, CalendarDays, Ticket,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import BrandLogo from '../brand/BrandMark';
@@ -12,6 +12,8 @@ import ProductPreview from './ProductPreview';
 import { getDashboardRoute } from '../../utils/dashboardRoute';
 import DemoSection from './DemoSection';
 import Reveal from './Reveal';
+import PublicEventCard from '../events/PublicEventCard';
+import { publicEventsService } from '../../services/eventsService';
 
 // Fixed product facts. The old band pulled live counts from an
 // authenticated endpoint, so anonymous visitors only ever saw zeros.
@@ -26,6 +28,58 @@ const ProofPoint = ({ icon: Icon, value, label }) => (
     </span>
   </div>
 );
+
+// Live upcoming public events, with a way into the events page. The band
+// shows even when there are no events yet, so the entry point is always there.
+const UpcomingEvents = () => {
+  const [events, setEvents] = useState(null);
+  useEffect(() => {
+    publicEventsService.list({ per_page: 3 }).then((res) => setEvents(res.data || [])).catch(() => setEvents([]));
+  }, []);
+  return (
+    <section id="events" className="pt-24 sm:pt-28 scroll-mt-16" aria-labelledby="upcoming-events-heading">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="ah-band rounded-3xl px-5 py-8 sm:px-10 sm:py-10">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/75">Events</p>
+              <h2 id="upcoming-events-heading" className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
+                Going to an event? Register here.
+              </h2>
+              <p className="mt-3 text-white/80 text-base sm:text-lg">
+                Find an upcoming event, register yourself, your group or your company, and get one QR pass for the entrance.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link to="/events" className="ah-btn ah-btn-lg w-full sm:w-auto bg-white text-ink-900 hover:bg-white shadow-xl group">
+                <Ticket className="w-4 h-4" /> Browse all events
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link to="/login" className="ah-btn ah-btn-lg ah-btn-outline-light w-full sm:w-auto">
+                Organise an event
+              </Link>
+            </div>
+          </div>
+          {events === null && (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => <div key={i} className="h-48 rounded-2xl bg-white/10 animate-pulse" />)}
+            </div>
+          )}
+          {events?.length > 0 && (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {events.map((e) => <PublicEventCard key={e.slug} event={e} />)}
+            </div>
+          )}
+          {events?.length === 0 && (
+            <p className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm text-white/85">
+              <CalendarDays className="w-4 h-4" /> No public events are open right now. Check back soon.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const NAV_LINKS = [
   { label: 'Modules', href: '#modules' },
@@ -86,6 +140,19 @@ const MODULES = [
       'Block-list hits raise a live alert; exits and overstays are tracked',
     ],
     extras: ['Printable gate passes', 'VIP allow list', 'Plate search & register'],
+  },
+  {
+    id: 'events',
+    icon: CalendarDays,
+    name: 'Events',
+    tagline: 'Registration and QR check-in',
+    steps: [
+      'Create an event with places for individuals, groups and companies',
+      'Share the link; people register themselves or you add them',
+      'Everyone gets one QR pass; the gate ticks off who has arrived',
+    ],
+    extras: ['Approval per registration type', 'Duplicate warnings', 'Excel export'],
+    link: { to: '/events', label: 'Browse upcoming events' },
   },
 ];
 
@@ -244,12 +311,15 @@ const LandingPage = () => {
             <BrandLogo size="md" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="px-3.5 h-9 inline-flex items-center rounded-lg text-sm font-medium text-ink-600 hover:text-ink-900 hover:bg-ink-100/70 transition-colors">
                 {link.label}
               </a>
             ))}
+            <Link to="/events" className="px-3.5 h-9 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-brand-700 hover:bg-brand-50 transition-colors">
+              <CalendarDays className="w-4 h-4" /> Events
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -261,7 +331,7 @@ const LandingPage = () => {
             </Link>
             <button
               type="button"
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-ink-600 hover:bg-ink-100"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-ink-600 hover:bg-ink-100"
               onClick={() => setNavOpen((v) => !v)}
               aria-label="Toggle navigation"
               aria-expanded={navOpen}
@@ -272,12 +342,15 @@ const LandingPage = () => {
         </div>
 
         {navOpen && (
-          <nav className="md:hidden border-t border-ink-200/70 px-4 py-3 space-y-1 animate-fadeIn" aria-label="Mobile">
+          <nav className="lg:hidden border-t border-ink-200/70 px-4 py-3 space-y-1 animate-fadeIn" aria-label="Mobile">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setNavOpen(false)} className="flex items-center h-10 px-3 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">
                 {link.label}
               </a>
             ))}
+            <Link to="/events" className="flex items-center gap-2 h-10 px-3 rounded-xl text-sm font-semibold text-brand-700 hover:bg-brand-50">
+              <CalendarDays className="w-4 h-4" /> Events
+            </Link>
             {!isAuthenticated && (
               <Link to="/login" className="flex items-center h-10 px-3 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">Sign in</Link>
             )}
@@ -297,7 +370,7 @@ const LandingPage = () => {
           <div className="max-w-3xl mx-auto text-center">
             <div className="animate-fadeInUp inline-flex items-center gap-2 h-8 pl-1.5 pr-3.5 rounded-full bg-white border border-ink-200 shadow-sm text-xs font-semibold text-ink-700">
               <span className="inline-flex items-center h-5 px-2 rounded-full bg-aurora text-white text-[11px] uppercase tracking-wider">AI</span>
-              Attendance · Visitors · Vehicles
+              Attendance · Visitors · Vehicles · Events
             </div>
 
             <h1 className="animate-fadeInUp [animation-delay:80ms] mt-7 font-display text-[40px] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-ink-900">
@@ -354,11 +427,11 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Modules"
-            title="Three modules, one platform"
-            description="Use one module or all three. They share the same sites, cameras, roles and reports — so people, visitors and vehicles are managed in one place."
+            title="Four modules, one platform"
+            description="Use one module or all four. They share the same sites, roles and reports — so people, visitors, vehicles and events are managed in one place."
           />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {MODULES.map(({ id, icon: Icon, name, tagline, steps, extras }, i) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            {MODULES.map(({ id, icon: Icon, name, tagline, steps, extras, link }, i) => (
               <Reveal key={id} delay={i * 90} className="flex flex-col rounded-2xl border border-ink-200 bg-white p-6 sm:p-7">
                 <div className="flex items-center gap-3">
                   <span className="w-11 h-11 rounded-xl bg-aurora text-white shadow-aurora flex items-center justify-center shrink-0">
@@ -386,11 +459,18 @@ const LandingPage = () => {
                     </li>
                   ))}
                 </ul>
+                {link && (
+                  <Link to={link.to} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 group">
+                    {link.label} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                )}
               </Reveal>
             ))}
           </div>
         </div>
       </section>
+
+      <UpcomingEvents />
 
       {/* ── Platform (features) ───────────────────────────────────── */}
       <section id="platform" className="py-24 sm:py-28 scroll-mt-16">
@@ -686,6 +766,7 @@ const LandingPage = () => {
               {NAV_LINKS.map((link) => (
                 <li key={link.href}><a href={link.href} className="text-ink-600 hover:text-brand-600 transition-colors">{link.label}</a></li>
               ))}
+              <li><Link to="/events" className="text-ink-600 hover:text-brand-600 transition-colors">Upcoming events</Link></li>
             </ul>
           </div>
           <div>

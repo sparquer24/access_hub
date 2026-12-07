@@ -12,6 +12,7 @@ the others:
     access_control       Access Control: unauthorized-person alerts, floor logs
                          for everyone, on-site roster
     lpr_integration      License Plate Recognition: vehicle register, lists
+    event_management     Event Management: events, registrations, QR check-in
 
 Shared building blocks are not modules: the employee directory (people whose
 faces are authorized), locations, cameras and the floor log are used by
@@ -27,14 +28,16 @@ EMPLOYEE_ATTENDANCE = 'employee_attendance'
 VISITOR_MANAGEMENT = 'visitor_management'
 ACCESS_CONTROL = 'access_control'
 LPR = 'lpr_integration'
+EVENT_MANAGEMENT = 'event_management'
 
-MODULES = (EMPLOYEE_ATTENDANCE, VISITOR_MANAGEMENT, ACCESS_CONTROL, LPR)
+MODULES = (EMPLOYEE_ATTENDANCE, VISITOR_MANAGEMENT, ACCESS_CONTROL, LPR, EVENT_MANAGEMENT)
 
 MODULE_LABELS = {
     EMPLOYEE_ATTENDANCE: 'Employee Management',
     VISITOR_MANAGEMENT: 'Visitor Management',
     ACCESS_CONTROL: 'Access Control',
     LPR: 'License Plate Recognition',
+    EVENT_MANAGEMENT: 'Event Management',
 }
 
 # A missing key keeps what the web app has always shown: attendance on unless it
@@ -44,7 +47,12 @@ _MISSING_KEY_DEFAULT = {
     VISITOR_MANAGEMENT: False,
     ACCESS_CONTROL: False,
     LPR: False,
+    EVENT_MANAGEMENT: False,
 }
+
+# Modules added after module selection existed: never switched on by the
+# "never configured -> everything on" fallback below.
+_EXPLICIT_ONLY = (EVENT_MANAGEMENT,)
 
 
 def modules_from_features(enabled_features):
@@ -53,7 +61,7 @@ def modules_from_features(enabled_features):
     if not features:
         # Never configured (created before module selection existed): keep
         # everything working rather than silently switching modules off.
-        return {key: True for key in MODULES}
+        return {key: key not in _EXPLICIT_ONLY for key in MODULES}
     return {key: bool(features.get(key, _MISSING_KEY_DEFAULT[key])) for key in MODULES}
 
 

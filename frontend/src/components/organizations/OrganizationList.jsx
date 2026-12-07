@@ -312,18 +312,18 @@ const OrganizationList = ({ showCreateButton = true, basePath = '/super-admin/or
                   </div>
 
                   {/* Quick Stats */}
-                  <div className="grid grid-cols-3 gap-3 mb-4 p-3 rounded-xl bg-surface-muted border border-line">
-                    <div className="text-center">
-                      <p className="font-display text-xl font-bold text-brand-600">{org.cameras_count || 0}</p>
-                      <p className="text-[11px] text-fg-subtle uppercase tracking-wide">Cameras</p>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 p-2.5 sm:p-3 rounded-xl bg-surface-muted border border-line">
+                    <div className="min-w-0 text-center">
+                      <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.cameras_count || 0}</p>
+                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Cameras</p>
                     </div>
-                    <div className="text-center border-x border-line">
-                      <p className="font-display text-xl font-bold text-brand-600">{org.locations_count || 0}</p>
-                      <p className="text-[11px] text-fg-subtle uppercase tracking-wide">Locations</p>
+                    <div className="min-w-0 text-center border-x border-line px-1">
+                      <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.locations_count || 0}</p>
+                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Locations</p>
                     </div>
-                    <div className="text-center">
-                      <p className="font-display text-xl font-bold text-brand-600">{org.employees_count || 0}</p>
-                      <p className="text-[11px] text-fg-subtle uppercase tracking-wide">Employees</p>
+                    <div className="min-w-0 text-center">
+                      <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.employees_count || 0}</p>
+                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Employees</p>
                     </div>
                   </div>
 

@@ -3,30 +3,49 @@ Startup security settings: allowed browser origins (CORS) and a check that
 secrets are not weak. Values are never logged, only their names.
 """
 import os
+import re
 from urllib.parse import urlparse
 
-# Browser origins allowed when CORS_ORIGINS is not set: local development only.
-DEV_ORIGINS = [
-    "http://localhost",
-    "https://localhost",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-]
+# Always allowed: localhost, 127.0.0.1 and private LAN addresses
+# (10.x, 172.16-31.x, 192.168.x), http or https, on ANY port.
+LOCAL_ORIGIN_PATTERN = (
+    r"^https?://("
+    r"localhost|127\.0\.0\.1|"
+    r"10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+    r"192\.168\.\d{1,3}\.\d{1,3}|"
+    r"172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}"
+    r")(:\d+)?$"
+)
+_LOCAL_ORIGIN_RE = re.compile(LOCAL_ORIGIN_PATTERN)
 MIN_SECRET_LENGTH = 32
+
+
+def _configured_origins():
+    raw = os.getenv("CORS_ORIGINS", "").strip()
+    return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
 
 
 def allowed_origins():
     """
+    Origins for flask-cors: local/LAN hosts on any port, plus any listed in
     CORS_ORIGINS="https://app.example.com,https://admin.example.com".
-    Was "*" with credentials, which let any website call the API from a
-    signed-in user's browser. CORS_ORIGINS="*" restores that explicitly.
+    CORS_ORIGINS="*" allows every website (not recommended with credentials).
     """
-    raw = os.getenv("CORS_ORIGINS", "").strip()
-    if raw == "*":
+    configured = _configured_origins()
+    if "*" in configured:
         return "*"
-    if raw:
-        return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
-    return DEV_ORIGINS
+    return configured + [LOCAL_ORIGIN_PATTERN]
+
+
+def is_origin_allowed(origin):
+    """Same rule as allowed_origins(), as a check for Socket.IO."""
+    if not origin:
+        return True  # non-browser clients send no Origin header
+    configured = _configured_origins()
+    if "*" in configured:
+        return True
+    origin = origin.rstrip("/")
+    return origin in configured or bool(_LOCAL_ORIGIN_RE.match(origin))
 
 
 def weak_secrets():

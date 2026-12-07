@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { LogOut, Users, MapPin } from 'lucide-react';
+import { Edit3, LogOut, Users, MapPin } from 'lucide-react';
 import { Modal } from 'antd';
 import { visitorService } from '../../../services/visitorService';
 import { socketService } from '../../../services/socketService';
@@ -17,7 +17,7 @@ import useStickyTableHead from '../../common/useStickyTableHead';
  * Visitor Management lists: currently checked-in visitors, and the floor log
  * (the unified log of employees, visitors and unrecognised people — see FloorLogs).
  */
-const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'logs', showTabs = true, modules, onOpenEntryLog }) => {
+const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'logs', showTabs = true, modules, onOpenEntryLog, onEditVisitor }) => {
   const { success, error: showError } = useToast();
   const [activeVisitors, setActiveVisitors] = useState([]);
   const { page, setPage, pageSize, setPageSize, total: visitorTotal, offset, pageItems: pagedVisitors } = usePagination(activeVisitors, { initialPageSize: 25 });
@@ -175,26 +175,39 @@ const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'log
                       </td>
                       <td className="px-4 py-4 text-sm text-ink-700">{formatDateTime(visitor.check_in_time)}</td>
                       <td className="px-4 py-4 text-sm text-ink-700">{visitor.host_name || '—'}</td>
-                      <td className="px-4 py-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleCheckout(visitor)}
-                          disabled={checkingOutId === (visitor.history_id || visitor.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all text-xs font-semibold disabled:opacity-50"
-                          title="Check Out"
-                        >
-                          {checkingOutId === (visitor.history_id || visitor.id) ? (
-                            <>
-                              <span className="inline-block w-3.5 h-3.5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-                              ...
-                            </>
-                          ) : (
-                            <>
-                              <LogOut className="w-4 h-4" />
-                              Check Out
-                            </>
+                      <td className="px-4 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          {typeof onEditVisitor === 'function' && (visitor.visitor_id || visitor.id) && (
+                            <button
+                              type="button"
+                              onClick={() => onEditVisitor(visitor)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-brand-50 text-brand-700 rounded-lg hover:bg-brand-100 transition-all text-xs font-semibold"
+                              title="Edit visitor & face angles"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              Edit
+                            </button>
                           )}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCheckout(visitor)}
+                            disabled={checkingOutId === (visitor.history_id || visitor.id)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all text-xs font-semibold disabled:opacity-50"
+                            title="Check Out"
+                          >
+                            {checkingOutId === (visitor.history_id || visitor.id) ? (
+                              <>
+                                <span className="inline-block w-3.5 h-3.5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                                ...
+                              </>
+                            ) : (
+                              <>
+                                <LogOut className="w-4 h-4" />
+                                Check Out
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -234,6 +247,14 @@ const VisitorLogsList = ({ organizationId, refreshTrigger, selectedTabKey = 'log
             visitorId={historyVisitor.id}
             visitorName={historyVisitor.name}
             onClose={() => setHistoryVisitor(null)}
+            onEdit={
+              typeof onEditVisitor === 'function'
+                ? (v) => {
+                    setHistoryVisitor(null);
+                    onEditVisitor(v);
+                  }
+                : undefined
+            }
           />
         )}
       </Modal>

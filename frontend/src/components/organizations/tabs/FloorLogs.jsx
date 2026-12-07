@@ -18,6 +18,7 @@ import Loader from '../../common/Loader';
 import { visiblePersonTypes } from '../../../utils/modules';
 import PaginationBar from '../../common/PaginationBar';
 import useStickyTableHead from '../../common/useStickyTableHead';
+import SnapshotImage from '../../common/SnapshotImage';
 
 const TYPE_META = {
   employee: { label: 'Employee', plural: 'Employees', icon: Users, badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
@@ -31,7 +32,7 @@ const DIRECTION_META = {
   SEEN: { label: 'Seen inside', icon: Eye, className: 'text-ink-600' },
 };
 
-const SOURCE_LABELS = { reception: 'Reception', kiosk: 'Kiosk', pre_registration: 'Pass' };
+const SOURCE_LABELS = { reception: 'Reception', kiosk: 'Kiosk', pre_registration: 'Pass', manual: 'Manual' };
 
 const PRESETS = [
   { value: 'today', label: 'Today' },
@@ -425,7 +426,8 @@ const FloorLogs = ({
         {photo.loading ? (
           <div className="py-10 flex justify-center"><Loader size="medium" /></div>
         ) : photo.src ? (
-          <img src={photo.src} alt={photo.log?.name || 'Person seen by the camera'} className="w-full h-auto rounded-lg" />
+          <SnapshotImage src={photo.src} alt={photo.log?.name || 'Person seen by the camera'} preview={false}
+            className="rounded-lg overflow-hidden bg-ink-50" />
         ) : (
           <p className="py-8 text-center text-ink-500">No photo for this entry.</p>
         )}

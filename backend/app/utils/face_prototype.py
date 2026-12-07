@@ -8,9 +8,9 @@ Shared enrollment pipeline: one photo -> one 512-D prototype embedding.
   4. Drop outlier embeddings and average the rest, weighted by image quality.
 
 Used by both AMS (employee) and VMS (visitor) enrollment. A person can be enrolled
-from several photos (e.g. frontal, slightly left, slightly right): each photo becomes
-its own vector, and live matching takes the closest one, which helps a lot for
-faces seen at an angle.
+from several photos (straight, turned left and right, chin up and down): each photo
+becomes its own vector, and live matching takes the closest one, which helps a lot
+for faces seen at an angle. check_photo() lets the app verify each angle as it is taken.
 """
 import base64
 import io
@@ -22,11 +22,13 @@ import numpy as np
 import requests
 from PIL import Image
 
+from app.utils import face_pose
 from app.utils.arcface import FaceEmbedder
 from app.utils.detector import ObjectDetector
 from app.utils.face_align import FaceAligner
 
 _lock = threading.Lock()
+_detect_lock = threading.Lock()
 _detector = None
 _embedder = None
 _aligner = None
@@ -62,20 +64,20 @@ def l2_normalize(x, eps=1e-12):
 
 # Gentle, identity-preserving augmentations of the aligned face. The small
 # shift/scale/rotate also simulates the landmark jitter seen on live cameras.
-AUGMENTOR = A.Compose(
-    [
-        A.HorizontalFlip(p=0.5),
-        A.RandomBrightnessContrast(brightness_limit=0.20, contrast_limit=0.20, p=0.7),
-        A.ShiftScaleRotate(
-            shift_limit=0.02,
-            scale_limit=0.05,
-            rotate_limit=8,
-            border_mode=cv2.BORDER_REFLECT_101,
-            p=0.5,
-        ),
-    ],
-    p=1.0,
-)
+_GENTLE = [
+    A.RandomBrightnessContrast(brightness_limit=0.20, contrast_limit=0.20, p=0.7),
+    A.ShiftScaleRotate(
+        shift_limit=0.02,
+        scale_limit=0.05,
+        rotate_limit=8,
+        border_mode=cv2.BORDER_REFLECT_101,
+        p=0.5,
+    ),
+]
+AUGMENTOR = A.Compose([A.HorizontalFlip(p=0.5)] + _GENTLE, p=1.0)
+# For a turned face: a mirrored copy would be the opposite angle, and averaging the
+# two would blur away the angle this photo was taken to add
+AUGMENTOR_TURNED = A.Compose(list(_GENTLE), p=1.0)
 
 
 def _robust_minmax(x):
@@ -85,27 +87,86 @@ def _robust_minmax(x):
     return np.clip((x - lo) / (hi - lo), 0, 1)
 
 
+def _main_face(frame_bgr):
+    """
+    (aligned 112x112 face, landmarks, box, all boxes) of the largest face. box and all
+    boxes are (x1, y1, x2, y2) in pixels; aligned and landmarks are None when the face has
+    no usable landmarks, and everything is None / [] when there is no face.
+    """
+    detector, _, aligner = _models()
+    # Photo checks run on request threads next to background enrollments; the YOLO
+    # predictor isn't safe to call from several threads at once
+    with _detect_lock:
+        boxes = [
+            (xc - w / 2, yc - h / 2, xc + w / 2, yc + h / 2)
+            for xc, yc, w, h in (b for b in detector.detect(frame_bgr) if b and len(b) == 4)
+        ]
+        if not boxes:
+            return None, None, None, []
+        # Largest face = the person being enrolled, not someone in the background
+        box = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+        aligned, landmarks = aligner.align_with_landmarks(frame_bgr, box)
+    return aligned, landmarks, box, boxes
+
+
+# Another face at least this share of the main face's height is a second person near
+# the camera. Smaller ones are far in the background: the largest face is the one
+# enrolled, and the app crops the photo to it (passport framing), so they don't matter.
+NEAR_FACE_RATIO = 0.5
+
+
+def check_photo(frame_rgb):
+    """
+    Is this a usable enrollment photo, and how is the head posed? For checking each
+    angle while it is taken. Returns {usable, faces, yaw, pitch, eye_distance, sharpness,
+    issue, message, box}; yaw/pitch are compared with the straight photo by the app.
+    faces counts the faces near the camera (see NEAR_FACE_RATIO). box is the enrolled face
+    as [x1, y1, x2, y2] fractions of the photo's width and height, for cropping the photo
+    to it; None when there is no face.
+    """
+    aligned, landmarks, box, boxes = _main_face(cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR))
+    faces, box_out = 0, None
+    if box is not None:
+        height, width = frame_rgb.shape[:2]
+        main_h = box[3] - box[1]
+        faces = sum(1 for b in boxes if (b[3] - b[1]) >= NEAR_FACE_RATIO * main_h)
+        box_out = [
+            round(min(max(box[0] / width, 0.0), 1.0), 4),
+            round(min(max(box[1] / height, 0.0), 1.0), 4),
+            round(min(max(box[2] / width, 0.0), 1.0), 4),
+            round(min(max(box[3] / height, 0.0), 1.0), 4),
+        ]
+    if faces == 0 or aligned is None:
+        issue = "no_face" if faces == 0 else "no_landmarks"
+        return {"usable": False, "faces": faces, "yaw": None, "pitch": None, "eye_distance": None,
+                "sharpness": None, "issue": issue, "message": face_pose.MESSAGES[issue], "box": box_out}
+    info = face_pose.describe(landmarks, aligned)
+    return {"usable": info["issue"] is None, "faces": faces, **info,
+            "message": face_pose.MESSAGES.get(info["issue"]), "box": box_out}
+
+
 def build_face_prototype(frame_rgb, logger, log_prefix="[ENROLL]", num_variants=25):
     """Returns an L2-normalised (512,) prototype, or None if no usable face was found."""
-    detector, embedder, aligner = _models()
+    _, embedder, _ = _models()
     frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
 
-    bboxes = [b for b in detector.detect(frame_bgr) if b and len(b) == 4]
-    logger.info(f"{log_prefix} Detected {len(bboxes)} face(s)")
-    if not bboxes:
+    aligned, landmarks, _, boxes = _main_face(frame_bgr)
+    n_faces = len(boxes)
+    logger.info(f"{log_prefix} Detected {n_faces} face(s)")
+    if n_faces == 0:
         return None
-
-    # Largest face = the person being enrolled, not someone in the background
-    x_center, y_center, w, h = max(bboxes, key=lambda b: b[2] * b[3])
-    box = (x_center - w / 2, y_center - h / 2, x_center + w / 2, y_center + h / 2)
-
-    aligned = aligner.align(frame_bgr, box)
     if aligned is None:
         logger.warning(f"{log_prefix} No facial landmarks found (face turned away, blurred or covered)")
         return None
-    logger.info(f"{log_prefix} Face aligned to {aligned.shape}")
+    info = face_pose.describe(landmarks, aligned)
+    turned = info["yaw"] is not None and abs(info["yaw"]) >= face_pose.TURNED_YAW
+    logger.info(f"{log_prefix} Face aligned: yaw={info['yaw']} pitch={info['pitch']} "
+                f"eyes={info['eye_distance']}px sharpness={info['sharpness']}"
+                f"{' (turned: no mirrored copies)' if turned else ''}"
+                f"{' - warning: ' + info['issue'] if info['issue'] else ''}")
 
-    faces = [aligned] + [AUGMENTOR(image=aligned)["image"] for _ in range(num_variants)]
+    augmentor = AUGMENTOR_TURNED if turned else AUGMENTOR
+    faces = [aligned] + [augmentor(image=aligned)["image"] for _ in range(num_variants)]
     embs = embedder.get_embeddings(faces)
     if embs is None or embs.shape != (len(faces), 512):
         logger.warning(f"{log_prefix} Embedding failed")
@@ -150,11 +211,17 @@ def enroll_photos(entity_id, photos_b64, url, id_key, logger, log_prefix, organi
     are skipped. Returns True when at least one vector was stored.
     organization_id is stored with the vectors so cameras only match their own organization's people.
     result (optional dict) receives 'photos', 'stored' and, on failure, 'reason' for the UI.
+
+    Now uses unified collection with person_type. Prevents duplicate face enrollment
+    across visitor/employee in the same organization.
     """
     result = result if result is not None else {}
     photos_b64 = [p for p in photos_b64 if p][:MAX_ENROLL_PHOTOS]
     result['photos'] = len(photos_b64)
-    logger.info(f"{log_prefix} Enrolling {id_key}={entity_id} (organization_id={organization_id}) from {len(photos_b64)} photo(s)")
+
+    # Determine person_type from id_key
+    person_type = "employee" if id_key == "employee_id" else "visitor"
+    logger.info(f"{log_prefix} Enrolling {person_type} {entity_id} (organization_id={organization_id}) from {len(photos_b64)} photo(s)")
 
     prototypes = []
     for n, photo in enumerate(photos_b64, 1):
@@ -176,13 +243,33 @@ def enroll_photos(entity_id, photos_b64, url, id_key, logger, log_prefix, organi
         return False
 
     logger.info(f"{log_prefix} Pushing {len(prototypes)} vector(s) to {url}")
+
+    # Send all prototypes together so qdrant-api checks duplicates across every angle
+    # and replaces the person's vectors atomically instead of overwriting previous angles.
     r = requests.post(
         url,
-        json={id_key: entity_id, "organization_id": organization_id, "embeddings": [p.tolist() for p in prototypes]},
-        timeout=10,
+        json={
+            "visitor_id": entity_id,  # qdrant-api Data schema uses visitor_id as person_id
+            "person_type": person_type,
+            "embeddings": [p.tolist() for p in prototypes],
+            "organization_id": organization_id,
+        },
+        timeout=15,
     )
     logger.info(f"{log_prefix} Response: status={r.status_code}, body={r.text[:200]}")
+
+    if r.status_code == 409:
+        raw = r.json()
+        error_data = raw.get("detail") if isinstance(raw.get("detail"), dict) else raw
+        result['reason'] = error_data.get('error', 'Face already registered in this organization')
+        result['duplicate'] = True
+        result['existing_person_type'] = error_data.get('existing_person_type')
+        result['existing_person_id'] = error_data.get('existing_person_id')
+        result['similarity_score'] = error_data.get('similarity_score')
+        logger.warning(f"{log_prefix} DUPLICATE FACE - {result['reason']}")
+        return False
+
     r.raise_for_status()
     result['stored'] = len(prototypes)
-    logger.info(f"{log_prefix} SUCCESS - Enrollment complete for {id_key}={entity_id}")
+    logger.info(f"{log_prefix} SUCCESS - Enrollment complete for {person_type} {entity_id} ({len(prototypes)} vectors stored)")
     return True

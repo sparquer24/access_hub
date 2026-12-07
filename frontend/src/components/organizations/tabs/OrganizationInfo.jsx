@@ -592,7 +592,7 @@ const OrganizationInfo = ({ organization, onNavigate, alertCount = 0, onOpenAler
                   ))}
                 </div>
 
-                <ul className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                <ul className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                   {[
                     ['Working', cameraStats.online, STATUS_SCALE.good, Wifi],
                     ['Not connected', cameraStats.offline, STATUS_SCALE.watch, WifiOff],

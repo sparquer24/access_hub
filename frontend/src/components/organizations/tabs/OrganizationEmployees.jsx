@@ -5,6 +5,16 @@ import { faceService } from '../../../services/faceService';
 import api from '../../../services/api';
 import moment from 'moment';
 import WebcamCapture from '../../common/WebcamCapture.jsx';
+import FaceAngleCapture from '../../common/FaceAngleCapture';
+import {
+  ANGLE_STEPS,
+  faceAnglesEqual,
+  prefillFaceAngles,
+  serializeFaceAngles,
+  stripDataUrlPrefix,
+  toDataUrl,
+} from '../../../utils/faceAngles';
+import { stopAllCameras } from '../../../utils/camera';
 import Loader from '../../common/Loader';
 import { useToast } from '../../../contexts/ToastContext';
 import EmployeeAnalytics from './EmployeeAnalytics';
@@ -15,53 +25,12 @@ import OrganizationShifts from './OrganizationShifts';
 import EmployeeAccessModal from './EmployeeAccessModal';
 import { Users, UserPlus, BarChart3, ClipboardList, Calendar as CalendarIcon, Building2, Clock, FileText, Download, MoreHorizontal, ChevronDown, CheckCircle2, XCircle, Search, ListFilter, Trash2 } from 'lucide-react';
 import html2pdf from 'html2pdf.js';
-import { ScanFace, Loader2, AlertTriangle, RotateCcw, KeyRound } from 'lucide-react';
+import { ScanFace, KeyRound } from 'lucide-react';
+import FaceStatusBadge from '../../common/FaceStatusBadge';
 
 import { BarChart3 as LuBarChart3, CheckCircle2 as LuCheckCircle2, Folder as LuFolder, Plus as LuPlus, RefreshCw as LuRefreshCw, Search as LuSearch, Users as LuUsers } from 'lucide-react';
 import PaginationBar from '../../common/PaginationBar';
 import useStickyTableHead from '../../common/useStickyTableHead';
-
-// Face-recognition enrollment status from the backend (face_enrollment_status).
-// Enrollment runs in the background; failures used to show only in server logs.
-const FACE_STATUS = {
-  enrolled: { label: 'Face registered', cls: 'bg-green-50 text-green-700 ring-green-200', Icon: ScanFace },
-  processing: { label: 'Registering face…', cls: 'bg-amber-50 text-amber-700 ring-amber-200', Icon: Loader2, spin: true },
-  failed: { label: 'Face not registered', cls: 'bg-red-50 text-red-700 ring-red-200', Icon: AlertTriangle },
-  none: { label: 'No face photo yet', cls: 'bg-ink-50 text-ink-600 ring-ink-200', Icon: ScanFace },
-};
-
-const FaceStatus = ({ employee, onRetry, retrying }) => {
-  const key = employee.face_enrollment_status;
-  const s = FACE_STATUS[key];
-  if (!s) return null; // 'unknown': not checked yet
-  // Retry re-enrolls from stored photos, so only offer it when there is one
-  const hasPhoto = Boolean(employee.photo_id || employee.photo_base64 || employee.photo || employee.photo_url);
-  const canRetry = onRetry && (key === 'failed' || (key === 'none' && hasPhoto));
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-2">
-      <span
-        className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-[11px] font-semibold ring-1 ring-inset ${s.cls}`}
-        title={employee.face_enrollment_error || s.label}
-      >
-        <s.Icon className={`w-3 h-3 ${s.spin ? 'animate-spin' : ''}`} aria-hidden="true" />
-        {s.label}
-      </span>
-      {canRetry && (
-        <button
-          type="button"
-          onClick={() => onRetry(employee)}
-          disabled={retrying}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
-        >
-          <RotateCcw className="w-3 h-3" aria-hidden="true" /> Try again
-        </button>
-      )}
-      {key === 'failed' && employee.face_enrollment_error && (
-        <span className="basis-full text-[11px] text-red-600 leading-snug max-w-xs">We could not register this face. Try again, or upload a clearer photo of them looking straight at the camera.</span>
-      )}
-    </div>
-  );
-};
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -109,6 +78,24 @@ const OrganizationEmployees = ({
   const [shifts, setShifts] = useState([]);
   const [employeePhoto, setEmployeePhoto] = useState(null);
   const [showWebcam, setShowWebcam] = useState(false);
+  // Extra face views for enrollment ({ left|right|up|down: { image, check } }), see FaceAngleCapture
+  const [faceAngles, setFaceAngles] = useState({});
+  const [showAngleCapture, setShowAngleCapture] = useState(false);
+  const [loadingEditDetails, setLoadingEditDetails] = useState(false);
+  const initialFaceAnglesRef = React.useRef({});
+  const editRequestIdRef = React.useRef(0);
+  const resetFaceAngles = () => {
+    editRequestIdRef.current += 1;
+    setFaceAngles({});
+    initialFaceAnglesRef.current = {};
+    setShowAngleCapture(false);
+    setLoadingEditDetails(false);
+  };
+  // Closing the popup (X, Esc, Cancel or after saving) turns the camera off at once: the
+  // Modal keeps its closing content mounted, so the webcam's own cleanup doesn't run yet
+  useEffect(() => {
+    if (!showModal) stopAllCameras();
+  }, [showModal]);
   const [isCreateFormComplete, setIsCreateFormComplete] = useState(false);
   const [internalActiveTab, setInternalActiveTab] = useState('list');
   const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -721,18 +708,21 @@ const OrganizationEmployees = ({
     setEditingEmployee(null);
     setEmployeePhoto(null);
     setShowWebcam(false);
+    resetFaceAngles();
     setIsCreateFormComplete(false);
     form.resetFields();
     setShowModal(true);
   };
 
-  const handleEditEmployee = (employee) => {
+  const handleEditEmployee = async (employee) => {
     if (activeTab !== 'list') {
       setActiveTab('list');
     }
     setEditingEmployee(employee);
-    setEmployeePhoto(employee.photo_base64 || null);
+    setEmployeePhoto(toDataUrl(employee.photo_base64));
     setShowWebcam(false);
+    resetFaceAngles();
+    const requestId = editRequestIdRef.current;
     form.setFieldsValue({
       ...employee,
       date_of_birth: employee.date_of_birth ? moment(employee.date_of_birth) : null,
@@ -740,6 +730,28 @@ const OrganizationEmployees = ({
     });
     setIsCreateFormComplete(true);
     setShowModal(true);
+
+    setLoadingEditDetails(true);
+    try {
+      const response = await employeesService.getById(employee.id);
+      if (editRequestIdRef.current !== requestId) return;
+      const detail = response?.data?.id ? response.data : (response?.data || response);
+      if (detail) {
+        setEditingEmployee((prev) => (prev?.id === employee.id ? { ...prev, ...detail } : prev));
+        if (detail.photo_base64) {
+          setEmployeePhoto((prev) => prev || toDataUrl(detail.photo_base64));
+        }
+        const prefilled = prefillFaceAngles(detail.face_angles);
+        initialFaceAnglesRef.current = prefilled;
+        setFaceAngles(prefilled);
+      }
+    } catch (err) {
+      console.error('Failed to load employee face angles for edit:', err);
+    } finally {
+      if (editRequestIdRef.current === requestId) {
+        setLoadingEditDetails(false);
+      }
+    }
   };
 
   const handleDeleteEmployee = async (employeeId, employeeName) => {
@@ -781,16 +793,15 @@ const OrganizationEmployees = ({
     }
     submitTriggeredByButton.current = false;
     try {
-      // ...existing code...
-      let photoBase64Clean = undefined;
-      if (employeePhoto) {
-        const match = employeePhoto.match(/^data:(image\/\w+);base64,(.+)$/);
-        photoBase64Clean = match ? match[2] : employeePhoto;
-      }
+      const photoBase64Clean = employeePhoto ? stripDataUrlPrefix(employeePhoto) : undefined;
+      const angleMap = serializeFaceAngles(faceAngles);
       if (editingEmployee) {
-        // Only a new photo is uploaded and re-enrolled; re-enrolling an unchanged
-        // photo on every edit reran the whole face pipeline for nothing.
-        const photoChanged = !!employeePhoto && employeePhoto !== editingEmployee.photo_base64;
+        // Re-enroll only when the primary photo or any saved face angle changed.
+        const photoChanged =
+          !!employeePhoto &&
+          stripDataUrlPrefix(employeePhoto) !== stripDataUrlPrefix(editingEmployee.photo_base64);
+        const anglesChanged = !faceAnglesEqual(faceAngles, initialFaceAnglesRef.current);
+        const enrollNeeded = !!employeePhoto && (photoChanged || anglesChanged);
         const payload = {
           full_name: values.full_name,
           phone_number: values.phone_number,
@@ -807,9 +818,12 @@ const OrganizationEmployees = ({
         };
         await employeesService.update(editingEmployee.id, payload);
         success('Employee details saved');
-        if (photoChanged) {
+        if (enrollNeeded) {
           try {
-            await faceService.enrollFace(editingEmployee.id, employeePhoto);
+            await faceService.enrollFace(editingEmployee.id, {
+              mainPhoto: employeePhoto,
+              faceAngles: angleMap,
+            });
           } catch (enrollmentError) {
             showError('Saved, but the face could not be registered yet. Tap "Try again" next to this employee.');
           }
@@ -842,7 +856,10 @@ const OrganizationEmployees = ({
         success('Employee added');
         if (employeePhoto && createResponse.data?.id) {
           try {
-            await faceService.enrollFace(createResponse.data.id, employeePhoto);
+            await faceService.enrollFace(createResponse.data.id, {
+              mainPhoto: employeePhoto,
+              faceAngles: angleMap,
+            });
           } catch (enrollmentError) {
             showError('Employee added, but the face could not be registered yet. Tap "Try again" next to this employee.');
           }
@@ -851,6 +868,7 @@ const OrganizationEmployees = ({
       setShowModal(false);
       setEmployeePhoto(null);
       setShowWebcam(false);
+      resetFaceAngles();
       setIsCreateFormComplete(false);
       form.resetFields();
       fetchEmployees();
@@ -1372,7 +1390,85 @@ const OrganizationEmployees = ({
             </div>
           ) : (
             <div className="ah-card">
-            <div ref={listWrap.ref} className={listWrap.className}>
+            {/* Mobile card list */}
+            <div className="divide-y divide-line md:hidden">
+              {paginatedEmployees.map((employee) => {
+                const photoSrc = employee.photo_base64
+                  ? (employee.photo_base64.startsWith('data:') ? employee.photo_base64 : `data:image/jpeg;base64,${employee.photo_base64}`)
+                  : (employee.photo || employee.photo_url);
+                return (
+                  <div key={employee.id} className="p-3.5 space-y-2.5">
+                    <div className="flex items-start gap-3">
+                      {photoSrc ? (
+                        <img src={photoSrc} alt={employee.full_name} className="w-10 h-10 shrink-0 rounded-full object-cover border border-white shadow-sm" />
+                      ) : (
+                        <div className="w-10 h-10 shrink-0 bg-brand-600 rounded-full flex items-center justify-center text-white font-bold">
+                          {employee.full_name?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-semibold text-fg truncate">{employee.full_name}</p>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(employee)}
+                            className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 ${
+                              employee.is_active ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                            }`}
+                          >
+                            {employee.is_active ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+                            {employee.is_active ? 'Active' : 'Inactive'}
+                          </button>
+                        </div>
+                        <p className="mt-0.5 font-mono text-xs font-semibold text-brand-600 truncate">{employee.employee_code}</p>
+                        <FaceStatusBadge entity={employee} onRetry={handleRetryEnrollment} retrying={retryingId === employee.id} />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-fg-muted">
+                      <div className="min-w-0 space-x-2 truncate">
+                        <span>{employee.phone_number || 'No phone'}</span>
+                        {employee.designation && <span>· {employee.designation}</span>}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setAccessEmployee(employee)}
+                          title="Sign-in access"
+                          aria-label="Sign-in access"
+                          className="w-8 h-8 inline-flex items-center justify-center bg-ink-50 text-ink-700 rounded-lg hover:bg-ink-100"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEditEmployee(employee)}
+                          title="Edit employee"
+                          aria-label="Edit employee"
+                          className="w-8 h-8 inline-flex items-center justify-center bg-brand-50 text-brand-600 rounded-lg hover:bg-brand-100"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEmployee(employee.id, employee.full_name)}
+                          title="Delete employee"
+                          aria-label="Delete employee"
+                          className="w-8 h-8 inline-flex items-center justify-center bg-red-50 text-red-600 rounded-lg hover:bg-red-100"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table */}
+            <div ref={listWrap.ref} className={`hidden md:block ${listWrap.className}`}>
               <table className="w-full">
                 <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                   <tr>
@@ -1429,7 +1525,7 @@ const OrganizationEmployees = ({
                           )}
                           <div>
                             <div className="font-semibold text-ink-900">{employee.full_name}</div>
-                            <FaceStatus employee={employee} onRetry={handleRetryEnrollment} retrying={retryingId === employee.id} />
+                            <FaceStatusBadge entity={employee} onRetry={handleRetryEnrollment} retrying={retryingId === employee.id} />
                           </div>
                         </div>
                       </td>
@@ -1526,6 +1622,7 @@ const OrganizationEmployees = ({
               setShowModal(false);
               setEmployeePhoto(null);
               setShowWebcam(false);
+              resetFaceAngles();
               setIsCreateFormComplete(false);
               form.resetFields();
             }}
@@ -1676,7 +1773,10 @@ const OrganizationEmployees = ({
                     {!showWebcam && (
                       <button
                         type="button"
-                        onClick={() => setShowWebcam(true)}
+                        onClick={() => {
+                          setShowAngleCapture(false);
+                          setShowWebcam(true);
+                        }}
                         className="w-full px-5 py-3 bg-brand-600 hover:brightness-95 text-white font-semibold rounded-xl transition-all duration-300"
                       >
                         Take a Photo
@@ -1703,7 +1803,7 @@ const OrganizationEmployees = ({
                   {showWebcam && (
                     <div className="mt-4">
                       <WebcamCapture
-                        key={`webcam-${Date.now()}`}
+                        faceCrop
                         onImageCapture={(base64) => {
                           setEmployeePhoto(base64);
                           setShowWebcam(false);
@@ -1720,10 +1820,71 @@ const OrganizationEmployees = ({
                         <p className="text-green-700 font-semibold">Photo taken. Looks good.</p>
                       </div>
                       <img
-                        src={employeePhoto}
+                        src={toDataUrl(employeePhoto)}
                         alt="Employee"
-                        className="w-full h-44 object-cover rounded-lg"
+                        className="mx-auto h-56 aspect-[7/9] object-cover rounded-lg"
                       />
+                    </div>
+                  )}
+
+                  {employeePhoto && (
+                    <div className="mt-4 rounded-lg border border-ink-200 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h4 className="text-sm font-semibold text-fg">
+                            Face angles <span className="font-normal text-ink-500">(recommended)</span>
+                          </h4>
+                          <p className="mt-0.5 text-xs text-ink-500">
+                            Four more views, turned left and right and chin up and down, so the cameras
+                            recognise this person with their head turned or while walking.
+                            {editingEmployee && ' Angles saved earlier are kept unless you take new ones.'}
+                          </p>
+                        </div>
+                        {Object.keys(faceAngles).length > 0 && !showAngleCapture && (
+                          <span className="shrink-0 rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700 border border-green-200">
+                            {Object.keys(faceAngles).length} of {ANGLE_STEPS.length}
+                          </span>
+                        )}
+                      </div>
+
+                      {showAngleCapture ? (
+                        <div className="mt-3">
+                          <FaceAngleCapture
+                            straightPhoto={employeePhoto}
+                            value={faceAngles}
+                            onChange={setFaceAngles}
+                            onDone={() => setShowAngleCapture(false)}
+                          />
+                        </div>
+                      ) : (
+                        <>
+                          {loadingEditDetails && (
+                            <p className="mt-2 text-xs text-ink-500">Loading saved face angles…</p>
+                          )}
+                          {Object.keys(faceAngles).length > 0 && (
+                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              {ANGLE_STEPS.filter((s) => faceAngles[s.key]).map((s) => (
+                                <figure key={s.key} className="text-center">
+                                  <img src={toDataUrl(faceAngles[s.key].image)} alt={s.title} className="mx-auto h-16 aspect-[7/9] rounded object-cover" />
+                                  <figcaption className="mt-1 text-[11px] text-ink-500">{s.title}</figcaption>
+                                </figure>
+                              ))}
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            disabled={loadingEditDetails}
+                            onClick={() => {
+                              setShowWebcam(false);
+                              setShowAngleCapture(true);
+                            }}
+                            className="mt-3 w-full ah-btn ah-btn-secondary ah-btn-sm disabled:opacity-50"
+                          >
+                            <ScanFace className="w-4 h-4" />
+                            {Object.keys(faceAngles).length > 0 ? 'Change face angles' : 'Add face angles'}
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1736,6 +1897,7 @@ const OrganizationEmployees = ({
                     setShowModal(false);
                     setEmployeePhoto(null);
                     setShowWebcam(false);
+                    resetFaceAngles();
                     setIsCreateFormComplete(false);
                     form.resetFields();
                   }}
@@ -1745,9 +1907,9 @@ const OrganizationEmployees = ({
                 </button>
                 <button
                   type="button"
-                  disabled={(!editingEmployee && !isCreateFormComplete) || !employeePhoto}
+                  disabled={loadingEditDetails || (!editingEmployee && (!isCreateFormComplete || !employeePhoto))}
                   className={`px-6 py-2 rounded-lg transition-all font-semibold ${
-                    (!editingEmployee && !isCreateFormComplete) || !employeePhoto
+                    loadingEditDetails || (!editingEmployee && (!isCreateFormComplete || !employeePhoto))
                       ? 'bg-ink-300 text-ink-500 cursor-not-allowed'
                       : 'bg-brand-600 text-white hover:shadow-lg'
                   }`}

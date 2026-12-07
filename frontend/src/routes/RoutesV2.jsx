@@ -30,6 +30,11 @@ const OrgAdminEmployeeForm = lazy(() => import('../components/dashboards/OrgAdmi
 const ManagerDashboard = lazy(() => import('../pages/ManagerDashboard'));
 const SecurityGate = lazy(() => import('../pages/SecurityGate'));
 const VisitorKiosk = lazy(() => import('../pages/VisitorKiosk'));
+const SecurityEventCheckIn = lazy(() => import('../pages/SecurityEventCheckIn'));
+// Public event pages (no sign-in)
+const EventsDiscovery = lazy(() => import('../pages/public/EventsDiscovery'));
+const PublicEventPage = lazy(() => import('../pages/public/PublicEventPage'));
+const EventPass = lazy(() => import('../pages/public/EventPass'));
 const ManagerTeam = lazy(() => import('../pages/ManagerTeam'));
 const ManagerLeaves = lazy(() => import('../pages/ManagerLeaves'));
 const ManagerReports = lazy(() => import('../pages/ManagerReports'));
@@ -87,6 +92,11 @@ const RoutesV2 = () => {
       {/* Tablet Visitor Kiosk (Public Front-Desk) */}
       <Route path="/kiosk/:orgCode" element={<VisitorKiosk />} />
       <Route path="/kiosk" element={<VisitorKiosk />} />
+
+      {/* Public events: discovery, event page + registration, attendee pass */}
+      <Route path="/events" element={<EventsDiscovery />} />
+      <Route path="/e/:slug" element={<PublicEventPage />} />
+      <Route path="/pass/:token" element={<EventPass />} />
 
       {/* Webcam Test Route */}
       <Route path="/webcam-test" element={<WebcamTest />} />
@@ -426,6 +436,24 @@ const RoutesV2 = () => {
         element={
           <RoleBasedRoute roles={['security', 'org_admin', 'super_admin']}>
             <ModuleRoute modules={[MODULES.VISITOR, MODULES.ACCESS, MODULES.LPR]}><SecurityGate /></ModuleRoute>
+          </RoleBasedRoute>
+        }
+      />
+
+      {/* Event check-in (gate staff and org admins) */}
+      <Route
+        path="/security/events"
+        element={
+          <RoleBasedRoute roles={['security', 'org_admin']}>
+            <ModuleRoute modules={[MODULES.EVENTS]}><SecurityEventCheckIn /></ModuleRoute>
+          </RoleBasedRoute>
+        }
+      />
+      <Route
+        path="/security/events/:eventId"
+        element={
+          <RoleBasedRoute roles={['security', 'org_admin']}>
+            <ModuleRoute modules={[MODULES.EVENTS]}><SecurityEventCheckIn /></ModuleRoute>
           </RoleBasedRoute>
         }
       />

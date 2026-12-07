@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
-import { X, UserRound, MapPin, Camera as CameraIcon } from 'lucide-react';
+import {
+  X, UserRound, MapPin, Camera as CameraIcon, Clock, ChevronLeft, ChevronRight, Download, Eye, CheckCircle2,
+} from 'lucide-react';
 import { auditAPI } from '../../../services/apiServices';
 import { visitorService } from '../../../services/visitorService';
 import { socketService } from '../../../services/socketService';
@@ -23,13 +26,27 @@ const TYPE_LABELS = {
   unknown_visitor: 'Unknown person',
   unknown: 'Unknown person',
   unauthorized: 'Unauthorized visitor',
+  spoof: 'Spoof attempt (photo / screen)',
   blacklist_hit: 'Blocked person',
+  blocklist: 'Blocked person',
+  watchlist: 'Watchlist sighting',
+  restricted_zone: 'Restricted zone',
+  after_hours: 'After hours',
+  former_employee: 'Former employee',
   overstay: 'Overstay',
+};
+
+const SEVERITIES = ['critical', 'warning', 'info'];
+
+const NAMELESS_TYPES = {
+  unknown_visitor: 'Unknown person',
+  unknown: 'Unknown person',
+  spoof: 'Spoof attempt',
 };
 
 const normalizeType = (alertType) => {
   const value = (alertType || '').toLowerCase();
-  if (['unauthorized', 'blacklist_hit', 'critical', 'unknown_visitor', 'unknown'].includes(value)) return 'critical';
+  if (['unauthorized', 'blacklist_hit', 'critical', 'unknown_visitor', 'unknown', 'spoof'].includes(value)) return 'critical';
   if (['overstay', 'warning'].includes(value)) return 'warning';
   if (['authorized', 'success'].includes(value)) return 'success';
   return 'info';
@@ -47,7 +64,7 @@ const toUiAlert = (alert) => {
   return {
     id: alert?.id,
     visitorId: alert?.visitor_id || 'N/A',
-    visitorName: alert?.visitor_name || alert?.name || (alertType === 'unknown_visitor' ? 'Unknown person' : null),
+    visitorName: alert?.visitor_name || alert?.name || NAMELESS_TYPES[alertType] || null,
     cameraId: alert?.camera_id || null,
     cameraName: alert?.camera_name || null,
     where: [alert?.location_name, alert?.floor].filter(Boolean).join(' · '),
@@ -55,7 +72,8 @@ const toUiAlert = (alert) => {
     sightings: alert?.sighting_count || 1,
     typeLabel: TYPE_LABELS[alertType] || alertType.replace(/_/g, ' '),
     alertType,
-    severity: normalizeType(alertType),
+    // Alerts from the access rules carry their own severity; older ones are judged by type
+    severity: SEVERITIES.includes(alert?.severity) ? alert.severity : normalizeType(alertType),
     alertTimeLabel: alertTime ? alertTime.toLocaleString('en-IN') : 'Unknown time',
     status: alert?.alert_status || 'yet_to_handle',
     annotatedImageBase64: alert?.annotated_image_base64 || null
@@ -74,7 +92,8 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   const [logs, setLogs] = useState([]);
   const [loadingAlerts, setLoadingAlerts] = useState(true);
   const [loadingLogs, setLoadingLogs] = useState(true);
-  const [imagePreview, setImagePreview] = useState({ open: false, src: null });
+  // Id of the alert whose photo is open (null = closed)
+  const [previewId, setPreviewId] = useState(null);
   const [handlingAlertIds, setHandlingAlertIds] = useState({});
   const activeHeader = TAB_HEADERS[activeTab] || 'Home';
 
@@ -170,9 +189,8 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   }, [organizationId, loadAlerts]);
 
   const handleViewImage = (alert) => {
-    const src = toImageSrc(alert.annotatedImageBase64);
-    if (!src) return;
-    setImagePreview({ open: true, src });
+    if (!alert.annotatedImageBase64) return;
+    setPreviewId(alert.id);
   };
 
   const handleMarkHandled = async (alertId) => {
@@ -333,25 +351,13 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
           </div>
         </div>
 
-        {imagePreview.open && (
-          <div
-            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
-            onClick={() => setImagePreview({ open: false, src: null })}
-          >
-            <div className="bg-white rounded-lg p-2 max-w-4xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-              <div className="flex justify-end mb-2">
-                <button
-                  onClick={() => setImagePreview({ open: false, src: null })}
-                  className="p-1 rounded text-ink-600 hover:bg-ink-100"
-                  aria-label="Close image preview"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <img src={imagePreview.src} alt="Person seen by the camera" className="max-w-full h-auto rounded" />
-            </div>
-          </div>
-        )}
+        <PhotoViewer
+          alerts={alerts}
+          previewId={previewId}
+          onChange={setPreviewId}
+          onReview={handleMarkHandled}
+          reviewing={handlingAlertIds}
+        />
       </>
     );
   }
@@ -402,6 +408,155 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
       )}
     </div>
   );
+};
+
+const Detail = ({ icon: Icon, label, children }) => (
+  <div className="flex items-start gap-3">
+    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-500">
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </span>
+    <div className="min-w-0">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-400">{label}</p>
+      <p className="break-words text-sm font-medium text-ink-800">{children}</p>
+    </div>
+  </div>
+);
+
+/**
+ * Alert photo viewer: the camera's photo large on a dark stage, with what was
+ * seen, when and where beside it (below on phones), and the review action.
+ * Arrow keys step through alerts that have photos; Esc closes.
+ */
+const PhotoViewer = ({ alerts, previewId, onChange, onReview, reviewing }) => {
+  const withPhotos = alerts.filter((a) => a.annotatedImageBase64);
+  const index = withPhotos.findIndex((a) => a.id === previewId);
+  const alert = index >= 0 ? withPhotos[index] : null;
+  const close = useCallback(() => onChange(null), [onChange]);
+  const go = useCallback((step) => {
+    const next = withPhotos[index + step];
+    if (index >= 0 && next) onChange(next.id);
+  }, [index, withPhotos, onChange]);
+
+  useEffect(() => {
+    if (!alert) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [alert, close, go]);
+
+  // Reviewed elsewhere and gone from the list: close
+  useEffect(() => {
+    if (previewId && !alert) close();
+  }, [previewId, alert, close]);
+
+  if (!alert) return null;
+  const src = toImageSrc(alert.annotatedImageBase64);
+  const critical = alert.severity === 'critical';
+  const busy = Boolean(reviewing[alert.id]);
+
+  // After reviewing, move on to the next alert so a backlog can be worked through
+  const review = async () => {
+    const next = withPhotos[index + 1] || withPhotos[index - 1] || null;
+    await onReview(alert.id);
+    onChange(next ? next.id : null);
+  };
+
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = `alert-${alert.id}.jpg`;
+    a.click();
+  };
+
+  const navBtn = 'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80';
+
+  // Portal to <body>: inside the page, sticky table headers and the phone
+  // bottom menu were drawn on top of the viewer
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 sm:p-6" onClick={close} role="dialog" aria-modal="true" aria-label="Alert photo">
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-5xl sm:rounded-2xl lg:flex-row" onClick={(e) => e.stopPropagation()}>
+        {/* Photo */}
+        <div className="relative flex min-h-[45vh] flex-1 items-center justify-center bg-[#0B0B14] px-14 py-12 lg:min-h-[34rem]">
+          {/* Camera crops are small: scale them up to fill the stage */}
+          <img src={src} alt={`${alert.typeLabel} seen by ${alert.cameraName || 'a camera'}`}
+            className="h-[min(42vh,26rem)] w-auto max-w-full rounded-lg object-contain shadow-2xl lg:h-[min(70vh,30rem)]" />
+          <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+            {index + 1} of {withPhotos.length}
+          </span>
+          <button type="button" onClick={close} aria-label="Close"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 lg:hidden">
+            <X className="h-5 w-5" />
+          </button>
+          {index > 0 && (
+            <button type="button" onClick={() => go(-1)} aria-label="Previous alert" className={`${navBtn} left-3`}>
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+          {index < withPhotos.length - 1 && (
+            <button type="button" onClick={() => go(1)} aria-label="Next alert" className={`${navBtn} right-3`}>
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="flex w-full flex-col overflow-y-auto lg:w-80 lg:shrink-0">
+          <div className="flex items-start justify-between gap-3 border-b border-ink-100 px-5 py-4">
+            <div className="min-w-0">
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                critical ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                {alert.severity}
+              </span>
+              <h2 className="mt-1.5 text-lg font-bold capitalize leading-snug text-ink-900">{alert.typeLabel}</h2>
+              {alert.visitorName && alert.visitorName.toLowerCase() !== alert.typeLabel.toLowerCase() && (
+                <p className="text-sm text-ink-600">{alert.visitorName}</p>
+              )}
+            </div>
+            <button type="button" onClick={close} aria-label="Close"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 lg:flex">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-4 px-5 py-4">
+            {alert.reasonLabel && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{alert.reasonLabel}</p>
+            )}
+            <Detail icon={Clock} label="Seen at">{alert.alertTimeLabel}</Detail>
+            {alert.where && <Detail icon={MapPin} label="Where">{alert.where}</Detail>}
+            {alert.cameraName && <Detail icon={CameraIcon} label="Camera">{alert.cameraName}</Detail>}
+            {alert.sightings > 1 && <Detail icon={Eye} label="Sightings">Seen {alert.sightings} times</Detail>}
+          </div>
+
+          <div className="space-y-2 border-t border-ink-100 px-5 py-4">
+            <button type="button" onClick={review} disabled={busy}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {busy ? 'Saving…' : 'Mark as reviewed'}
+            </button>
+            <button type="button" onClick={download}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 hover:bg-ink-50">
+              <Download className="h-4 w-4" aria-hidden="true" /> Download photo
+            </button>
+            <p className="hidden text-center text-[11px] text-ink-400 lg:block">← → to move between alerts · Esc to close</p>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+PhotoViewer.propTypes = {
+  alerts: PropTypes.array.isRequired,
+  previewId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onChange: PropTypes.func.isRequired,
+  onReview: PropTypes.func.isRequired,
+  reviewing: PropTypes.object.isRequired,
 };
 
 OrganizationAlerts.propTypes = {
