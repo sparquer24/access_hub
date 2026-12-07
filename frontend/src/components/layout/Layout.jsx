@@ -1,15 +1,22 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
-import { useTheme } from '../../contexts/ThemeContext';
 
+// Background and text color come from the semantic canvas/fg tokens, which
+// flip with the `.dark` class — no per-theme branching needed here.
 const Layout = ({ children }) => {
-  const { isDarkMode } = useTheme();
-  
+  const location = useLocation();
+  const isKiosk = location.pathname.startsWith('/kiosk');
+
+  if (isKiosk) {
+    return <main className="min-h-screen flex flex-col">{children}</main>;
+  }
+
   return (
-    <div className={`min-h-screen flex flex-col ${isDarkMode ? 'bg-slate-900' : ''}`}>
+    <div className="flex-1 min-h-0 flex flex-col bg-canvas text-fg">
       <Header />
-      <main className={`relative flex-1 flex flex-col ${isDarkMode ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' : ''}`}>
+      <main className="relative flex-1 flex flex-col">
         {children}
       </main>
       <Footer />

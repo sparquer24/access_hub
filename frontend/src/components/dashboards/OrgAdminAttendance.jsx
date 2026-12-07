@@ -30,14 +30,14 @@ const OrgAdminAttendance = () => {
   }, [fetchEmployees]);
 
   return (
-    <div className="min-h-screen bg-teal-50">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
-      <div className="bg-teal-50/95 shadow">
+      <div className="bg-white shadow">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl font-bold text-ink-900">
             Attendance Management
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-ink-500">
             View and manage attendance for {user?.organization?.name || 'your organization'}
           </p>
         </div>

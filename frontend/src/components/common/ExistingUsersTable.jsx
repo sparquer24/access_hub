@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import { Table, Button, Modal, Form, Input, message } from "antd";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { csrfAPI, usersAPI } from "../../services/api";  // ✅ import API helpers
+import { csrfAPI, usersAPI } from "../../services/api";  // import API helpers
+
 
 const ExistingUsersTable = () => {
   const [users, setUsers] = useState([]);
@@ -120,19 +121,19 @@ const ExistingUsersTable = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-ink-50 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <button
             onClick={handleBackToDashboard}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-800"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </button>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg overflow-hidden">
+        <div className="bg-white rounded-2xl border border-ink-200/60 shadow-lg overflow-hidden">
           <Table
             dataSource={users}
             columns={columns}

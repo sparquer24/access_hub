@@ -1,19 +1,18 @@
 import React from 'react';
-import { useTheme } from '../../contexts/ThemeContext';
+import { useLocation } from 'react-router-dom';
+import { isChromelessRoute } from './chromelessRoutes';
 
 const Footer = () => {
-  const { isDarkMode } = useTheme();
+  const location = useLocation();
+
+  if (isChromelessRoute(location.pathname)) {
+    return null;
+  }
 
   return (
-    <footer className={`border-t ${
-      isDarkMode
-        ? 'bg-slate-900 border-slate-700'
-        : 'bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-700 border-teal-500/30'
-    }`}>
-      <div className={`border-t pt-1 pb-1 flex justify-center items-center min-h-6 ${isDarkMode ? 'border-slate-700' : 'border-teal-500/30'}`}>
-        <p className={`text-xs font-bold text-center w-full ${isDarkMode ? 'text-slate-400' : 'text-teal-100'}`}>
-          © {new Date().getFullYear()} AccessHub. All rights reserved.
-        </p>
+    <footer className="border-t border-line bg-surface">
+      <div className="flex items-center justify-center px-4 sm:px-6 lg:px-8 h-8 text-xs text-fg-subtle">
+        <p>© {new Date().getFullYear()} AccessHub. All rights reserved.</p>
       </div>
     </footer>
   );

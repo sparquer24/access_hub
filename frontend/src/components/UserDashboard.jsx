@@ -6,6 +6,7 @@ import { statsAPI } from "../services/api";
 import AlertFeed from "../features/alerts/AlertFeed";
 import { AlertsProvider, AlertsContext } from "../features/alerts/alerts.context";
 import Loader from './common/Loader';
+import { User as LuUser } from 'lucide-react';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -75,7 +76,7 @@ const UserDashboard = () => {
             <div className="quick-actions-panel">
               <h2 className="panel-title">Quick Actions</h2>
               <button className="register-btn" onClick={handleRegisterClick}>
-                <span className="btn-icon">👤</span>
+                <span className="btn-icon"><LuUser className="ah-icon" aria-hidden="true" /></span>
                 Register New Visitor
               </button>
 

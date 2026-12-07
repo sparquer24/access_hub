@@ -82,8 +82,10 @@ services:
       QDRANT_HOST: qdrant
       QDRANT_PORT: "6333"
       VECTOR_SIZE: "512"
-      QDRANT_COLLECTION: vector-embeddings
-      QDRANT_COLLECTION_AMS: vector-embeddings_AMS
+      # -v2 = aligned-face embeddings; the old collections are kept untouched for rollback.
+      QDRANT_COLLECTION: vector-embeddings-v2
+      QDRANT_COLLECTION_AMS: vector-embeddings_AMS-v2
+      QDRANT_SCORE_THRESHOLD: "0.40"
     ports:
       - "8000:8000"
     depends_on:

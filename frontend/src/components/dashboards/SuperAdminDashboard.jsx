@@ -6,7 +6,7 @@ import { statsAPI } from '../../services/api';
 import Loader from '../common/Loader';
 import { useToast } from '../../contexts/ToastContext';
 import '../../styles/Dashboard.css';
-import { getThemeClasses, getRoleBasedTheme } from '../../utils/roleBasedTheme';
+import { getThemeClasses } from '../../utils/roleBasedTheme';
 
 import {
   BarChart, Bar, PieChart, Pie, Cell,
@@ -20,10 +20,18 @@ import {
   Smartphone,
   Lock,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  Activity,
+  BarChart3,
+  Building2,
+  ScanFace,
+  UserCheck,
+  Video
 } from 'lucide-react';
 
 import DashboardHeader from '../common/dashboard/DashboardHeader';
+import StatCard from '../common/dashboard/StatCard';
+import { CHART_COLORS, chartTooltipStyle } from '../../utils/chartTheme';
 
 const SuperAdminDashboard = () => {
   const { user, logout } = useAuth();
@@ -32,7 +40,6 @@ const SuperAdminDashboard = () => {
   const { success, error: showError } = useToast();
   
   // Role-based theming
-  const theme = getRoleBasedTheme(user, isDarkMode);
   const themeClasses = getThemeClasses(user, isDarkMode);
 
   // State for dashboard data
@@ -157,12 +164,6 @@ const SuperAdminDashboard = () => {
     return 'text-red-600';
   };
 
-  const getStatusBg = (value, threshold = 70) => {
-    if (value >= threshold) return 'bg-green-50 border-green-200';
-    if (value >= 50) return 'bg-amber-50 border-amber-200';
-    return 'bg-red-50 border-red-200';
-  };
-
   // Fetch dashboard statistics
   const fetchDashboardStats = useCallback(async (showRefreshMessage = false) => {
     try {
@@ -178,8 +179,6 @@ const SuperAdminDashboard = () => {
         success('Dashboard data refreshed successfully');
       }
     } catch (err) {
-      console.error('Error fetching dashboard stats:', err);
-      setError(err.response?.data?.message || 'Failed to fetch dashboard statistics');
       console.error('Error fetching dashboard stats:', err);
       setError(err.response?.data?.message || 'Failed to fetch dashboard statistics');
       showError('Failed to load dashboard data. Please try again.');
@@ -209,7 +208,7 @@ const SuperAdminDashboard = () => {
   // Render loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-teal-50 flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <Loader size="large" text="Initializing Super Admin Panel..." />
       </div>
     );
@@ -218,16 +217,16 @@ const SuperAdminDashboard = () => {
   // Render error state
   if (error && !statsData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-teal-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-teal-50/95 rounded-2xl border-2 border-red-200 shadow-2xl p-8 text-center">
-          <div className="text-5xl mb-4">
-            <AlertCircle className="inline-block text-red-600" size={48} />
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="max-w-md w-full ah-panel p-8 text-center">
+          <div className="mx-auto mb-5 w-12 h-12 rounded-2xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 flex items-center justify-center">
+            <AlertCircle size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Error Loading Dashboard</h2>
-          <p className="text-slate-600 mb-8 text-lg">{error}</p>
+          <h2 className="font-display text-xl font-bold text-fg mb-2">Couldn't load the dashboard</h2>
+          <p className="text-sm text-fg-muted mb-6">{error}</p>
           <button
             onClick={() => fetchDashboardStats()}
-            className="w-full px-6 py-4 bg-gradient-to-r from-teal-600 to-teal-600 text-white rounded-xl font-bold text-lg hover:shadow-lg hover:translate-y-[-2px] transition-all duration-300 active:translate-y-0 flex items-center justify-center gap-2"
+            className="ah-btn ah-btn-primary ah-btn-md w-full"
           >
             <TrendingUp size={18} />
             Retry
@@ -238,278 +237,206 @@ const SuperAdminDashboard = () => {
   }
 
 
+  // Tolerate an empty stats payload instead of crashing the page
+  const stats = statsData || {};
+
+  const healthTiles = analyticsMetrics ? [
+    { label: 'Platform health', value: analyticsMetrics.organizationHealth, threshold: 70, note: 'Overall system status' },
+    { label: 'Camera utilization', value: analyticsMetrics.cameraUtilization, threshold: 80, note: `${stats.cameras?.online || 0}/${stats.cameras?.total || 0} online` },
+    { label: 'Engagement', value: analyticsMetrics.employeeEngagement, threshold: 85, note: `${stats.employees?.active || 0} active employees` },
+    { label: 'Face quality', value: analyticsMetrics.faceQuality, threshold: 75, note: 'Recognition accuracy' },
+  ] : [];
+
+  const anomalyTone = !analyticsMetrics ? 'text-fg'
+    : analyticsMetrics.anomalyRate < 5 ? 'text-green-600'
+      : analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600';
+
+  const recognitionMetrics = [
+    { label: 'Face embeddings', value: stats.face_embeddings?.total || 0, note: `${stats.face_embeddings?.primary || 0} primary` },
+    { label: 'Presence events', value: stats.presence_events?.total || 0, note: `${stats.presence_events?.pending_reviews || 0} pending review` },
+    { label: 'Unknown faces', value: stats.presence_events?.unknown_faces || 0, note: `${analyticsMetrics?.unknownFaceRate}% of events` },
+    { label: 'Critical anomalies', value: stats.presence_events?.anomalies || 0, note: `${analyticsMetrics?.anomalyRate}% rate` },
+  ];
+
+  const modules = [
+    { icon: CheckSquare, title: 'Attendance management', description: 'Track employee attendance across all organizations.', stat: `${stats.employees?.active || 0} active employees`, live: true },
+    { icon: Users2, title: 'Visitor management', description: 'Visitor entries and logs across all organizations.', stat: `${stats.visitors?.total || 0} registered visitors`, live: true },
+    { icon: Smartphone, title: 'License plate recognition', description: 'Vehicle tracking and security alerts.' },
+    { icon: CheckSquare, title: 'Leave management', description: 'Centralized leave request processing.' },
+    { icon: TrendingUp, title: 'Advanced analytics', description: 'Detailed insights and reporting.' },
+  ];
+
   return (
     <div className={`${themeClasses.page} min-h-full h-screen overflow-y-auto`}>
       <DashboardHeader
         title="Super Admin Dashboard"
-        subtitle={`Platform overview and management | ${theme.description}`}
+        subtitle="Platform overview and management"
         onRefresh={() => fetchDashboardStats(true)}
         refreshing={refreshing}
         user={user}
         onLogout={handleLogout}
       />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-        {/* Analytics Overview - Inline */}
-        <div className="space-y-6 mb-12">
-          {/* Key Performance Indicators */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {/* Overall Health */}
-            {analyticsMetrics && (
-              <>
-                <div className={`p-4 rounded-xl border-2 transition-all ${getStatusBg(analyticsMetrics.organizationHealth)}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-600 uppercase">Platform Health</span>
-                    {analyticsMetrics.organizationHealth >= 80 ? (
-                      <CheckCircle size={16} className="text-green-600" />
-                    ) : (
-                      <AlertTriangle size={16} className="text-amber-600" />
-                    )}
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8 pb-16">
+        {/* Platform totals */}
+        <section aria-label="Platform totals" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <StatCard
+            title="Organizations"
+            value={stats.organizations?.total || 0}
+            icon={Building2}
+            subtitle={`${stats.organizations?.active || 0} active`}
+            onClick={() => navigate('/super-admin/organizations')}
+          />
+          <StatCard
+            title="Employees"
+            value={stats.employees?.total || 0}
+            icon={Users2}
+            color="iris"
+            subtitle={`${stats.employees?.active || 0} active`}
+            onClick={() => navigate('/super-admin/employees')}
+          />
+          <StatCard
+            title="Cameras"
+            value={stats.cameras?.total || 0}
+            icon={Video}
+            subtitle={`${stats.cameras?.online || 0} online`}
+            onClick={() => navigate('/super-admin/cameras')}
+          />
+          <StatCard
+            title="Visitors"
+            value={stats.visitors?.total || 0}
+            icon={UserCheck}
+            color="iris"
+            subtitle="Registered"
+            onClick={() => navigate('/super-admin/visitors')}
+          />
+        </section>
+
+        {/* Health */}
+        {analyticsMetrics && (
+          <section aria-labelledby="health-heading">
+            <h2 id="health-heading" className="ah-section-title mb-3"><Activity /> Platform health</h2>
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              {healthTiles.map((tile) => (
+                <div key={tile.label} className="ah-card p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="ah-kpi-label">{tile.label}</span>
+                    {tile.value >= tile.threshold
+                      ? <CheckCircle size={16} className="text-green-600" />
+                      : <AlertTriangle size={16} className="text-amber-600" />}
                   </div>
-                  <p className={`text-3xl font-bold ${getStatusColor(analyticsMetrics.organizationHealth)}`}>
-                    {analyticsMetrics.organizationHealth}%
+                  <p className={`font-display text-[28px] leading-none font-bold tabular ${getStatusColor(tile.value, tile.threshold)}`}>
+                    {tile.value}%
                   </p>
-                  <p className="text-xs text-slate-500 mt-2">System operational</p>
-                </div>
-
-                <div className={`p-4 rounded-xl border-2 transition-all ${getStatusBg(analyticsMetrics.cameraUtilization)}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-600 uppercase">Cameras</span>
-                    <TrendingUp size={16} className={getStatusColor(analyticsMetrics.cameraUtilization, 80) === 'text-green-600' ? 'text-green-600' : 'text-amber-600'} />
-                  </div>
-                  <p className={`text-3xl font-bold ${getStatusColor(analyticsMetrics.cameraUtilization, 80)}`}>
-                    {analyticsMetrics.cameraUtilization}%
-                  </p>
-                  <p className="text-xs text-slate-500 mt-2">{statsData.cameras?.online || 0}/{statsData.cameras?.total || 0} online</p>
-                </div>
-
-                <div className={`p-4 rounded-xl border-2 transition-all ${getStatusBg(analyticsMetrics.employeeEngagement, 85)}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-600 uppercase">Engagement</span>
-                    <TrendingUp size={16} className={getStatusColor(analyticsMetrics.employeeEngagement, 85) === 'text-green-600' ? 'text-green-600' : 'text-amber-600'} />
-                  </div>
-                  <p className={`text-3xl font-bold ${getStatusColor(analyticsMetrics.employeeEngagement, 85)}`}>
-                    {analyticsMetrics.employeeEngagement}%
-                  </p>
-                  <p className="text-xs text-slate-500 mt-2">{statsData.employees?.active || 0} active</p>
-                </div>
-
-                <div className={`p-4 rounded-xl border-2 transition-all ${getStatusBg(analyticsMetrics.faceQuality, 75)}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-600 uppercase">Face Quality</span>
-                    <CheckCircle size={16} className={getStatusColor(analyticsMetrics.faceQuality, 75) === 'text-green-600' ? 'text-green-600' : 'text-amber-600'} />
-                  </div>
-                  <p className={`text-3xl font-bold ${getStatusColor(analyticsMetrics.faceQuality, 75)}`}>
-                    {analyticsMetrics.faceQuality}%
-                  </p>
-                  <p className="text-xs text-slate-500 mt-2">Recognition accuracy</p>
-                </div>
-
-                <div className={`p-4 rounded-xl border-2 transition-all ${analyticsMetrics.anomalyRate < 5 ? 'bg-green-50 border-green-200' : analyticsMetrics.anomalyRate < 15 ? 'bg-amber-50 border-amber-200' : 'bg-red-50 border-red-200'}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-600 uppercase">Anomalies</span>
-                    {analyticsMetrics.anomalyRate < 5 ? (
-                      <CheckCircle size={16} className="text-green-600" />
-                    ) : (
-                      <AlertTriangle size={16} className={analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600'} />
-                    )}
-                  </div>
-                  <p className={`text-3xl font-bold ${analyticsMetrics.anomalyRate < 5 ? 'text-green-600' : analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600'}`}>
-                    {analyticsMetrics.anomalyRate}%
-                  </p>
-                  <p className="text-xs text-slate-500 mt-2">{statsData.presence_events?.anomalies || 0} detected</p>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Charts Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-800 mb-4">Resource Distribution</h3>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={getTrendData()} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" stroke="#64748b" />
-                    <YAxis stroke="#64748b" />
-                    <Tooltip 
-                      contentStyle={{ 
-                        borderRadius: '8px', 
-                        border: 'none', 
-                        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                        background: '#fff'
-                      }} 
-                    />
-                    <Legend />
-                    <Bar dataKey="value" fill="#6366f1" name="Total" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="active" fill="#10b981" name="Active" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-800 mb-4">System Health Status</h3>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={getHealthMetrics()}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={80}
-                      paddingAngle={2}
-                      dataKey="value"
-                    >
-                      {getHealthMetrics().map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      contentStyle={{ 
-                        borderRadius: '8px', 
-                        border: 'none', 
-                        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-                      }} 
-                    />
-                    <Legend verticalAlign="bottom" height={36} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          {/* Detailed Metrics Table */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Platform Metrics</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { label: 'Total Organizations', value: statsData.organizations?.total || 0, subtext: `${statsData.organizations?.active || 0} active` },
-                { label: 'Total Employees', value: statsData.employees?.total || 0, subtext: `${statsData.employees?.active || 0} active` },
-                { label: 'Face Embeddings', value: statsData.face_embeddings?.total || 0, subtext: `${statsData.face_embeddings?.primary || 0} primary` },
-                { label: 'Presence Events', value: statsData.presence_events?.total || 0, subtext: `${statsData.presence_events?.pending_reviews || 0} pending` },
-                { label: 'Total Cameras', value: statsData.cameras?.total || 0, subtext: `${statsData.cameras?.online || 0} online` },
-                { label: 'Total Visitors', value: statsData.visitors?.total || 0, subtext: 'Registered' },
-                { label: 'Unknown Faces', value: statsData.presence_events?.unknown_faces || 0, subtext: `${analyticsMetrics?.unknownFaceRate}% of events` },
-                { label: 'Critical Anomalies', value: statsData.presence_events?.anomalies || 0, subtext: `${analyticsMetrics?.anomalyRate}% rate` },
-              ].map((item, idx) => (
-                <div key={idx} className="p-4 bg-gradient-to-br from-slate-50 to-teal-50 rounded-lg border border-slate-200">
-                  <p className="text-xs font-semibold text-slate-500 uppercase">{item.label}</p>
-                  <p className="text-2xl font-bold text-slate-800 mt-1">{item.value}</p>
-                  <p className="text-xs text-slate-500 mt-1">{item.subtext}</p>
+                  <p className="text-xs text-fg-subtle mt-2">{tile.note}</p>
                 </div>
               ))}
+              <div className="ah-card p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="ah-kpi-label">Anomaly rate</span>
+                  {analyticsMetrics.anomalyRate < 5
+                    ? <CheckCircle size={16} className="text-green-600" />
+                    : <AlertTriangle size={16} className={analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600'} />}
+                </div>
+                <p className={`font-display text-[28px] leading-none font-bold tabular ${anomalyTone}`}>
+                  {analyticsMetrics.anomalyRate}%
+                </p>
+                <p className="text-xs text-fg-subtle mt-2">{stats.presence_events?.anomalies || 0} detected</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Charts */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="ah-card overflow-hidden">
+            <div className="ah-card-header">
+              <h3 className="ah-section-title"><BarChart3 /> Resource distribution</h3>
+            </div>
+            <div className="p-5 h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={getTrendData()} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_COLORS.grid} />
+                  <XAxis dataKey="name" stroke={CHART_COLORS.muted} tickLine={false} axisLine={false} />
+                  <YAxis stroke={CHART_COLORS.muted} tickLine={false} axisLine={false} />
+                  <Tooltip cursor={{ fill: 'rgba(219, 39, 119, 0.06)' }} contentStyle={chartTooltipStyle} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="value" fill={CHART_COLORS.navy} name="Total" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="active" fill={CHART_COLORS.pink} name="Active" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
-        </div>
 
-        {/* Core Features - Currently Available */}
-        <div className="mt-12">
-          <h3 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
-            <CheckSquare className="text-teal-600" size={28} />
-            Core Features
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="flex items-center justify-between mb-6">
-                <div className="text-teal-600">
-                  <CheckSquare size={48} strokeWidth={1.5} />
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-slate-500 font-semibold">Employees</p>
-                  <p className="text-3xl font-bold text-slate-800">{statsData?.employees?.total || 0}</p>
-                </div>
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Attendance Management</h3>
-              <p className="text-sm text-slate-600">
-                Track employee attendance globally across all organizations
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-200">
-                <p className="text-xs text-slate-500">
-                  <span className="text-green-600 font-bold">{statsData?.employees?.active || 0}</span> active employees
-                </p>
-              </div>
+          <div className="ah-card overflow-hidden">
+            <div className="ah-card-header">
+              <h3 className="ah-section-title"><Activity /> System health status</h3>
             </div>
-
-            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="flex items-center justify-between mb-6">
-                <div className="text-indigo-600">
-                  <Users2 size={48} strokeWidth={1.5} />
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-slate-500 font-semibold">Visitors</p>
-                  <p className="text-3xl font-bold text-slate-800">{statsData?.visitors?.total || 0}</p>
-                </div>
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Visitor Management</h3>
-              <p className="text-sm text-slate-600">
-                Manage and track visitor entries and logs across all organizations
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-200">
-                <p className="text-xs text-slate-500">
-                  Total registered visitors in the system
-                </p>
-              </div>
+            <div className="p-5 h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={getHealthMetrics()}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={58}
+                    outerRadius={86}
+                    paddingAngle={2}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {getHealthMetrics().map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={chartTooltipStyle} />
+                  <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
           </div>
-        </div>
-        <div className="mt-12">
-          <h3 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
-            <Lock className="text-slate-400" size={28} />
-            Coming Soon
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              <div className="relative bg-white backdrop-blur-xl p-8 rounded-2xl border-2 border-dashed border-slate-300 shadow-sm overflow-hidden">
-                <div className="absolute top-0 right-0 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-bl-lg">
-                  Coming Soon
-                </div>
-                <div className="text-slate-400 mt-2">
-                  <Smartphone size={48} strokeWidth={1.5} />
-                </div>
-                <h3 className="text-lg font-bold text-slate-700 mt-4">License Plate Recognition</h3>
-                <p className="text-sm text-slate-500 mt-2">
-                  Advanced vehicle tracking and security alerts
-                </p>
-              </div>
-            </div>
+        </section>
 
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              <div className="relative bg-white backdrop-blur-xl p-8 rounded-2xl border-2 border-dashed border-slate-300 shadow-sm overflow-hidden">
-                <div className="absolute top-0 right-0 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-bl-lg">
-                  Coming Soon
-                </div>
-                <div className="text-slate-400 mt-2">
-                  <CheckSquare size={48} strokeWidth={1.5} />
-                </div>
-                <h3 className="text-lg font-bold text-slate-700 mt-4">Leave Management</h3>
-                <p className="text-sm text-slate-500 mt-2">
-                  Centralized leave request processing
-                </p>
-              </div>
-            </div>
-
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              <div className="relative bg-white backdrop-blur-xl p-8 rounded-2xl border-2 border-dashed border-slate-300 shadow-sm overflow-hidden">
-                <div className="absolute top-0 right-0 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-bl-lg">
-                  Coming Soon
-                </div>
-                <div className="text-slate-400 mt-2">
-                  <TrendingUp size={48} strokeWidth={1.5} />
-                </div>
-                <h3 className="text-lg font-bold text-slate-700 mt-4">Advanced Analytics</h3>
-                <p className="text-sm text-slate-500 mt-2">
-                  Detailed insights and reporting dashboard
-                </p>
-              </div>
-            </div>
+        {/* Recognition metrics */}
+        <section className="ah-card overflow-hidden">
+          <div className="ah-card-header">
+            <h3 className="ah-section-title"><ScanFace /> Recognition & presence</h3>
           </div>
-        </div>
+          <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-ink-100">
+            {recognitionMetrics.map((item) => (
+              <div key={item.label} className="p-5">
+                <dt className="ah-kpi-label">{item.label}</dt>
+                <dd className="font-display text-2xl font-bold text-fg tabular mt-1">{item.value}</dd>
+                <dd className="text-xs text-fg-subtle mt-1">{item.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Modules */}
+        <section aria-labelledby="modules-heading">
+          <h2 id="modules-heading" className="ah-section-title mb-3"><CheckSquare /> Modules</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            {modules.map(({ icon: Icon, title, description, stat, live }) => (
+              <div
+                key={title}
+                className={`rounded-2xl p-5 ${live ? 'ah-card' : 'border border-dashed border-line-strong bg-transparent'}`}
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${live ? 'bg-brand-50 text-brand-600' : 'bg-ink-100 text-ink-500'}`}>
+                    <Icon size={20} strokeWidth={1.75} />
+                  </span>
+                  <span className={`ah-badge ${live ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-ink-50 text-fg-subtle ring-line'}`}>
+                    {live ? 'Live' : (<><Lock size={11} /> Coming soon</>)}
+                  </span>
+                </div>
+                <h3 className={`text-[15px] font-semibold ${live ? 'text-fg' : 'text-fg-muted'}`}>{title}</h3>
+                <p className="text-sm text-fg-subtle mt-1 leading-relaxed">{description}</p>
+                {stat && <p className="text-xs font-medium text-fg-muted mt-4 pt-4 border-t border-line">{stat}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

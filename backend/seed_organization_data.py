@@ -1,4 +1,5 @@
 
+import os
 import random
 import uuid
 from datetime import datetime, timedelta, time
@@ -23,6 +24,7 @@ from app.models.visitor import OrganizationVisitor
 from app.models.lpr import LPRLog
 from app.models.leave_request import LeaveRequest
 from werkzeug.security import generate_password_hash
+from app.seeds.seed_master_data import camera_source
 
 # Try importing AttendanceChangeRequest
 try:
@@ -102,22 +104,33 @@ def seed_data():
             db.session.add(loc)
             db.session.commit()
 
-        # Cameras (2 Cameras: Entry & Exit)
+        # Cameras (2 Cameras: Entry & Exit) — same streams as the master seed
+        entry_source = camera_source(os.getenv("RTSP_STREAM_ENTRY"))
+        exit_source = camera_source(os.getenv("RTSP_STREAM_EXIT"))
+
         cam_in = Camera.query.filter_by(organization_id=org.id, name="Entry Cam").first()
         if not cam_in:
             cam_in = Camera(
-                organization_id=org.id, location_id=loc.id, name="Entry Cam", 
-                camera_type="CHECK_IN", source_type="RTSP_STREAM", status="online"
+                organization_id=org.id, location_id=loc.id, name="Entry Cam",
+                camera_type="CHECK_IN", source_type="RTSP_STREAM", status="online",
+                **entry_source
             )
             db.session.add(cam_in)
-        
+        elif not cam_in.source_url:
+            cam_in.source_url = entry_source["source_url"]
+            cam_in.source_config = entry_source["source_config"]
+
         cam_out = Camera.query.filter_by(organization_id=org.id, name="Exit Cam").first()
         if not cam_out:
             cam_out = Camera(
-                organization_id=org.id, location_id=loc.id, name="Exit Cam", 
-                camera_type="CHECK_OUT", source_type="RTSP_STREAM", status="online"
+                organization_id=org.id, location_id=loc.id, name="Exit Cam",
+                camera_type="CHECK_OUT", source_type="RTSP_STREAM", status="online",
+                **exit_source
             )
             db.session.add(cam_out)
+        elif not cam_out.source_url:
+            cam_out.source_url = exit_source["source_url"]
+            cam_out.source_config = exit_source["source_config"]
         db.session.commit()
 
         # 3. Create 20 Employees

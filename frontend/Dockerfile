@@ -10,6 +10,11 @@ RUN npm install
 
 COPY . .
 
+# Optional fixed backend URL baked into the bundle (.env is excluded by .dockerignore).
+# Empty = the app finds the backend from the page address (see src/config.js).
+ARG REACT_APP_API_BASE_URL=
+ENV REACT_APP_API_BASE_URL=$REACT_APP_API_BASE_URL
+
 RUN npm run build
 
 
@@ -24,6 +29,6 @@ RUN chmod +x /docker-entrypoint.sh
 
 COPY --from=builder /app/build /usr/share/nginx/html
 
-EXPOSE 80 443
+EXPOSE 80 443 8080
 
 CMD ["/docker-entrypoint.sh"]

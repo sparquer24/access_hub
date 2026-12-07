@@ -12,46 +12,67 @@ class OrganizationSchema(Schema, TimestampMixin):
         # Don't skip missing fields during serialization
         load_only = ()
         dump_only = ()
-    
+
     id = fields.String(dump_only=True)
     name = fields.String(required=True, validate=validate.Length(min=2, max=255))
     code = fields.String(required=True, validate=validate.Length(min=2, max=50))
     address = fields.String(allow_none=True)
     contact_email = fields.Email(allow_none=True)
     contact_phone = fields.String(allow_none=True, validate=validate.Length(max=32))
-    
+    website = fields.URL(allow_none=True)
+
     subscription_tier = fields.String(
         load_default='free',
         validate=validate.OneOf(['free', 'basic', 'premium', 'enterprise'])
     )
-    
+
     subscription_plan = fields.String(
         load_default='free',
         validate=validate.OneOf(['free', 'starter', 'professional', 'enterprise'])
     )
-    
+
     enabled_features = fields.Dict(load_default=dict)
-    
+    # Modules the backend enforces, resolved from enabled_features (app/utils/modules.py)
+    modules = fields.Method('get_modules', dump_only=True)
+
     organization_type = fields.String(
         load_default='office',
         validate=validate.OneOf([
-            'school', 'office', 'apartment', 'home', 'hospital', 'retail', 
+            'school', 'office', 'apartment', 'home', 'hospital', 'retail',
             'warehouse', 'factory', 'hotel', 'restaurant', 'gym', 'other'
         ])
     )
-    
+
     timezone = fields.String(load_default='UTC', validate=validate.Length(max=50))
     working_hours = fields.Dict(load_default=dict)
     settings = fields.Dict(load_default=dict)
     is_active = fields.Boolean(load_default=True)
-    
+
     # Counts for related entities - these will be added manually after dump
     employees_count = fields.Integer(dump_only=True, load_default=0)
     cameras_count = fields.Integer(dump_only=True, load_default=0)
     locations_count = fields.Integer(dump_only=True, load_default=0)
     departments_count = fields.Integer(dump_only=True, load_default=0)
-    
+
     deleted_at = fields.DateTime(dump_only=True)
+
+    def get_modules(self, obj):
+        """
+        Enforced modules. The organization list dumps (Organization, counts...)
+        rows, so take the Organization out of the row; when no organization can
+        be found, say nothing rather than guess.
+        """
+        from ..utils.modules import modules_from_features
+        if isinstance(obj, dict):
+            return modules_from_features(obj.get('enabled_features')) if 'enabled_features' in obj else None
+        org = obj if hasattr(obj, 'enabled_features') else None
+        if org is None:
+            try:
+                first = obj[0]
+                org = first if hasattr(first, 'enabled_features') else None
+            except (TypeError, IndexError, KeyError):
+                org = None
+        return modules_from_features(org.enabled_features) if org is not None else None
 
 
 class OrganizationCreateSchema(Schema):
@@ -61,10 +82,11 @@ class OrganizationCreateSchema(Schema):
     address = fields.String(allow_none=True)
     contact_email = fields.Email(allow_none=True)
     contact_phone = fields.String(allow_none=True, validate=validate.Length(max=32))
+    website = fields.URL(allow_none=True)
     organization_type = fields.String(
         load_default='office',
         validate=validate.OneOf([
-            'school', 'office', 'apartment', 'home', 'hospital', 'retail', 
+            'school', 'office', 'apartment', 'home', 'hospital', 'retail',
             'warehouse', 'factory', 'hotel', 'restaurant', 'gym', 'other'
         ])
     )
@@ -85,9 +107,10 @@ class OrganizationUpdateSchema(Schema):
     address = fields.String(allow_none=True)
     contact_email = fields.Email(allow_none=True)
     contact_phone = fields.String(allow_none=True, validate=validate.Length(max=32))
+    website = fields.URL(allow_none=True)
     organization_type = fields.String(
         validate=validate.OneOf([
-            'school', 'office', 'apartment', 'home', 'hospital', 'retail', 
+            'school', 'office', 'apartment', 'home', 'hospital', 'retail',
             'warehouse', 'factory', 'hotel', 'restaurant', 'gym', 'other'
         ])
     )

@@ -21,6 +21,7 @@ from ...schemas.organization import (
 )
 from ...services.organization_service import OrganizationService
 from ...middlewares.rbac_middleware import require_permission
+from ...utils.org_time import org_today
 
 bp = Blueprint('organizations_api', __name__, url_prefix='/api/v2/organizations')
 
@@ -372,7 +373,7 @@ def get_org_attendance_stats(org_id):
     
     try:
         # Get last 30 days for trend
-        end_date = datetime.utcnow().date()
+        end_date = org_today(org_id)
         start_date = end_date - timedelta(days=30)
         
         summary = AttendanceService.get_organization_attendance_summary(
@@ -426,7 +427,7 @@ def get_org_attendance_stats(org_id):
         import calendar
 
         employee_trend = []
-        today = datetime.utcnow().date()
+        today = org_today(org_id)
         
         # Iterate back 5 months + current month = 6 data points
         for i in range(5, -1, -1):
@@ -618,11 +619,11 @@ def get_employees_attendance_summary(org_id):
                 else:
                     end_date = datetime(month_date.year, month_date.month + 1, 1).date() - timedelta(days=1)
             except ValueError:
-                start_date = datetime.utcnow().date().replace(day=1)
-                end_date = datetime.utcnow().date()
+                start_date = org_today(org_id).replace(day=1)
+                end_date = org_today(org_id)
         else:
             # Default to current month
-            today = datetime.utcnow().date()
+            today = org_today(org_id)
             start_date = today.replace(day=1)
             end_date = today
         
@@ -772,11 +773,11 @@ def get_top_performers(org_id):
                 else:
                     end_date = datetime(month_date.year, month_date.month + 1, 1).date() - timedelta(days=1)
             except ValueError:
-                start_date = datetime.utcnow().date().replace(day=1)
-                end_date = datetime.utcnow().date()
+                start_date = org_today(org_id).replace(day=1)
+                end_date = org_today(org_id)
         else:
             # Default to current month
-            today = datetime.utcnow().date()
+            today = org_today(org_id)
             start_date = today.replace(day=1)
             end_date = today
         
@@ -1099,3 +1100,34 @@ def download_employees(org_id):
             print("[download_employees] Query String: {}".format(request.query_string.decode()))
         
         return error_response('Internal server error: {}'.format(error_msg), 500)
+
+@bp.route('/<org_id>/on-site', methods=['GET'])
+@jwt_required()
+def get_onsite_roster(org_id):
+    """
+    Get live roster of everyone currently on site (employees, active visitors, vehicles)
+    ---
+    tags:
+      - Organizations
+    security:
+      - Bearer: []
+    parameters:
+      - name: org_id
+        in: path
+        type: string
+        required: true
+        description: Organization ID
+    responses:
+      200:
+        description: On-site roster retrieved successfully
+    """
+    try:
+        from ...utils.helpers import assert_org_access
+        assert_org_access(org_id)
+        from ...services.onsite_service import OnsiteService
+        data = OnsiteService.get_onsite_roster(org_id)
+        return success_response(data, 200)
+    except ValueError as e:
+        return error_response(str(e), 404)
+    except Exception as e:
+        return error_response(str(e), 500)

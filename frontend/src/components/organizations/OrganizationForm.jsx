@@ -1,34 +1,194 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { message } from 'antd';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Building,
+  Building2,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  Home,
+  Layers,
+  Mail,
+} from 'lucide-react';
 import { organizationsService, ORGANIZATION_TYPES } from '../../services/organizationsService';
-import FeatureConfiguration from './FeatureConfiguration';
-import '../../styles/OrganizationForm.css';
+import FeatureConfiguration, {
+  MODULES,
+  applyPlan,
+  countModules,
+  detectPlanFromFeatures,
+  getPlan,
+  planForModuleCount,
+} from './FeatureConfiguration';
+import { getTimezoneOptionsWith, getBrowserTimezone } from '../../utils/timezones';
+
+const STEPS = [
+  {
+    id: 'basic',
+    title: 'Basics',
+    hint: 'Name, code and type',
+    heading: 'Basic information',
+    description: 'How this organization is named and identified.',
+    icon: Building2,
+    fields: ['name', 'code', 'organization_type'],
+  },
+  {
+    id: 'contact',
+    title: 'Contact',
+    hint: 'Email, phone and address',
+    heading: 'Contact details',
+    description: 'Where people can reach this organization. All optional.',
+    icon: Mail,
+    fields: ['contact_email', 'contact_phone', 'website', 'address'],
+  },
+  {
+    id: 'hours',
+    title: 'Working hours',
+    hint: 'Time zone and open days',
+    heading: 'Working hours',
+    description: 'Used for attendance, schedules and reports.',
+    icon: Clock,
+    fields: ['timezone', 'working_hours'],
+  },
+  {
+    id: 'plan',
+    title: 'Plan & modules',
+    hint: 'What it can use',
+    heading: 'Plan & modules',
+    description: 'Pick a plan and turn on the modules this organization needs.',
+    icon: Layers,
+    fields: ['subscription_plan', 'enabled_features'],
+  },
+];
+
+const ORG_TYPES = [
+  { value: ORGANIZATION_TYPES.OFFICE, label: 'Office', icon: Building2 },
+  { value: ORGANIZATION_TYPES.SCHOOL, label: 'School', icon: GraduationCap },
+  { value: ORGANIZATION_TYPES.APARTMENT, label: 'Apartment', icon: Building },
+  { value: ORGANIZATION_TYPES.HOME, label: 'Home', icon: Home },
+];
+
+const DAYS = [
+  { value: 1, short: 'Mon' },
+  { value: 2, short: 'Tue' },
+  { value: 3, short: 'Wed' },
+  { value: 4, short: 'Thu' },
+  { value: 5, short: 'Fri' },
+  { value: 6, short: 'Sat' },
+  { value: 0, short: 'Sun' },
+];
+
+const DAY_PRESETS = [
+  { label: 'Mon–Fri', days: [1, 2, 3, 4, 5] },
+  { label: 'Mon–Sat', days: [1, 2, 3, 4, 5, 6] },
+  { label: 'Every day', days: [0, 1, 2, 3, 4, 5, 6] },
+];
+
+const DEFAULT_FEATURES = {
+  visitor_management: false,
+  employee_attendance: true,
+  advanced_analytics: true,
+  camera_integration: true,
+  multi_location: true,
+  security_alerts: true,
+  access_control: false,
+  lpr_integration: false,
+  event_management: false,
+  video_search: false,
+};
+
+// Fields without their own input, whose server errors show at the top of the step
+const UNRENDERED_FIELDS = ['organization_type', 'working_hours', 'subscription_plan', 'enabled_features'];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const sameDays = (a = [], b = []) => a.length === b.length && b.every((d) => a.includes(d));
+
+const daysLabel = (days = []) => {
+  if (days.length === 0) return 'No days';
+  const preset = DAY_PRESETS.find((p) => sameDays(days, p.days));
+  if (preset) return preset.label;
+  return DAYS.filter((d) => days.includes(d.value)).map((d) => d.short).join(', ');
+};
+
+const toMinutes = (hhmm) => {
+  const [h, m] = String(hhmm || '').split(':').map(Number);
+  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+};
+
+const hoursSummary = ({ start, end, days = [] }) => {
+  const s = toMinutes(start);
+  const e = toMinutes(end);
+  if (s === null || e === null) return null;
+  const span = (e - s + 1440) % 1440 || 1440;
+  const hours = Math.round((span / 60) * 10) / 10;
+  const overnight = e <= s && span !== 1440;
+  return `Open ${hours} hour${hours === 1 ? '' : 's'} a day${overnight ? ' (overnight)' : ''}, ${days.length} day${days.length === 1 ? '' : 's'} a week`;
+};
+
+const suggestCode = (name) => (name.toUpperCase().match(/[A-Z0-9]+/g) || []).join('-').slice(0, 20).replace(/-+$/, '');
+
+const normalizeWebsite = (value) => {
+  const v = (value || '').trim();
+  if (!v) return '';
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+};
+
+const validate = (data) => {
+  const errors = {};
+  const name = data.name.trim();
+  const code = data.code.trim();
+
+  if (!name) errors.name = 'Enter the organization name';
+  else if (name.length < 2) errors.name = 'Use at least 2 characters';
+
+  if (!code) errors.code = 'Enter a short code';
+  else if (code.length < 2) errors.code = 'Use at least 2 characters';
+
+  if (data.contact_email.trim() && !EMAIL_RE.test(data.contact_email.trim())) {
+    errors.contact_email = 'This doesn’t look like an email address';
+  }
+  if (data.contact_phone.trim() && /[^\d\s+()\-.]/.test(data.contact_phone.trim())) {
+    errors.contact_phone = 'Use digits, spaces, +, - or ( ) only';
+  }
+  const website = normalizeWebsite(data.website);
+  if (website) {
+    try {
+      const url = new URL(website);
+      if (!url.hostname.includes('.')) errors.website = 'Enter a full address, like example.com';
+    } catch {
+      errors.website = 'Enter a full address, like example.com';
+    }
+  }
+  return errors;
+};
+
+const stepOfField = (field) => {
+  const index = STEPS.findIndex((s) => s.fields.includes(field));
+  return index === -1 ? 0 : index;
+};
 
 const OrganizationForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id: orgId } = useParams();
   const isEditMode = Boolean(orgId);
+
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(isEditMode);
-
-  // Helper function to determine navigation context
-  const getNavigationPaths = useCallback(() => {
-    const isAdminPanel = location.pathname.includes('/admin-panel/');
-
-    if (isAdminPanel) {
-      return {
-        listPath: '/admin-panel/dashboard', // admin-panel goes back to dashboard
-        detailPath: (id) => `/admin-panel/organizations/${id}`
-      };
-    } else {
-      return {
-        listPath: '/super-admin/organizations',
-        detailPath: (id) => `/super-admin/organizations/${id}`
-      };
-    }
-  }, [location.pathname]);
+  const [step, setStep] = useState(0);
+  const [furthestStep, setFurthestStep] = useState(isEditMode ? STEPS.length - 1 : 0);
+  const [touched, setTouched] = useState({});
+  const [serverErrors, setServerErrors] = useState({});
+  const [codeEdited, setCodeEdited] = useState(isEditMode);
+  const [saved, setSaved] = useState({ name: '', code: '' });
+  const scrollRef = useRef(null);
+  const railRef = useRef(null);
+  const formRef = useRef(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -36,578 +196,674 @@ const OrganizationForm = () => {
     address: '',
     contact_email: '',
     contact_phone: '',
+    website: '',
     organization_type: ORGANIZATION_TYPES.OFFICE,
-    timezone: 'Asia/Kolkata',
-    working_hours: {
-      start: '09:00',
-      end: '18:00',
-      days: [1, 2, 3, 4, 5] // Monday to Friday
-    },
+    timezone: getBrowserTimezone(),
+    working_hours: { start: '09:00', end: '18:00', days: [1, 2, 3, 4, 5] },
     settings: {},
-    enabled_features: {
-      visitor_management: false,
-      employee_attendance: true,
-      advanced_analytics: true,
-      camera_integration: true,
-      multi_location: true,
-      security_alerts: true,
-      lpr_integration: false,
-      video_search: false
-    },
-    subscription_plan: 'free'
-    // Note: is_active and subscription_tier are not supported on create
-    // Organizations are created as active by default
+    enabled_features: { ...DEFAULT_FEATURES },
+    subscription_plan: 'free',
   });
 
-  const [errors, setErrors] = useState({});
-
-  // Auto-detect subscription plan based on enabled features
-  const detectPlanFromFeatures = (enabledFeatures) => {
-    if (!enabledFeatures || typeof enabledFeatures !== 'object') {
-      return 'free';
+  const getNavigationPaths = useCallback(() => {
+    if (location.pathname.includes('/admin-panel/')) {
+      return { listPath: '/admin-panel/dashboard', detailPath: (id) => `/admin-panel/organizations/${id}` };
     }
+    return { listPath: '/super-admin/organizations', detailPath: (id) => `/super-admin/organizations/${id}` };
+  }, [location.pathname]);
 
-    // Key features: Attendance, Visitor, LPR
-    const keyFeatures = ['employee_attendance', 'visitor_management', 'lpr_integration'];
-    const selectedKeyCount = keyFeatures.filter(k => enabledFeatures[k]).length;
-
-    // Enterprise features
-    const hasEnterprise = enabledFeatures.video_search;
-
-    if (hasEnterprise) return 'enterprise';
-    if (selectedKeyCount > 2) return 'professional'; // All 3 key features = Professional
-    if (selectedKeyCount === 2) return 'starter';     // 2 key features = Starter
-    return 'free';                                    // 1 (or 0) key feature = Free
-  };
-
-  // Load existing organization data for edit mode
   useEffect(() => {
-    if (isEditMode && orgId) {
-      const fetchOrganization = async () => {
-        try {
-          setInitialLoading(true);
-          const response = await organizationsService.getById(orgId);
-          if (response.success) {
-            const org = response.data;
-            // Auto-detect plan if not set
-            const detectedPlan = org.subscription_plan || detectPlanFromFeatures(org.enabled_features || {});
-
-            setFormData({
-              name: org.name || '',
-              code: org.code || '',
-              address: org.address || '',
-              contact_email: org.contact_email || '',
-              contact_phone: org.contact_phone || '',
-              organization_type: org.organization_type || ORGANIZATION_TYPES.OFFICE,
-              timezone: org.timezone || 'Asia/Kolkata',
-              working_hours: {
-                start: '09:00',
-                end: '18:00',
-                days: [1, 2, 3, 4, 5],
-                ...(org.working_hours || {})
-              },
-              settings: org.settings || {},
-              enabled_features: {
-                visitor_management: false,
-                employee_attendance: true,
-                advanced_analytics: true,
-                camera_integration: true,
-                multi_location: true,
-                security_alerts: true,
-                lpr_integration: false,
-                video_search: false,
-                ...(org.enabled_features || {})
-              },
-              subscription_plan: detectedPlan
-            });
-          }
-        } catch (error) {
-          console.error('Error fetching organization:', error);
-          message.error('Failed to load organization data');
-          const { listPath } = getNavigationPaths();
-          navigate(listPath);
-        } finally {
-          setInitialLoading(false);
+    if (!isEditMode || !orgId) return;
+    const fetchOrganization = async () => {
+      try {
+        setInitialLoading(true);
+        const response = await organizationsService.getById(orgId);
+        if (response.success) {
+          const org = response.data;
+          const features = { ...DEFAULT_FEATURES, ...(org.enabled_features || {}) };
+          setSaved({ name: org.name || '', code: org.code || '' });
+          setFormData({
+            name: org.name || '',
+            code: org.code || '',
+            address: org.address || '',
+            contact_email: org.contact_email || '',
+            contact_phone: org.contact_phone || '',
+            website: org.website || '',
+            organization_type: org.organization_type || ORGANIZATION_TYPES.OFFICE,
+            timezone: org.timezone || 'Asia/Kolkata',
+            working_hours: { start: '09:00', end: '18:00', days: [1, 2, 3, 4, 5], ...(org.working_hours || {}) },
+            settings: org.settings || {},
+            enabled_features: features,
+            subscription_plan: org.subscription_plan || detectPlanFromFeatures(features),
+          });
         }
-      };
-
-      fetchOrganization();
-    }
+      } catch (error) {
+        console.error('Error fetching organization:', error);
+        message.error('Failed to load organization data');
+        navigate(getNavigationPaths().listPath);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+    fetchOrganization();
   }, [isEditMode, orgId, navigate, getNavigationPaths]);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-    // Clear error for this field
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+  // On a step change: bring the active step into the (horizontally scrolling, on
+  // small screens) step bar, and scroll back up if the form's top is out of view.
+  useEffect(() => {
+    const rail = railRef.current;
+    const active = rail?.querySelector('[aria-current="step"]');
+    if (rail && active && rail.scrollWidth > rail.clientWidth) {
+      rail.scrollTo({ left: active.offsetLeft - 8, behavior: 'smooth' });
+    }
+    const container = scrollRef.current;
+    const form = formRef.current;
+    if (container && form && form.getBoundingClientRect().top < container.getBoundingClientRect().top) {
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [step]);
+
+  const liveErrors = useMemo(() => validate(formData), [formData]);
+  const errorFor = (field) => serverErrors[field] || (touched[field] ? liveErrors[field] : undefined);
+  const stepHasErrors = (index) => STEPS[index].fields.some((f) => errorFor(f));
+
+  const setField = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (serverErrors[field]) setServerErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const handleNameChange = (value) => {
+    setFormData((prev) => ({ ...prev, name: value, code: codeEdited ? prev.code : suggestCode(value) }));
+    setServerErrors((prev) => ({ ...prev, name: undefined, ...(codeEdited ? {} : { code: undefined }) }));
+  };
+
+  const touch = (field) => setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const setWorkingHours = (patch) => setFormData((prev) => ({ ...prev, working_hours: { ...prev.working_hours, ...patch } }));
+
+  const toggleDay = (day) => {
+    const days = formData.working_hours?.days || [];
+    setWorkingHours({ days: (days.includes(day) ? days.filter((d) => d !== day) : [...days, day]).sort((a, b) => a - b) });
+  };
+
+  const handlePlanChange = (planId) => {
+    const { features, turnedOff } = applyPlan(formData.enabled_features, planId);
+    setFormData((prev) => ({ ...prev, subscription_plan: planId, enabled_features: features }));
+    if (turnedOff.length) {
+      const { name, moduleLimit } = getPlan(planId);
+      message.info(`${name} allows ${moduleLimit} module${moduleLimit === 1 ? '' : 's'} — turned off ${turnedOff.join(', ')}`);
     }
   };
 
-  const handleWorkingHoursChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      working_hours: {
-        ...prev.working_hours,
-        [field]: value
-      }
-    }));
+  const handleModuleToggle = (key) => {
+    const features = { ...formData.enabled_features, [key]: !formData.enabled_features[key] };
+    const planId = planForModuleCount(countModules(features), formData.subscription_plan);
+    setFormData((prev) => ({ ...prev, enabled_features: features, subscription_plan: planId }));
+    if (planId !== formData.subscription_plan) {
+      message.info(`Plan changed to ${getPlan(planId).name} to fit ${countModules(features)} modules`);
+    }
   };
 
-  const handleSubscriptionPlanChange = (planId) => {
-    // Define available features per plan
-    const PLAN_FEATURES = {
-      free: ['employee_attendance', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      starter: ['employee_attendance', 'visitor_management', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      professional: ['employee_attendance', 'visitor_management', 'lpr_integration', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'],
-      enterprise: ['employee_attendance', 'visitor_management', 'lpr_integration', 'advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search']
-    };
+  /** Marks every field in steps [from, to) as touched; returns the first step with an error, or -1. */
+  const checkSteps = (from, to) => {
+    const fields = STEPS.slice(from, to).flatMap((s) => s.fields);
+    setTouched((prev) => fields.reduce((acc, f) => ({ ...acc, [f]: true }), prev));
+    for (let i = from; i < to; i += 1) {
+      if (STEPS[i].fields.some((f) => liveErrors[f] || serverErrors[f])) return i;
+    }
+    return -1;
+  };
 
-    const availableFeatures = PLAN_FEATURES[planId] || [];
-    const LOCKED_FEATURES = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search'];
-
-    // Update enabled features based on plan availability
-    const newEnabledFeatures = Object.keys(formData.enabled_features || {}).reduce((acc, key) => {
-      // If feature is available in the new plan
-      if (availableFeatures.includes(key)) {
-        // If it's a locked feature, force it to true
-        if (LOCKED_FEATURES.includes(key)) {
-          acc[key] = true;
-        } else {
-          // Otherwise keep current state or default to true if it wasn't there before
-          acc[key] = formData.enabled_features[key] !== undefined ? formData.enabled_features[key] : false;
-        }
-      } else {
-        acc[key] = false; // Disable unavailable features
+  const goToStep = (target) => {
+    if (target > step) {
+      const bad = checkSteps(0, target);
+      if (bad !== -1) {
+        setStep(bad);
+        return;
       }
-      return acc;
-    }, {});
+    }
+    setStep(target);
+    setFurthestStep((prev) => Math.max(prev, target));
+  };
 
-    // Special Logic: If downgrading to Starter/Free, we might need to trim key features
-    // Key features: Attendance, Visitor, LPR
-    const KEY_FEATURES = ['employee_attendance', 'visitor_management', 'lpr_integration'];
+  const buildPayload = () => {
+    const blankToNull = (v) => {
+      const t = (v || '').trim();
+      return t === '' ? null : t;
+    };
+    return {
+      ...formData,
+      name: formData.name.trim(),
+      code: formData.code.trim(),
+      address: blankToNull(formData.address),
+      contact_email: blankToNull(formData.contact_email),
+      contact_phone: blankToNull(formData.contact_phone),
+      website: blankToNull(normalizeWebsite(formData.website)),
+    };
+  };
 
-    // Get currently enabled key features from the NEW set (which has already filtered by availability)
-    const activeKeyFeatures = KEY_FEATURES.filter(k => newEnabledFeatures[k]);
-
-    let limit = 1;
-    if (planId === 'starter') limit = 2;
-    if (planId === 'professional' || planId === 'enterprise') limit = 3;
-
-    // If we have more than limit, disable the extras (keep the first N found)
-    if (activeKeyFeatures.length > limit) {
-      const featuresToKeep = activeKeyFeatures.slice(0, limit);
-      KEY_FEATURES.forEach(k => {
-        newEnabledFeatures[k] = featuresToKeep.includes(k);
+  const applyServerErrors = (error) => {
+    const data = error.response?.data || {};
+    const fieldErrors = {};
+    if (data.errors && typeof data.errors === 'object') {
+      Object.entries(data.errors).forEach(([field, msgs]) => {
+        fieldErrors[field] = Array.isArray(msgs) ? msgs.join(' ') : String(msgs);
       });
     }
+    const msg = data.message || data.error || '';
+    // Create reports "Organization with code 'X' already exists" (or name); edit only
+    // checks names, so a duplicate code surfaces as the database's generic conflict.
+    const codeTaken = /with code '/i.test(msg)
+      || (isEditMode && msg === 'This record already exists' && formData.code.trim() !== saved.code);
+    if (!fieldErrors.code && codeTaken) fieldErrors.code = 'Another organization already uses this code';
+    if (!fieldErrors.name && /with name '/i.test(msg)) fieldErrors.name = 'Another organization already has this name';
 
-    setFormData(prev => ({
-      ...prev,
-      subscription_plan: planId,
-      enabled_features: newEnabledFeatures
-    }));
-  };
-
-  const handleFeatureToggle = (featureName) => {
-    const currentFeatures = formData.enabled_features || {};
-    const newEnabledFeatures = {
-      ...currentFeatures,
-      [featureName]: !currentFeatures[featureName]
-    };
-
-    // Auto-detect the appropriate plan based on enabled features
-    const detectedPlan = detectPlanFromFeatures(newEnabledFeatures);
-
-    setFormData(prev => ({
-      ...prev,
-      enabled_features: newEnabledFeatures,
-      subscription_plan: detectedPlan
-    }));
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Organization name is required';
-    } else if (formData.name.length < 2 || formData.name.length > 255) {
-      newErrors.name = 'Organization name must be between 2-255 characters';
+    const known = Object.keys(fieldErrors).filter((f) => STEPS.some((s) => s.fields.includes(f)));
+    if (known.length) {
+      setServerErrors((prev) => ({ ...prev, ...fieldErrors }));
+      setStep(Math.min(...known.map(stepOfField)));
+      return 'Please fix the highlighted fields';
     }
-
-    if (!formData.code.trim()) {
-      newErrors.code = 'Organization code is required';
-    } else if (formData.code.length < 2 || formData.code.length > 50) {
-      newErrors.code = 'Organization code must be between 2-50 characters';
-    }
-
-    if (formData.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contact_email)) {
-      newErrors.contact_email = 'Invalid email format';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return msg && msg !== 'Validation failed' ? msg : null;
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      message.error('Please fix the errors in the form');
+    e?.preventDefault();
+    if (!isEditMode && step < STEPS.length - 1) {
+      goToStep(step + 1);
+      return;
+    }
+    const bad = checkSteps(0, STEPS.length);
+    if (bad !== -1) {
+      setStep(bad);
+      message.error('Please fix the highlighted fields');
       return;
     }
 
     try {
       setLoading(true);
-      let response;
-
+      const { listPath, detailPath } = getNavigationPaths();
       if (isEditMode) {
-        response = await organizationsService.update(orgId, formData);
+        const response = await organizationsService.update(orgId, buildPayload());
         if (response.success) {
-          message.success('Organization updated successfully');
-          const { detailPath } = getNavigationPaths();
+          message.success('Organization updated');
           navigate(detailPath(orgId));
         }
       } else {
-        response = await organizationsService.create(formData);
+        const response = await organizationsService.create(buildPayload());
         if (response.success) {
-          message.success('Organization created successfully');
-          const { listPath, detailPath } = getNavigationPaths();
+          message.success('Organization created');
           const newOrgId = response.data?.id;
-          if (newOrgId) {
-            navigate(detailPath(newOrgId));
-          } else {
-            navigate(listPath);
-          }
+          navigate(newOrgId ? detailPath(newOrgId) : listPath);
         }
       }
     } catch (error) {
       console.error(`Error ${isEditMode ? 'updating' : 'creating'} organization:`, error);
-      message.error(error.response?.data?.message || `Failed to ${isEditMode ? 'update' : 'create'} organization`);
+      message.error(applyServerErrors(error) || `Failed to ${isEditMode ? 'update' : 'create'} organization`);
     } finally {
       setLoading(false);
     }
   };
 
   const handleCancel = () => {
-    const { listPath } = getNavigationPaths();
-    navigate(listPath);
+    const { listPath, detailPath } = getNavigationPaths();
+    navigate(isEditMode ? detailPath(orgId) : listPath);
   };
 
-  return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 py-8 h-screen overflow-y-auto">
-      {/* Header */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-teal-500 to-teal-600 rounded-2xl mb-4 shadow-lg">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-          </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">
-            {isEditMode ? 'Edit Organization' : 'Create New Organization'}
-          </h1>
-          <p className="text-lg text-slate-600">
-            {isEditMode ? 'Update organization details and feature configuration' : 'Fill in the details to create a new organization with custom features'}
+  const renderField = ({ field, label, required, help, className = '', children }) => {
+    const error = errorFor(field);
+    return (
+      <div className={className}>
+        <label htmlFor={field} className="ah-label">
+          {label}
+          {required && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
+          {!required && <span className="ml-1.5 text-xs font-normal text-fg-subtle">Optional</span>}
+        </label>
+        {React.cloneElement(children, {
+          id: field,
+          name: field,
+          'aria-invalid': error ? 'true' : 'false',
+          'aria-describedby': error ? `${field}-error` : help ? `${field}-help` : undefined,
+        })}
+        {error ? (
+          <p id={`${field}-error`} className="ah-error flex items-center gap-1" role="alert">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {error}
           </p>
+        ) : (
+          help && <p id={`${field}-help`} className="ah-help">{help}</p>
+        )}
+      </div>
+    );
+  };
+
+  if (initialLoading) {
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto bg-canvas">
+        <div className="mx-auto max-w-6xl px-4 lg:px-8 py-8">
+          <div className="ah-skeleton h-5 w-40 mb-4" />
+          <div className="ah-skeleton h-8 w-72 mb-8" />
+          <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <div className="ah-skeleton h-72 hidden lg:block" />
+            <div className="ah-skeleton h-[28rem]" />
+          </div>
         </div>
       </div>
+    );
+  }
 
-      {initialLoading ? (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-teal-50/95 rounded-2xl shadow-lg p-12 border border-slate-200 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-100 rounded-full mb-4">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600"></div>
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Loading Organization</h3>
-            <p className="text-slate-600">Please wait while we fetch the organization details...</p>
-          </div>
+  const current = STEPS[step];
+  const isLast = step === STEPS.length - 1;
+  const typeOptions = ORG_TYPES.some((t) => t.value === formData.organization_type)
+    ? ORG_TYPES
+    : [...ORG_TYPES, {
+      value: formData.organization_type,
+      label: formData.organization_type.charAt(0).toUpperCase() + formData.organization_type.slice(1),
+      icon: Building2,
+    }];
+  const plan = getPlan(formData.subscription_plan);
+  const activeModules = Object.keys(MODULES).filter((k) => formData.enabled_features[k]);
+  const hoursText = hoursSummary(formData.working_hours);
+
+  const summary = [
+    { label: 'Name', value: formData.name.trim() },
+    { label: 'Code', value: formData.code.trim() },
+    { label: 'Type', value: typeOptions.find((t) => t.value === formData.organization_type)?.label },
+    {
+      label: 'Hours',
+      value: `${formData.working_hours.start}–${formData.working_hours.end} · ${daysLabel(formData.working_hours.days)}`,
+    },
+    {
+      label: 'Plan',
+      value: `${plan.name} · ${activeModules.length} module${activeModules.length === 1 ? '' : 's'}`,
+    },
+  ];
+
+  return (
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto bg-canvas">
+      <div className="mx-auto max-w-6xl px-4 lg:px-8 pt-6 pb-12">
+        {/* Page header */}
+        <button
+          type="button"
+          onClick={handleCancel}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-brand-700 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {isEditMode ? 'Back to organization' : 'Organizations'}
+        </button>
+        <div className="mt-2 mb-6">
+          <h1 className="font-display text-2xl font-bold text-fg">
+            {isEditMode ? `Edit ${saved.name || 'organization'}` : 'New organization'}
+          </h1>
+          <p className="mt-1 text-fg-muted">
+            {isEditMode
+              ? 'Jump to any section, then save your changes.'
+              : 'Four short steps. Only the name and code are required — you can change everything later.'}
+          </p>
         </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Basic Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-teal-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-teal-500 to-teal-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">Basic Information</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Organization Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.name
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
-                    }`}
-                  placeholder="Enter organization name"
-                  maxLength={255}
-                />
-                {errors.name && <span className="text-red-600 text-sm mt-1 block">{errors.name}</span>}
-              </div>
 
-              <div>
-                <label htmlFor="code" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Organization Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="code"
-                  name="code"
-                  value={formData.code}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.code
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
-                    }`}
-                  placeholder="e.g., ORG001"
-                  maxLength={50}
-                />
-                {errors.code && <span className="text-red-600 text-sm mt-1 block">{errors.code}</span>}
-              </div>
-            </div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          {/* Step rail */}
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-6">
+            <nav aria-label="Form steps">
+              <ol ref={railRef} className="ah-card relative flex gap-1 overflow-x-auto p-2 no-scrollbar lg:flex-col">
+                {STEPS.map((s, index) => {
+                  const active = index === step;
+                  const hasError = stepHasErrors(index);
+                  const done = index !== step && index <= furthestStep && !hasError && (isEditMode || index < furthestStep);
+                  return (
+                    <li key={s.id} className="shrink-0 lg:shrink">
+                      <button
+                        type="button"
+                        onClick={() => goToStep(index)}
+                        aria-current={active ? 'step' : undefined}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                          active ? 'bg-brand-50' : 'hover:bg-surface-muted'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                            hasError
+                              ? 'bg-red-100 text-red-600'
+                              : active
+                                ? 'bg-brand-600 text-white'
+                                : done
+                                  ? 'bg-green-100 text-green-700'
+                                  : 'bg-surface-muted text-fg-subtle'
+                          }`}
+                        >
+                          {hasError ? <AlertCircle className="h-4 w-4" /> : done ? <Check className="h-4 w-4" strokeWidth={3} /> : index + 1}
+                        </span>
+                        <span className="min-w-0">
+                          <span className={`block whitespace-nowrap text-sm font-semibold ${active ? 'text-brand-700' : 'text-fg'}`}>
+                            {s.title}
+                          </span>
+                          <span className="hidden text-xs text-fg-subtle lg:block">{s.hint}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
 
-            <div className="mt-6">
-              <label htmlFor="organization_type" className="block text-sm font-semibold text-slate-700 mb-2">Organization Type</label>
-              <select
-                id="organization_type"
-                name="organization_type"
-                value={formData.organization_type}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all duration-300 focus:outline-none"
-              >
-                <option value={ORGANIZATION_TYPES.SCHOOL}>🏫 School</option>
-                <option value={ORGANIZATION_TYPES.OFFICE}>🏢 Office</option>
-                <option value={ORGANIZATION_TYPES.APARTMENT}>🏘️ Apartment</option>
-                <option value={ORGANIZATION_TYPES.HOME}>🏠 Home</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Address Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-purple-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-cyan-500 to-pink-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">Address Information</h2>
-            </div>
-            <div>
-              <label htmlFor="address" className="block text-sm font-semibold text-slate-700 mb-2">Address</label>
-              <textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                rows="3"
-                placeholder="Enter complete address"
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all duration-300 focus:outline-none resize-none"
-              />
-            </div>
-          </div>
-
-          {/* Contact Information */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-blue-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">Contact Information</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="contact_phone" className="block text-sm font-semibold text-slate-700 mb-2">Contact Phone</label>
-                <input
-                  type="tel"
-                  id="contact_phone"
-                  name="contact_phone"
-                  value={formData.contact_phone}
-                  onChange={handleChange}
-                  placeholder="+91 1234567890"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="contact_email" className="block text-sm font-semibold text-slate-700 mb-2">Contact Email</label>
-                <input
-                  type="email"
-                  id="contact_email"
-                  name="contact_email"
-                  value={formData.contact_email}
-                  onChange={handleChange}
-                  placeholder="contact@example.com"
-                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all duration-300 focus:outline-none ${errors.contact_email
-                    ? 'border-red-500 bg-red-50 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
-                    }`}
-                />
-                {errors.contact_email && <span className="text-red-600 text-sm mt-1 block">{errors.contact_email}</span>}
-              </div>
-            </div>
-          </div>
-
-          {/* Working Hours */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-green-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">Working Hours</h2>
-            </div>
-
-            <div className="mb-6">
-              <label htmlFor="timezone" className="block text-sm font-semibold text-slate-700 mb-2">Timezone</label>
-              <select
-                id="timezone"
-                name="timezone"
-                value={formData.timezone}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-              >
-                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                <option value="America/New_York">America/New_York (EST)</option>
-                <option value="Europe/London">Europe/London (GMT)</option>
-                <option value="Asia/Dubai">Asia/Dubai (GST)</option>
-                <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <label htmlFor="start_time" className="block text-sm font-semibold text-slate-700 mb-2">Start Time</label>
-                <input
-                  type="time"
-                  id="start_time"
-                  value={formData.working_hours.start}
-                  onChange={(e) => handleWorkingHoursChange('start', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="end_time" className="block text-sm font-semibold text-slate-700 mb-2">End Time</label>
-                <input
-                  type="time"
-                  id="end_time"
-                  value={formData.working_hours.end}
-                  onChange={(e) => handleWorkingHoursChange('end', e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 bg-white focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-3">Working Days</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { value: 1, label: 'Monday' },
-                  { value: 2, label: 'Tuesday' },
-                  { value: 3, label: 'Wednesday' },
-                  { value: 4, label: 'Thursday' },
-                  { value: 5, label: 'Friday' },
-                  { value: 6, label: 'Saturday' },
-                  { value: 7, label: 'Sunday' },
-                ].map(day => (
-                  <label key={day.value} className="flex items-center gap-2 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={formData.working_hours?.days ? formData.working_hours.days.includes(day.value) : false}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setFormData(prev => ({
-                          ...prev,
-                          working_hours: {
-                            ...prev.working_hours,
-                            days: checked
-                              ? [...(prev.working_hours?.days || []), day.value].sort()
-                              : (prev.working_hours?.days || []).filter(d => d !== day.value)
-                          }
-                        }));
-                      }}
-                      className="w-5 h-5 rounded border-2 border-slate-300 accent-green-500 cursor-pointer"
-                    />
-                    <span className="text-sm text-slate-700 group-hover:text-slate-900">{day.label}</span>
-                  </label>
+            <div className="ah-card hidden p-4 lg:block">
+              <p className="ah-field-label">Summary</p>
+              <dl className="space-y-2.5">
+                {summary.map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-3 text-sm">
+                    <dt className="shrink-0 text-fg-subtle">{row.label}</dt>
+                    <dd className={`truncate text-right font-medium ${row.value ? 'text-fg' : 'text-fg-subtle'}`} title={row.value || ''}>
+                      {row.value || '—'}
+                    </dd>
+                  </div>
                 ))}
-              </div>
+              </dl>
             </div>
-          </div>
+          </aside>
 
-          {/* Feature Configuration */}
-          <div className="bg-teal-50/95 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-6 border border-slate-200/50">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-teal-100">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-teal-500 to-teal-600 rounded-xl">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+          {/* Step content */}
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="ah-card min-w-0 scroll-mt-4" aria-labelledby={`step-${current.id}`}>
+            <header className="flex items-start gap-4 border-b border-line px-6 py-5 lg:px-8">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <current.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 id={`step-${current.id}`} className="font-display text-lg font-bold text-fg">{current.heading}</h2>
+                <p className="mt-0.5 text-sm text-fg-muted">{current.description}</p>
               </div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900">Feature Configuration</h2>
-                <p className="text-sm text-slate-600 mt-1">Select features and subscription plan that best fits your needs</p>
-              </div>
-            </div>
-            <FeatureConfiguration
-              subscriptionPlan={formData.subscription_plan}
-              enabledFeatures={formData.enabled_features}
-              onPlanChange={handleSubscriptionPlanChange}
-              onFeatureToggle={handleFeatureToggle}
-            />
-          </div>
+              <span className="hidden shrink-0 text-xs font-medium text-fg-subtle sm:block">
+                Step {step + 1} of {STEPS.length}
+              </span>
+            </header>
 
-          {/* Form Actions */}
-          <div className="flex flex-col sm:flex-row justify-end gap-4 mb-8">
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={loading}
-              className="px-6 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50 hover:border-slate-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-8 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold hover:shadow-lg hover:shadow-teal-400/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
-            >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  {isEditMode ? 'Updating...' : 'Creating...'}
-                </>
-              ) : (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  {isEditMode ? 'Update Organization' : 'Create Organization'}
-                </>
+            <div key={current.id} className="animate-fadeIn px-6 py-6 lg:px-8 lg:py-7">
+              {current.fields.filter((f) => UNRENDERED_FIELDS.includes(f) && serverErrors[f]).map((f) => (
+                <p key={f} className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  {serverErrors[f]}
+                </p>
+              ))}
+              {step === 0 && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    {renderField({
+                      field: 'name',
+                      label: 'Organization name',
+                      required: true,
+                      help: 'Shown everywhere in AccessHub.',
+                      children: (
+                        <input
+                          type="text"
+                          className="ah-input"
+                          value={formData.name}
+                          onChange={(e) => handleNameChange(e.target.value)}
+                          onBlur={() => touch('name')}
+                          placeholder="e.g. Acme Corporation"
+                          maxLength={255}
+                          autoFocus={!isEditMode}
+                        />
+                      ),
+                    })}
+                    {renderField({
+                      field: 'code',
+                      label: 'Organization code',
+                      required: true,
+                      help: codeEdited ? 'A short unique ID, like ACME or HQ-BLR.' : 'Filled in from the name. Change it if you like.',
+                      children: (
+                        <input
+                          type="text"
+                          className="ah-input"
+                          value={formData.code}
+                          onChange={(e) => {
+                            setCodeEdited(true);
+                            setField('code', e.target.value);
+                          }}
+                          onBlur={() => touch('code')}
+                          placeholder="e.g. ACME"
+                          maxLength={50}
+                        />
+                      ),
+                    })}
+                  </div>
+
+                  <fieldset>
+                    <legend className="ah-label">Organization type</legend>
+                    <div role="radiogroup" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {typeOptions.map((t) => {
+                        const selected = formData.organization_type === t.value;
+                        return (
+                          <button
+                            key={t.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setField('organization_type', t.value)}
+                            className={`flex flex-col items-center gap-2 rounded-xl border px-3 py-4 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 ${
+                              selected
+                                ? 'border-brand-500 bg-brand-50 text-brand-700 ring-4 ring-brand-500/10'
+                                : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:bg-surface-muted'
+                            }`}
+                          >
+                            <t.icon className={`h-6 w-6 ${selected ? 'text-brand-600' : 'text-fg-subtle'}`} aria-hidden="true" />
+                            {t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="ah-help">Helps us suggest sensible defaults.</p>
+                  </fieldset>
+                </div>
               )}
-            </button>
-          </div>
-        </form>
-      )}
+
+              {step === 1 && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {renderField({
+                    field: 'contact_email',
+                    label: 'Contact email',
+                    help: 'Used for notifications and visitor emails.',
+                    children: (
+                      <input
+                        type="email"
+                        className="ah-input"
+                        value={formData.contact_email}
+                        onChange={(e) => setField('contact_email', e.target.value)}
+                        onBlur={() => touch('contact_email')}
+                        placeholder="contact@organization.com"
+                        maxLength={120}
+                        autoComplete="email"
+                      />
+                    ),
+                  })}
+                  {renderField({
+                    field: 'contact_phone',
+                    label: 'Contact phone',
+                    children: (
+                      <input
+                        type="tel"
+                        className="ah-input"
+                        value={formData.contact_phone}
+                        onChange={(e) => setField('contact_phone', e.target.value)}
+                        onBlur={() => touch('contact_phone')}
+                        placeholder="+91 98765 43210"
+                        maxLength={32}
+                        autoComplete="tel"
+                      />
+                    ),
+                  })}
+                  {renderField({
+                    field: 'website',
+                    label: 'Website',
+                    className: 'md:col-span-2',
+                    children: (
+                      <input
+                        type="text"
+                        inputMode="url"
+                        className="ah-input"
+                        value={formData.website}
+                        onChange={(e) => setField('website', e.target.value)}
+                        onBlur={() => touch('website')}
+                        placeholder="example.com"
+                        maxLength={247}
+                      />
+                    ),
+                  })}
+                  {renderField({
+                    field: 'address',
+                    label: 'Address',
+                    className: 'md:col-span-2',
+                    children: (
+                      <textarea
+                        className="ah-input h-auto min-h-[6rem] resize-y py-2.5"
+                        rows={3}
+                        value={formData.address}
+                        onChange={(e) => setField('address', e.target.value)}
+                        placeholder="Street, city, state and PIN code"
+                      />
+                    ),
+                  })}
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    {renderField({
+                      field: 'timezone',
+                      label: 'Time zone',
+                      required: true,
+                      className: 'md:col-span-3',
+                      children: (
+                        <select className="ah-input" value={formData.timezone} onChange={(e) => setField('timezone', e.target.value)}>
+                          {getTimezoneOptionsWith(formData.timezone).map((tz) => (
+                            <option key={tz.value} value={tz.value}>{tz.label}</option>
+                          ))}
+                        </select>
+                      ),
+                    })}
+                    <div>
+                      <label htmlFor="start_time" className="ah-label">Opens at</label>
+                      <input
+                        id="start_time"
+                        type="time"
+                        className="ah-input"
+                        value={formData.working_hours.start}
+                        onChange={(e) => setWorkingHours({ start: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="end_time" className="ah-label">Closes at</label>
+                      <input
+                        id="end_time"
+                        type="time"
+                        className="ah-input"
+                        value={formData.working_hours.end}
+                        onChange={(e) => setWorkingHours({ end: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div role="group" aria-labelledby="open-days-label">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span id="open-days-label" className="ah-label mb-0">Open days</span>
+                      <div className="flex gap-1">
+                        {DAY_PRESETS.map((p) => (
+                          <button
+                            key={p.label}
+                            type="button"
+                            onClick={() => setWorkingHours({ days: [...p.days] })}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                              sameDays(formData.working_hours.days, p.days)
+                                ? 'bg-brand-50 text-brand-700'
+                                : 'text-fg-muted hover:bg-surface-muted hover:text-fg'
+                            }`}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                      {DAYS.map((d) => {
+                        const on = formData.working_hours?.days?.includes(d.value);
+                        return (
+                          <button
+                            key={d.value}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => toggleDay(d.value)}
+                            className={`h-11 rounded-xl border text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 ${
+                              on
+                                ? 'border-brand-600 bg-brand-600 text-white'
+                                : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:bg-surface-muted'
+                            }`}
+                          >
+                            {d.short}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <p className="ah-callout flex items-center gap-2 text-sm">
+                    <Clock className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                    {formData.working_hours.days?.length ? hoursText : 'No open days selected — pick at least one day.'}
+                  </p>
+                </div>
+              )}
+
+              {step === 3 && (
+                <FeatureConfiguration
+                  subscriptionPlan={formData.subscription_plan}
+                  enabledFeatures={formData.enabled_features}
+                  onPlanChange={handlePlanChange}
+                  onModuleToggle={handleModuleToggle}
+                />
+              )}
+            </div>
+
+            {/* Actions */}
+            <footer className="ah-glass sticky bottom-0 flex items-center justify-between gap-3 rounded-b-2xl border-t border-line px-6 py-4 lg:px-8">
+              {step > 0 ? (
+                <button type="button" onClick={() => setStep(step - 1)} className="ah-btn ah-btn-md ah-btn-ghost">
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  Back
+                </button>
+              ) : (
+                <button type="button" onClick={handleCancel} disabled={loading} className="ah-btn ah-btn-md ah-btn-ghost">
+                  Cancel
+                </button>
+              )}
+
+              <div className="flex items-center gap-2">
+                {isEditMode && !isLast && (
+                  <button key="next-secondary" type="button" onClick={() => goToStep(step + 1)} className="ah-btn ah-btn-md ah-btn-secondary">
+                    Next
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+                {!isEditMode && !isLast ? (
+                  <button key="continue" type="button" onClick={() => goToStep(step + 1)} className="ah-btn ah-btn-md ah-btn-primary px-5">
+                    Continue
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button key="submit" type="submit" disabled={loading} className="ah-btn ah-btn-md ah-btn-primary px-5">
+                    {loading ? (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                    ) : (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {loading
+                      ? (isEditMode ? 'Saving…' : 'Creating…')
+                      : (isEditMode ? 'Save changes' : 'Create organization')}
+                  </button>
+                )}
+              </div>
+            </footer>
+          </form>
+        </div>
+      </div>
     </div>
   );
 };

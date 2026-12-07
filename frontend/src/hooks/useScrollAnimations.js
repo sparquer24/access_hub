@@ -127,10 +127,12 @@ export const getAnimationStyle = (index, direction, isVisible, delay = 0) => {
   };
 };
 
-export default {
+const scrollAnimations = {
   useScrollAnimation,
   useStaggeredAnimation,
   useParallax,
   getRandomDirection,
   getAnimationStyle
 };
+
+export default scrollAnimations;

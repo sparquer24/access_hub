@@ -1,53 +1,68 @@
 from fastapi import APIRouter, HTTPException
-from app.models.search import Data, SearchRequest, DataAMS
-from app.services.qdrant_handler import add_data, add_data_AMS, single_retrieval, batch_retrieval
-from app.config import COLLECTION_NAME, COLLECTION_NAME_AMS
+from app.models.search import Data, SearchRequest
+from app.services.qdrant_handler import (
+    add_embedding, delete_person_vectors, single_retrieval, batch_retrieval
+)
+from app.config import COLLECTION_NAME
 from app.utils.logger import setup_logger
 from datetime import datetime, timezone
+from typing import Optional
 
 router = APIRouter()
 logger = setup_logger("Qdrant-FastAPI")
 
+# Startup: ensure collection exists
+@router.on_event("startup")
+async def startup_event():
+    from app.services.qdrant_handler import create_collection
+    create_collection()
+
+
 @router.post("/embedding")
-def add_embedding(data: Data):
+def add_embedding_endpoint(data: Data):
     """
-    Adds a new embedding to the Qdrant collection.
-    Payload format:
+    Stores a person's face embedding(s), replacing any stored before for this person_type.
+    Payload format (one photo or several):
     {
-        "visitor_id": UUID format,
-        "embedding": [0.1, -0.2, ..., 0.4]
+        "visitor_id": UUID format (person_id),
+        "person_type": "visitor" or "employee",
+        "embedding": [0.1, -0.2, ..., 0.4],
+        // or "embeddings": [[...], [...]]
+        "organization_id": "..."   // scopes later searches to this organization
     }
+    Returns 409 if same face already registered as the OTHER type in same organization.
     """
     try:
-        if not hasattr(data, "embedding") or len(data.embedding) == 0:
-            raise ValueError("Embedding is missing or empty.")
-
         timestamp = datetime.now(timezone.utc).isoformat()
-        response = add_data(COLLECTION_NAME, data.visitor_id, data.embedding, timestamp)
-        return response
+        return add_embedding(
+            person_id=data.visitor_id,
+            person_type=data.person_type,
+            vectors=data.vectors(),
+            timestamp=timestamp,
+            organization_id=data.organization_id
+        )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error adding embedding: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-    
-@router.post("/embedding_AMS")
-def add_embedding(data: DataAMS):
+
+
+@router.delete("/embedding/{person_type}/{person_id}")
+def delete_embedding(person_type: str, person_id: str, organization_id: Optional[str] = None):
     """
-    Adds a new embedding to the Qdrant collection.
-    Payload format:
-    {
-        "employee_id": UUID format,
-        "embedding": [0.1, -0.2, ..., 0.4]
-    }
+    Removes every stored face vector for a person (they can no longer be recognized).
+    person_type: "visitor" or "employee"
+    organization_id: optional, scopes deletion to this organization
     """
     try:
-        if not hasattr(data, "embedding") or len(data.embedding) == 0:
-            raise ValueError("Embedding is missing or empty.")
-
-        timestamp = datetime.now(timezone.utc).isoformat()
-        response = add_data_AMS(COLLECTION_NAME_AMS, data.employee_id, data.embedding, timestamp)
-        return response
+        if person_type not in ("visitor", "employee"):
+            raise HTTPException(status_code=400, detail="person_type must be 'visitor' or 'employee'")
+        return {"deleted": delete_person_vectors(person_type, person_id, organization_id)}
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error adding embedding: {e}")
+        logger.error(f"Error deleting embeddings for {person_type} {person_id}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -57,30 +72,16 @@ def search_single(req: SearchRequest):
     Returns the most similar vector match from Qdrant.
     Payload format:
     {
-        "embedding": [0.1, -0.2, ..., 0.4]
+        "embedding": [0.1, -0.2, ..., 0.4],
+        "organization_id": "..."   // optional: only match people of this organization
+        "person_type": "visitor" or "employee"  // optional: filter by type
     }
     """
     try:
-        return single_retrieval(COLLECTION_NAME, req.embedding)
+        return single_retrieval(req.embedding, req.organization_id, req.person_type)
     except Exception as e:
         logger.error(f"Error retrieving match: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-    
-@router.post("/retrieval/single_AMS")
-def search_single(req: SearchRequest):
-    """
-    Returns the most similar vector match from Qdrant.
-    Payload format:
-    {
-        "embedding": [0.1, -0.2, ..., 0.4]
-    }
-    """
-    try:
-        return single_retrieval(COLLECTION_NAME_AMS, req.embedding)
-    except Exception as e:
-        logger.error(f"Error retrieving match: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.post("/retrieval/batch")
 def search_batch(req: list[SearchRequest]):
@@ -88,13 +89,17 @@ def search_batch(req: list[SearchRequest]):
     Returns the closest matches for multiple embeddings.
     Payload format:
     [
-        {"embedding": [...]},
-        {"embedding": [...]}
+        {"embedding": [...], "organization_id": "...", "person_type": "visitor"},
+        {"embedding": [...], "organization_id": "...", "person_type": "visitor"}
     ]
     """
     try:
         embeddings = [r.embedding for r in req]
-        return batch_retrieval(COLLECTION_NAME, embeddings)
+        return batch_retrieval(
+            embeddings,
+            [r.organization_id for r in req],
+            person_types=[r.person_type for r in req],
+        )
     except Exception as e:
         logger.error(f"Error in batch retrieval: {e}")
         raise HTTPException(status_code=500, detail=str(e))

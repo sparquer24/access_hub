@@ -10,7 +10,8 @@ from ...utils.helpers import (
     paginate,
     validate_request,
     validate_query,
-    get_current_user
+    get_current_user,
+    scoped_organization_id
 )
 from ...utils.exceptions import NotFoundError, ForbiddenError
 from ...schemas.leave_request import (
@@ -25,6 +26,23 @@ from ...middlewares.rbac_middleware import require_permission
 from ...utils.decorators import role_required
 
 bp = Blueprint('leaves_api', __name__, url_prefix='/api/v2/leaves')
+
+
+def _guard_leave(leave_id, own_only):
+    """Leave writes stay inside the caller's organization; staff may only
+    change their own requests. Was open across organizations."""
+    from ...models.leave_request import LeaveRequest
+    from ...models import Employee
+    from ...utils.helpers import assert_org_access, assert_self_or_org_admin
+    leave = LeaveRequest.query.filter_by(id=leave_id).first()
+    if not leave:
+        return  # the service reports 404
+    if own_only:
+        employee = Employee.query.filter_by(id=leave.employee_id).first()
+        if employee:
+            assert_self_or_org_admin(employee)
+            return
+    assert_org_access(leave.organization_id)
 
 
 @bp.route('', methods=['POST'])
@@ -211,10 +229,9 @@ def list_leave_requests():
     page = filters.pop('page', 1)
     per_page = filters.pop('per_page', 20)
     
-    # Get current user for tenant isolation
-    current_user = get_current_user()
-    organization_id = getattr(current_user, 'organization_id', None) if current_user else None
-    
+    # Tenant isolation: only super admins may list another organization (or all)
+    organization_id = scoped_organization_id(filters.pop('organization_id', None))
+
     query = LeaveService.list_leave_requests(filters, organization_id)
     result = paginate(query, page, per_page, LeaveRequestSchema)
     
@@ -310,6 +327,7 @@ def update_leave_request(leave_id):
         description: Leave request overlaps with existing request
     """
     data = request.validated_data
+    _guard_leave(leave_id, own_only=True)
     leave_request = LeaveService.update_leave_request(leave_id, data)
     
     schema = LeaveRequestSchema()
@@ -350,6 +368,7 @@ def delete_leave_request(leave_id):
       403:
         $ref: '#/responses/ForbiddenError'
     """
+    _guard_leave(leave_id, own_only=True)
     LeaveService.delete_leave_request(leave_id)
     
     return success_response(message='Leave request deleted successfully')
@@ -403,6 +422,7 @@ def approve_leave_request(leave_id):
         # Construct a minimal user dict for the service
         current_user = {'id': get_jwt_identity()}
     
+    _guard_leave(leave_id, own_only=False)
     leave_request = LeaveService.approve_leave_request(leave_id, data, current_user)
     
     schema = LeaveRequestSchema()
@@ -460,6 +480,7 @@ def reject_leave_request(leave_id):
         # Construct a minimal user dict for the service
         current_user = {'id': get_jwt_identity()}
     
+    _guard_leave(leave_id, own_only=False)
     leave_request = LeaveService.reject_leave_request(leave_id, data, current_user)
     
     schema = LeaveRequestSchema()

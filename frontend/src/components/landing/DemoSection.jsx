@@ -1,155 +1,155 @@
 /**
- * Demo Component for Landing Page
- * Shows interactive preview of VMS features
+ * "How it works" section for the landing page — an interactive tab set
+ * previewing the dashboard, visitor flow and analytics.
  */
 import React, { useState } from 'react';
-import { ArrowRight } from '../icons/Icons';
+import { Link } from 'react-router-dom';
+import { LayoutGrid, UserPlus, BarChart3, ArrowRight, Check } from 'lucide-react';
+import Reveal from './Reveal';
+
+const DEMOS = {
+  dashboard: {
+    tab: 'Dashboard',
+    icon: LayoutGrid,
+    title: 'One real-time view of every site',
+    description: 'Monitor people, visitors, vehicles and cameras across all your locations from a single, calm dashboard.',
+    stats: [
+      { label: 'Active employees', value: '156' },
+      { label: 'Visitors today', value: '43' },
+      { label: 'Camera alerts', value: '2' },
+      { label: 'Locations', value: '3' },
+    ],
+  },
+  visitor: {
+    tab: 'Visitor flow',
+    icon: UserPlus,
+    title: 'Check-in that takes seconds, not forms',
+    description: 'Photo registration, printed badges and camera-verified entry and exit — every visit logged automatically.',
+    steps: [
+      'Reception registers the visitor with a photo',
+      'A visitor badge is printed',
+      'Cameras recognize the visitor at entry and exit',
+      'Alerts are raised for unauthorized entries or overstays',
+    ],
+  },
+  analytics: {
+    tab: 'Reports',
+    icon: BarChart3,
+    title: 'Attendance reports, ready when you need them',
+    description: 'Daily and monthly attendance, late arrivals, leaves and visitor history — for HR, managers and admins.',
+    charts: [
+      { label: 'Daily attendance', value: 'Present · Late · Absent' },
+      { label: 'Monthly summary', value: 'Per employee' },
+      { label: 'Leaves', value: 'Requests & approvals' },
+      { label: 'Visitors', value: 'Entry & exit history' },
+    ],
+  },
+};
 
 const DemoSection = () => {
   const [activeDemo, setActiveDemo] = useState('dashboard');
+  const current = DEMOS[activeDemo];
+  const keys = Object.keys(DEMOS);
 
-  const demoScreens = {
-    dashboard: {
-      title: 'Real-time Dashboard',
-      description: 'Monitor all your locations from a single, intuitive dashboard',
-      image: '📊',
-      stats: [
-        { label: 'Active Employees', value: '156', color: 'text-green-600' },
-        { label: 'Visitors Today', value: '43', color: 'text-blue-600' },
-        { label: 'Camera Alerts', value: '2', color: 'text-orange-600' },
-        { label: 'Locations', value: '3', color: 'text-teal-600' }
-      ]
-    },
-    visitor: {
-      title: 'Visitor Management',
-      description: 'Streamline visitor check-in with automated badge printing and notifications',
-      image: '👤',
-      steps: [
-        'Visitor arrives and scans QR code',
-        'Host receives instant notification',
-        'Badge auto-prints with photo',
-        'Access granted to designated areas'
-      ]
-    },
-    analytics: {
-      title: 'Advanced Analytics',
-      description: 'Get insights into traffic patterns, peak hours, and security trends',
-      image: '📈',
-      charts: [
-        { label: 'Peak Hours', value: '9AM - 11AM' },
-        { label: 'Avg Daily Visitors', value: '47' },
-        { label: 'Security Score', value: '98%' },
-        { label: 'Compliance Rate', value: '100%' }
-      ]
-    }
+  const onTabKeyDown = (e) => {
+    const i = keys.indexOf(activeDemo);
+    if (e.key === 'ArrowRight') setActiveDemo(keys[(i + 1) % keys.length]);
+    if (e.key === 'ArrowLeft') setActiveDemo(keys[(i - 1 + keys.length) % keys.length]);
   };
 
-  const currentDemo = demoScreens[activeDemo];
-
   return (
-    <section className="py-20 bg-gradient-to-br from-gray-50 to-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            See AccessHub VMS in Action
+    <section id="how-it-works" className="relative py-24 sm:py-28 scroll-mt-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="text-center max-w-2xl mx-auto mb-12">
+          <p className="ah-eyebrow mb-3">Product tour</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">
+            See AccessHub in action
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Explore how our platform can transform your workplace security and visitor management
+          <p className="mt-4 text-lg text-ink-600">
+            From the front desk to the boardroom — one platform for every entry point.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Demo Navigation */}
-          <div className="space-y-6">
-            <div className="flex space-x-2 mb-8">
-              {Object.entries(demoScreens).map(([key, demo]) => (
+        <Reveal className="flex justify-center mb-10">
+          <div role="tablist" aria-label="Product previews" onKeyDown={onTabKeyDown} className="inline-flex p-1 rounded-2xl bg-white border border-ink-200 shadow-sm overflow-x-auto max-w-full no-scrollbar">
+            {keys.map((key) => {
+              const { tab, icon: Icon } = DEMOS[key];
+              const active = key === activeDemo;
+              return (
                 <button
                   key={key}
+                  role="tab"
+                  id={`demo-tab-${key}`}
+                  aria-selected={active}
+                  aria-controls="demo-panel"
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setActiveDemo(key)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                    activeDemo === key
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  className={`inline-flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
+                    active ? 'bg-ink-900 text-white shadow-md' : 'text-ink-600 hover:text-ink-900'
                   }`}
                 >
-                  {demo.title}
+                  <Icon className="w-4 h-4" /> {tab}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+        </Reveal>
 
-            <div className="bg-teal-50/95 rounded-2xl p-8 shadow-lg">
-              <div className="text-6xl mb-6 text-center">{currentDemo.image}</div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                {currentDemo.title}
-              </h3>
-              <p className="text-gray-600 mb-6">
-                {currentDemo.description}
-              </p>
-
-              {/* Demo Content */}
-              {activeDemo === 'dashboard' && (
-                <div className="grid grid-cols-2 gap-4">
-                  {currentDemo.stats.map((stat, index) => (
-                    <div key={index} className="bg-teal-50 rounded-lg p-4 text-center">
-                      <div className={`text-2xl font-bold ${stat.color}`}>
-                        {stat.value}
-                      </div>
-                      <div className="text-sm text-gray-600">{stat.label}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeDemo === 'visitor' && (
-                <div className="space-y-3">
-                  {currentDemo.steps.map((step, index) => (
-                    <div key={index} className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
-                        {index + 1}
-                      </div>
-                      <span className="text-gray-700">{step}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeDemo === 'analytics' && (
-                <div className="space-y-4">
-                  {currentDemo.charts.map((chart, index) => (
-                    <div key={index} className="flex justify-between items-center py-2 border-b border-gray-200">
-                      <span className="text-gray-700">{chart.label}</span>
-                      <span className="font-semibold text-teal-600">{chart.value}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+        <div
+          id="demo-panel"
+          role="tabpanel"
+          aria-labelledby={`demo-tab-${activeDemo}`}
+          className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-stretch"
+        >
+          <div key={`${activeDemo}-copy`} className="flex flex-col justify-center animate-fadeIn">
+            <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink-900">{current.title}</h3>
+            <p className="mt-4 text-base sm:text-lg text-ink-600 leading-relaxed">{current.description}</p>
+            <Link to="/login" className="ah-btn ah-btn-md ah-btn-primary mt-8 self-start group">
+              Get started <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
-          {/* Mock Interface */}
-          <div className="bg-gradient-to-br from-teal-600 to-teal-600 rounded-2xl p-8 text-white">
-            <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-6 mb-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-3 h-3 bg-red-400 rounded-full"></div>
-                <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
-                <div className="w-3 h-3 bg-green-400 rounded-full"></div>
-              </div>
-              <div className="space-y-3">
-                <div className="bg-white bg-opacity-20 rounded-lg h-4"></div>
-                <div className="bg-white bg-opacity-15 rounded-lg h-4 w-3/4"></div>
-                <div className="bg-white bg-opacity-10 rounded-lg h-4 w-1/2"></div>
-              </div>
-            </div>
+          <div key={`${activeDemo}-panel`} className="rounded-2xl bg-white border border-ink-200 shadow-lg p-6 sm:p-8 animate-scale-in">
+            {current.stats && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {current.stats.map((stat) => (
+                    <div key={stat.label} className="rounded-2xl bg-ink-50 border border-ink-100 p-5">
+                      <div className="font-display text-3xl font-bold text-ink-900 tabular">{stat.value}</div>
+                      <div className="mt-1 text-sm text-ink-500">{stat.label}</div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-4 text-xs text-ink-500">Sample data for illustration.</p>
+              </>
+            )}
 
-            <div className="text-center">
-              <h4 className="text-xl font-semibold mb-2">Ready to get started?</h4>
-              <p className="text-teal-100 mb-6">
-                Experience the full power of AccessHub VMS with our 14-day free trial
-              </p>
-              <button className="bg-white text-teal-600 hover:bg-teal-50 px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2 mx-auto">
-                Start Free Trial <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            {current.steps && (
+              <ol className="relative space-y-5">
+                <span className="absolute left-[15px] top-3 bottom-3 w-px bg-ink-200" aria-hidden="true" />
+                {current.steps.map((step, index) => (
+                  <li key={step} className="relative flex items-center gap-4">
+                    <span className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                      index === current.steps.length - 1 ? 'bg-aurora text-white' : 'bg-white border border-ink-200 text-ink-700'
+                    }`}>
+                      {index === current.steps.length - 1 ? <Check className="w-4 h-4" /> : index + 1}
+                    </span>
+                    <span className="text-ink-700 font-medium">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {current.charts && (
+              <dl className="divide-y divide-ink-100">
+                {current.charts.map((chart) => (
+                  <div key={chart.label} className="flex justify-between items-center gap-4 py-4 first:pt-0 last:pb-0">
+                    <dt className="text-ink-600">{chart.label}</dt>
+                    <dd className="font-display text-base sm:text-lg font-bold text-ink-900 text-right">{chart.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </div>
       </div>

@@ -6,23 +6,28 @@ from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 from marshmallow import Schema, fields, validate
 from ...utils.helpers import (
+    assert_org_access,
+    assert_record_org,
     success_response,
     error_response,
     paginate,
     validate_request,
     validate_query,
-    get_current_user
+    get_current_user,
+    scoped_organization_id
 )
+from ...models import Employee
 from ...utils.exceptions import NotFoundError, ForbiddenError
 from ...schemas.employee import (
     EmployeeSchema,
+    EmployeeListItemSchema,
     EmployeeCreateSchema,
     EmployeeUpdateSchema,
     EmployeeListSchema
 )
-from ...schemas.attendance import AttendanceRecordSchema
+from ...schemas.attendance import AttendanceRecordSchema, AttendanceListItemSchema
 from ...services.employee_service import EmployeeService
-from ...middlewares.rbac_middleware import require_permission
+from ...middlewares.rbac_middleware import require_permission, require_role
 
 bp = Blueprint('Employees', __name__, url_prefix='/api/v2/employees')
 
@@ -116,6 +121,7 @@ def create_employee():
         description: Employee with this code already exists
     """
     data = request.validated_data
+    assert_org_access(data.get('organization_id'))
     employee = EmployeeService.create_employee(data)
     
     schema = EmployeeSchema()
@@ -200,14 +206,11 @@ def list_employees():
     page = filters.pop('page', 1)
     per_page = filters.pop('per_page', 20)
     
-    # Get current user for tenant isolation
-    current_user = get_current_user()
-    # Use organization_id from query if provided, otherwise use current user's org
-    if not filters.get('organization_id'):
-        filters['organization_id'] = current_user.get('organization_id') if current_user else None
+    # Tenant isolation: only super admins may list another organization (or all)
+    filters['organization_id'] = scoped_organization_id(filters.get('organization_id'))
     
     query = EmployeeService.list_employees(filters)
-    result = paginate(query, page, per_page, EmployeeSchema)
+    result = paginate(query, page, per_page, EmployeeListItemSchema)
     
     return success_response(data=result)
 
@@ -311,6 +314,7 @@ def update_employee(employee_id):
         $ref: '#/responses/ForbiddenError'
     """
     data = request.validated_data
+    assert_record_org(Employee, employee_id, data.get('organization_id'))
     employee = EmployeeService.update_employee(employee_id, data)
     
     schema = EmployeeSchema()
@@ -355,6 +359,7 @@ def delete_employee(employee_id):
         $ref: '#/responses/ForbiddenError'
     """
     hard_delete = request.args.get('hard_delete', 'false').lower() == 'true'
+    assert_record_org(Employee, employee_id)
     EmployeeService.delete_employee(employee_id, soft_delete=not hard_delete)
     
     return success_response(message='Employee deleted successfully')
@@ -435,6 +440,105 @@ def get_employee_attendance(employee_id):
     per_page = filters.pop('per_page', 20)
     
     query = EmployeeService.get_employee_attendance(employee_id, filters)
-    result = paginate(query, page, per_page, AttendanceRecordSchema)
+    result = paginate(query, page, per_page, AttendanceListItemSchema)
     
     return success_response(data=result)
+
+# --- Sign-in access -----------------------------------------------------------
+# Employees created in the app get a user account with a generated username and
+# a random password nobody ever saw, so they could never sign in. Org admins set
+# the username, role and a temporary password here.
+ASSIGNABLE_ROLES = ('employee', 'team_lead', 'manager', 'security', 'org_admin')
+
+
+@bp.route('/<string:employee_id>/account', methods=['PUT'])
+@jwt_required()
+@require_role('org_admin', 'super_admin')
+def update_employee_account(employee_id):
+    """
+    Set an employee's sign-in access: username, email, role, password, enabled
+    ---
+    tags:
+      - Employees
+    security:
+      - Bearer: []
+    parameters:
+      - name: body
+        in: body
+        schema:
+          type: object
+          properties:
+            username: {type: string}
+            email: {type: string}
+            role: {type: string, enum: [employee, team_lead, manager, security, org_admin]}
+            password: {type: string, description: "8+ characters"}
+            generate_password: {type: boolean, description: "Return a new temporary password once"}
+            login_enabled: {type: boolean}
+    responses:
+      200:
+        description: Account updated; temporary_password is included only when generated
+    """
+    import re
+    import secrets
+    from ...extensions import db, bcrypt
+    from ...models import User, Role
+    from ...utils.helpers import get_current_user, assert_record_org
+    from ...utils.validators import validate_email
+
+    assert_record_org(Employee, employee_id)
+    employee = Employee.query.filter_by(id=employee_id, deleted_at=None).first()
+    if not employee or not employee.user:
+        raise NotFoundError('Employee')
+    user = employee.user
+    data = request.get_json(silent=True) or {}
+    caller = get_current_user() or {}
+    is_self = str(user.id) == str(caller.get('id'))
+
+    if 'username' in data:
+        username = str(data['username']).strip().lower()
+        if not re.fullmatch(r'[a-z0-9._-]{3,64}', username):
+            return error_response('Username: 3-64 characters, letters, digits, dot, dash or underscore', 400)
+        if User.query.filter(User.username == username, User.id != user.id).first():
+            return error_response('That username is already taken', 409)
+        user.username = username
+    if 'email' in data:
+        email = str(data['email']).strip().lower()
+        if not validate_email(email):
+            return error_response('Invalid email address', 400)
+        if User.query.filter(User.email == email, User.id != user.id).first():
+            return error_response('That email is already used by another account', 409)
+        user.email = email
+    if 'role' in data:
+        role_name = str(data['role']).lower()
+        if role_name not in ASSIGNABLE_ROLES:
+            return error_response(f'Role must be one of: {", ".join(ASSIGNABLE_ROLES)}', 400)
+        role = Role.query.filter(db.func.lower(Role.name) == role_name).first()
+        if not role:
+            return error_response(f'Role {role_name} is not set up; run the role seed', 409)
+        if is_self and role.id != user.role_id:
+            return error_response('You cannot change your own role', 400)
+        user.role_id = role.id
+    if 'login_enabled' in data:
+        if is_self and not data['login_enabled']:
+            return error_response('You cannot disable your own sign-in', 400)
+        user.is_active = bool(data['login_enabled'])
+
+    temporary_password = None
+    if data.get('generate_password'):
+        temporary_password = secrets.token_urlsafe(9)  # 12 characters
+        user.password_hash = bcrypt.generate_password_hash(temporary_password).decode('utf-8')
+    elif data.get('password'):
+        if len(str(data['password'])) < 8:
+            return error_response('Password must be at least 8 characters', 400)
+        user.password_hash = bcrypt.generate_password_hash(str(data['password'])).decode('utf-8')
+
+    db.session.commit()
+    result = {
+        'username': user.username,
+        'email': user.email,
+        'role': user.role.name if user.role else None,
+        'login_enabled': bool(user.is_active),
+    }
+    if temporary_password:
+        result['temporary_password'] = temporary_password  # shown once, never stored in plain text
+    return success_response(data=result, message='Sign-in access updated')

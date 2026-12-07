@@ -142,16 +142,12 @@ def login():
         except Exception:
             # fallback to print if logger is not available
             traceback.print_exc()
-        # If running in debug mode, include the traceback in the response for easier local debugging
-        tb = None
-        try:
-            tb = traceback.format_exc()
-        except Exception:
-            tb = str(e)
-        return error_response(f"Login failed: {str(e)}", 500, errors={"traceback": tb})
+        # The traceback stays in the server log; never send internals to the caller.
+        return error_response("Login failed due to a server error", 500)
 
 
 @bp.post("/register")
+@jwt_required()
 @validate_json(['email', 'username', 'password', 'role_id'])
 def register():
     """
@@ -245,8 +241,29 @@ def register():
               type: string
               example: "Registration failed: Database error"
     """
+    # Not self-service sign-up. This route used to be open, so anyone could
+    # create an account with any role, super_admin included. Super admins may
+    # create any account; org admins only inside their own organization and
+    # never a super admin.
+    from ...models import User, Role
+
+    caller = User.query.filter_by(id=get_jwt_identity(), is_active=True).first()
+    caller_role = caller.role.name.lower() if caller and caller.role else ''
+    if caller_role not in ('super_admin', 'org_admin'):
+        return error_response("Only administrators can create accounts", 403)
+
     try:
         data = request.get_json()
+        target_role = Role.query.get(data.get('role_id'))
+        if not target_role:
+            return error_response("Unknown role_id", 400)
+        if caller_role == 'org_admin':
+            if target_role.name.lower() == 'super_admin':
+                return error_response("Org admins cannot create super admin accounts", 403)
+            requested_org = data.get('organization_id')
+            if requested_org and requested_org != caller.organization_id:
+                return error_response("Access denied: another organization", 403)
+            data['organization_id'] = caller.organization_id
         user = AuthService.register_user(data)
         
         return created_response(

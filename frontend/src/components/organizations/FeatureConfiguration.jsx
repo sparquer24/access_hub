@@ -1,264 +1,271 @@
 /**
- * Feature Configuration Component
- * Allows enabling/disabling specific features based on subscription plan
+ * Plan & module picker for the organization form.
+ *
+ * Modules (attendance, visitors, access control, LPR) decide what an
+ * organization can use; each works on its own or with any of the others.
+ * The plan is a billing label that only caps how many modules can be on at
+ * once. Reports, cameras, locations and security alerts come with every plan,
+ * and Smart Video Search comes with Enterprise.
  */
 import React from 'react';
+import {
+  AlertCircle,
+  BarChart3,
+  Building2,
+  CalendarDays,
+  Car,
+  Check,
+  ScanFace,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Users,
+  Video,
+} from 'lucide-react';
 
-const FeatureConfiguration = ({
-  subscriptionPlan,
-  enabledFeatures,
-  onPlanChange,
-  onFeatureToggle
-}) => {
-  // Locked features that are always enabled by default and cannot be unchecked
-  const LOCKED_FEATURES = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts', 'video_search'];
+export const MODULE_KEYS = ['employee_attendance', 'visitor_management', 'access_control', 'lpr_integration', 'event_management'];
+export const INCLUDED_KEYS = ['advanced_analytics', 'camera_integration', 'multi_location', 'security_alerts'];
 
-  // Key features that are selectable (subject to plan limits)
-  // Free: Select 1
-  // Starter: Select 2
-  // Pro/Ent: All 3
-  const KEY_FEATURES = ['employee_attendance', 'visitor_management', 'lpr_integration'];
+export const PLANS = [
+  { id: 'free', name: 'Free', moduleLimit: 1, modulesLabel: '1 module', limits: { staff: 5, cameras: 2, locations: 1 } },
+  { id: 'starter', name: 'Starter', moduleLimit: 2, modulesLabel: '2 modules', limits: { staff: 50, cameras: 10, locations: 3 } },
+  { id: 'professional', name: 'Professional', moduleLimit: MODULE_KEYS.length, modulesLabel: 'All modules', limits: { staff: 200, cameras: 50, locations: 10 } },
+  { id: 'enterprise', name: 'Enterprise', moduleLimit: MODULE_KEYS.length, modulesLabel: 'All modules + Video Search', limits: null },
+];
 
-  // Feature configuration based on subscription plans
-  const SUBSCRIPTION_FEATURES = {
-    free: {
-      name: 'Free Plan',
-      description: 'Basic features for small teams',
-      max_employees: 5,
-      max_cameras: 2,
-      max_locations: 1,
-      // free plan allows selecting from key features (logic enforced in parent) + defaults
-      available_features: [...KEY_FEATURES, ...LOCKED_FEATURES]
-    },
-    starter: {
-      name: 'Starter Plan',
-      description: 'Growing businesses with visitor management',
-      max_employees: 50,
-      max_cameras: 10,
-      max_locations: 3,
-      available_features: [...KEY_FEATURES, ...LOCKED_FEATURES]
-    },
-    professional: {
-      name: 'Professional Plan',
-      description: 'Full featured for established organizations',
-      max_employees: 200,
-      max_cameras: 50,
-      max_locations: 10,
-      available_features: [...KEY_FEATURES, ...LOCKED_FEATURES]
-    },
-    enterprise: {
-      name: 'Enterprise Plan',
-      description: 'Unlimited everything with custom features',
-      max_employees: -1,
-      max_cameras: -1,
-      max_locations: -1,
-      available_features: [...KEY_FEATURES, ...LOCKED_FEATURES]
-    }
-  };
+export const MODULES = {
+  employee_attendance: {
+    name: 'Employee Attendance',
+    description: 'Check-ins, shifts, leaves and attendance reports',
+    icon: Users,
+  },
+  visitor_management: {
+    name: 'Visitor Management',
+    description: 'Register visitors, issue passes, track entry and exit',
+    icon: UserCheck,
+  },
+  access_control: {
+    name: 'Access Control',
+    description: 'Unknown-person alerts, live on-site roster and floor logs',
+    icon: ScanFace,
+  },
+  lpr_integration: {
+    name: 'Vehicle Recognition (LPR)',
+    description: 'Number-plate reading for gates and parking',
+    icon: Car,
+  },
+  event_management: {
+    name: 'Event Management',
+    description: 'Events, public registration, QR passes and check-in',
+    icon: CalendarDays,
+  },
+};
 
-  const FEATURE_DESCRIPTIONS = {
-    employee_attendance: {
-      name: 'Employee Attendance',
-      description: 'Track employee check-ins, attendance, and shift management',
-      icon: '👥',
-      useCase: 'Essential for organizations tracking staff attendance'
-    },
-    visitor_management: {
-      name: 'Visitor Management',
-      description: 'Register visitors, print badges, and track entry/exit',
-      icon: '👤',
-      useCase: 'Perfect for offices with regular visitors and guests'
-    },
-    lpr_integration: {
-      name: 'License Plate Recognition',
-      description: 'AI-powered vehicle tracking with Superior Night Vision & Anti-Glare',
-      icon: '🚗',
-      useCase: 'Automated vehicle entry/exit for high-traffic facilities'
-    },
-    advanced_analytics: {
-      name: 'Advanced Analytics',
-      description: 'Detailed reports, dashboards, and insights',
-      icon: '📊',
-      useCase: 'For data-driven decisions on facility usage'
-    },
-    camera_integration: {
-      name: 'Camera Integration',
-      description: 'CCTV integration, facial recognition, and monitoring',
-      icon: '📹',
-      useCase: 'High-security facilities requiring video monitoring'
-    },
-    multi_location: {
-      name: 'Multi-Location Support',
-      description: 'Manage multiple offices and locations',
-      icon: '🏢',
-      useCase: 'Organizations with multiple branches or buildings'
-    },
-    security_alerts: {
-      name: 'Security & Blacklisting',
-      description: 'Automated Blacklisting & Instant Red-Flag Alerts',
-      icon: '🛡️',
-      useCase: 'Restricted access control and security monitoring'
-    },
-    video_search: {
-      name: 'Smart Video Search',
-      description: 'Historical AI Tracking & 3-second Context Retrieval',
-      icon: '🔍',
-      useCase: 'Rapid incident investigation and vehicle auditing'
-    }
-  };
+const INCLUDED = {
+  advanced_analytics: { name: 'Reports & analytics', icon: BarChart3 },
+  camera_integration: { name: 'Camera integration', icon: Video },
+  multi_location: { name: 'Multiple locations', icon: Building2 },
+  security_alerts: { name: 'Security alerts', icon: ShieldCheck },
+};
+
+export const getPlan = (id) => PLANS.find((p) => p.id === id) || PLANS[0];
+
+export const countModules = (features) => MODULE_KEYS.filter((k) => features?.[k]).length;
+
+/** Plan for organizations saved without one, inferred from their features. */
+export const detectPlanFromFeatures = (features) => {
+  if (features?.video_search) return 'enterprise';
+  const n = countModules(features);
+  if (n > 2) return 'professional';
+  if (n === 2) return 'starter';
+  return 'free';
+};
+
+/** The current plan if it fits `count` modules, otherwise the smallest plan that does. */
+export const planForModuleCount = (count, currentId) => {
+  const current = getPlan(currentId);
+  if (count <= current.moduleLimit) return current.id;
+  return (PLANS.find((p) => p.moduleLimit >= count) || PLANS[PLANS.length - 1]).id;
+};
+
+/**
+ * Features after switching to `planId`: included features on, video search on
+ * only for Enterprise, and modules beyond the plan's limit turned off.
+ * Returns the names of the modules that had to be turned off.
+ */
+export const applyPlan = (features, planId) => {
+  const plan = getPlan(planId);
+  const next = { ...features };
+  INCLUDED_KEYS.forEach((k) => { next[k] = true; });
+  next.video_search = plan.id === 'enterprise';
+  MODULE_KEYS.forEach((k) => { next[k] = Boolean(next[k]); });
+  const turnedOff = MODULE_KEYS.filter((k) => next[k]).slice(plan.moduleLimit);
+  turnedOff.forEach((k) => { next[k] = false; });
+  return { features: next, turnedOff: turnedOff.map((k) => MODULES[k].name) };
+};
+
+const limitsText = (plan) => {
+  if (!plan.limits) return 'Unlimited staff, cameras and locations';
+  const { staff, cameras, locations } = plan.limits;
+  return `Up to ${staff} staff · ${cameras} cameras · ${locations} location${locations === 1 ? '' : 's'}`;
+};
+
+const Switch = ({ on }) => (
+  <span
+    aria-hidden="true"
+    className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-brand-600' : 'bg-line-strong'}`}
+  >
+    <span
+      className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-[#fff] shadow transition-transform duration-200 ${on ? 'translate-x-5' : ''}`}
+    />
+  </span>
+);
+
+const FeatureConfiguration = ({ subscriptionPlan, enabledFeatures = {}, onPlanChange, onModuleToggle }) => {
+  const plan = getPlan(subscriptionPlan);
+  const used = countModules(enabledFeatures);
+  const isEnterprise = plan.id === 'enterprise';
+  const limitLabel = plan.moduleLimit >= MODULE_KEYS.length ? `${MODULE_KEYS.length}` : `${plan.moduleLimit}`;
 
   return (
-    <div className="feature-configuration">
-      {/* Subscription Plan Selection */}
-      <div className="mb-8 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-        <h3 className="text-lg font-bold text-slate-800 mb-2 flex items-center">
-          <span className="mr-2">📋</span>
-          Choose Subscription Plan
-        </h3>
-        <p className="text-sm text-slate-600 mb-4">
-          Select a plan that scales with your organization's size.
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {Object.entries(SUBSCRIPTION_FEATURES).map(([planId, plan]) => (
-            <div
-              key={planId}
-              className={`relative p-4 border-2 rounded-xl cursor-pointer transition-all hover:shadow-md ${subscriptionPlan === planId
-                ? 'border-teal-600 bg-white ring-2 ring-teal-100'
-                : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              onClick={() => onPlanChange(planId)}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h4 className={`font-bold ${subscriptionPlan === planId ? 'text-teal-700' : 'text-slate-800'}`}>{plan.name}</h4>
-                <div className="flex items-center">
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${subscriptionPlan === planId ? 'border-teal-600' : 'border-slate-300'}`}>
-                    {subscriptionPlan === planId && <div className="w-2.5 h-2.5 rounded-full bg-teal-600" />}
-                  </div>
-                </div>
-              </div>
-              <p className="text-sm text-slate-600 mb-3">{plan.description}</p>
-              <div className="grid grid-cols-3 gap-2 text-xs font-semibold text-slate-500 bg-slate-50 p-2 rounded-lg">
-                <span>👥 {plan.max_employees === -1 ? 'Unlimited' : plan.max_employees} Staff</span>
-                <span>📹 {plan.max_cameras === -1 ? 'Unlimited' : plan.max_cameras} Cams</span>
-                <span>📍 {plan.max_locations === -1 ? 'Unlimited' : plan.max_locations} Loc</span>
-              </div>
-            </div>
-          ))}
+    <div className="space-y-8">
+      {/* Plan */}
+      <section aria-labelledby="plan-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h3 id="plan-heading" className="text-[15px] font-semibold text-fg">Plan</h3>
+          <p className="text-xs text-fg-subtle">The plan only limits how many modules can be on. Change it anytime.</p>
         </div>
-      </div>
-
-      {/* Feature Selection */}
-      <div>
-        <h3 className="text-lg font-bold text-slate-800 mb-2 flex items-center">
-          <span className="mr-2">⚙️</span>
-          Enable Features
-        </h3>
-        <p className="text-sm text-slate-600 mb-6">
-          <strong>Free Plan:</strong> Select 1 Key Feature. <strong>Starter:</strong> Select 2. <strong>Pro/Ent:</strong> All 3.
-          <br />
-          (Analytics, Security, Video Search are included by default)
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Object.entries(FEATURE_DESCRIPTIONS).map(([featureKey, feature]) => {
-            const currentPlan = SUBSCRIPTION_FEATURES[subscriptionPlan];
-            const isAvailable = currentPlan?.available_features.includes(featureKey);
-
-            // Locked features are always enabled if available in the plan
-            const isLocked = LOCKED_FEATURES.includes(featureKey);
-            const isEnabled = isLocked ? isAvailable : enabledFeatures[featureKey];
-
+        <div role="radiogroup" aria-labelledby="plan-heading" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          {PLANS.map((p) => {
+            const selected = p.id === plan.id;
             return (
-              <div
-                key={featureKey}
-                className={`relative p-4 border-2 rounded-xl transition-all ${!isAvailable
-                  ? 'border-slate-100 bg-slate-50 opacity-50 grayscale'
-                  : isEnabled
-                    ? isLocked
-                      ? 'border-blue-200 bg-blue-50/50'
-                      : 'border-green-500 bg-green-50 shadow-sm'
-                    : 'border-slate-200 hover:border-slate-300 cursor-pointer bg-white'
-                  }`}
-                onClick={() => isAvailable && !isLocked && onFeatureToggle(featureKey)}
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onPlanChange(p.id)}
+                className={`flex flex-col text-left rounded-xl border p-4 transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 ${
+                  selected
+                    ? 'border-brand-500 bg-brand-50 ring-4 ring-brand-500/10'
+                    : 'border-line bg-surface hover:border-line-strong hover:bg-surface-muted'
+                }`}
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl mt-1">{feature.icon}</span>
-                    <div>
-                      <h4 className={`font-bold text-sm ${!isAvailable ? 'text-slate-400' : 'text-slate-800'}`}>
-                        {feature.name}
-                      </h4>
-                      {isLocked && isAvailable && (
-                        <span className="text-[10px] uppercase font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded ml-2">Included</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    {isAvailable && (
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${isEnabled
-                          ? isLocked ? 'bg-blue-600 border-blue-600' : 'bg-green-500 border-green-500'
-                          : 'border-slate-300 bg-white'
-                        }`}>
-                        {isEnabled && (
-                          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                          </svg>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <span className="flex items-center justify-between gap-2">
+                  <span className={`font-semibold ${selected ? 'text-brand-700' : 'text-fg'}`}>{p.name}</span>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
+                      selected ? 'border-brand-600 bg-brand-600 text-white' : 'border-line-strong'
+                    }`}
+                  >
+                    {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                  </span>
+                </span>
+                <span className="mt-1 block text-sm font-medium text-fg-muted">{p.modulesLabel}</span>
+                <span className="mt-2 block text-xs leading-relaxed text-fg-subtle">{limitsText(p)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-                <p className={`text-xs mb-3 leading-relaxed ${!isAvailable ? 'text-slate-400' : 'text-slate-600'}`}>
-                  {feature.description}
-                </p>
+      {/* Modules */}
+      <section aria-labelledby="modules-heading">
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
+          <div>
+            <h3 id="modules-heading" className="text-[15px] font-semibold text-fg">Modules</h3>
+            <p className="text-xs text-fg-subtle mt-0.5">Each module works on its own. Turn on any combination.</p>
+          </div>
+          <span
+            className={`ah-badge ${
+              used > plan.moduleLimit
+                ? 'bg-amber-50 text-amber-700 ring-amber-200'
+                : 'bg-surface-muted text-fg-muted ring-line'
+            }`}
+          >
+            {used} of {limitLabel} on {plan.name}
+          </span>
+        </div>
 
-                {!isAvailable && (
-                  <div className="absolute top-2 right-2">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-500">
-                      Upgrade
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {MODULE_KEYS.map((key) => {
+            const mod = MODULES[key];
+            const Icon = mod.icon;
+            const on = Boolean(enabledFeatures[key]);
+            const upgradeTo = !on && used >= plan.moduleLimit ? getPlan(planForModuleCount(used + 1, plan.id)).name : null;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="switch"
+                aria-checked={on}
+                onClick={() => onModuleToggle(key)}
+                className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 ${
+                  on ? 'border-brand-500 bg-brand-50/60' : 'border-line bg-surface hover:border-line-strong hover:bg-surface-muted'
+                }`}
+              >
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                    on ? 'bg-brand-600 text-white' : 'bg-surface-muted text-fg-muted'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-fg">{mod.name}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-fg-muted">{mod.description}</span>
+                  {upgradeTo && (
+                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      Turning this on moves the plan to {upgradeTo}
                     </span>
-                  </div>
-                )}
-              </div>
+                  )}
+                </span>
+                <Switch on={on} />
+              </button>
             );
           })}
         </div>
 
-        {/* Feature Summary */}
-        <div className="mt-8 p-4 bg-gradient-to-r from-slate-50 to-white border border-slate-200 rounded-xl">
-          <h4 className="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide">Configuration Summary</h4>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(enabledFeatures)
-              .filter(([key, enabled]) => enabled && FEATURE_DESCRIPTIONS[key])
-              .map(([key, enabled]) => (
-                <span
-                  key={key}
-                  className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${LOCKED_FEATURES.includes(key)
-                      ? 'bg-blue-50 text-blue-700 border-blue-100'
-                      : 'bg-green-50 text-green-700 border-green-100'
-                    }`}
-                >
-                  <span className="mr-1.5">{FEATURE_DESCRIPTIONS[key].icon}</span>
-                  {FEATURE_DESCRIPTIONS[key].name}
-                </span>
-              ))
-            }
-            {LOCKED_FEATURES.map(key => {
-              // Ensure locked features are shown in summary even if state sync lags slightly, as they are visually "enabled"
-              if (!enabledFeatures[key] && SUBSCRIPTION_FEATURES[subscriptionPlan].available_features.includes(key)) {
-                return (
-                  <span key={key} className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border bg-blue-50 text-blue-700 border-blue-100">
-                    <span className="mr-1.5">{FEATURE_DESCRIPTIONS[key].icon}</span>
-                    {FEATURE_DESCRIPTIONS[key].name}
-                  </span>
-                )
-              }
-              return null;
-            })}
-          </div>
-        </div>
-      </div>
+        {used === 0 && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            No modules are on, so this organization won&rsquo;t have anything to use yet.
+          </p>
+        )}
+        {used > plan.moduleLimit && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {plan.name} allows {plan.moduleLimit} module{plan.moduleLimit === 1 ? '' : 's'}. Choose a bigger plan or turn some modules off.
+          </p>
+        )}
+      </section>
+
+      {/* Included */}
+      <section aria-labelledby="included-heading">
+        <h3 id="included-heading" className="text-[15px] font-semibold text-fg mb-3">Included with every plan</h3>
+        <ul className="flex flex-wrap gap-2">
+          {INCLUDED_KEYS.map((key) => {
+            const Icon = INCLUDED[key].icon;
+            return (
+              <li key={key} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 text-sm text-fg-muted">
+                <Icon className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                {INCLUDED[key].name}
+              </li>
+            );
+          })}
+          <li
+            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm ${
+              isEnterprise ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-dashed border-line-strong text-fg-subtle'
+            }`}
+          >
+            <Search className={`h-4 w-4 ${isEnterprise ? 'text-brand-600' : ''}`} aria-hidden="true" />
+            Smart video search
+            {!isEnterprise && <span className="text-xs font-semibold uppercase tracking-wide">Enterprise</span>}
+          </li>
+        </ul>
+      </section>
     </div>
   );
 };

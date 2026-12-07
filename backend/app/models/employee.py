@@ -1,14 +1,16 @@
 from ..extensions import db
 from datetime import datetime
 import uuid
+from .face_mixin import FaceEnrollmentMixin
 
 
-class Employee(db.Model):
+class Employee(FaceEnrollmentMixin, db.Model):
     """
     Employee profile linked to User for authentication.
     Contains all employee-specific information.
     """
     __tablename__ = "employees"
+    _face_entity_type = "employee"
 
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     
@@ -53,7 +55,14 @@ class Employee(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     deleted_at = db.Column(db.DateTime, nullable=True, index=True)  # Soft delete
-    
+
+    # Face enrollment outcome (the job runs in a background thread; see
+    # api/embedding_gen/routes.py). none | processing | enrolled | failed
+    face_enrollment_status = db.Column(db.String(20), nullable=True)
+    face_enrollment_error = db.Column(db.String(255), nullable=True)
+    face_enrollment_updated_at = db.Column(db.DateTime, nullable=True)
+    face_photos_enrolled = db.Column(db.Integer, nullable=True)
+
     # Relationships
     face_embeddings = db.relationship("FaceEmbedding", back_populates="employee", cascade="all, delete-orphan")
     attendance_records = db.relationship("AttendanceRecord", back_populates="employee")
@@ -66,30 +75,6 @@ class Employee(db.Model):
         viewonly=True
     )
     presence_events = db.relationship("PresenceEvent", back_populates="employee")
-    
-    # Images relationship - references the unified Image table
-    # Images with entity_type='employee' and entity_id=this.id
-    def get_images(self):
-        """Get all images associated with this employee"""
-        from .image import Image
-        return Image.query.filter_by(
-            entity_type='employee',
-            entity_id=self.id,
-            organization_id=self.organization_id,
-            deleted=False
-        ).all()
-    
-    def get_primary_image(self):
-        """Get the primary/profile photo of this employee"""
-        from .image import Image
-        return Image.query.filter_by(
-            entity_type='employee',
-            entity_id=self.id,
-            organization_id=self.organization_id,
-            primary=True,
-            deleted=False,
-            is_active=True
-        ).first()
     
     # Unique constraint: org_id + employee_code
     __table_args__ = (
@@ -117,6 +102,9 @@ class Employee(db.Model):
             "employment_type": self.employment_type,
             "shift_id": self.shift_id,
             "is_active": self.is_active,
+            "face_enrollment_status": self.enrollment_state,
+            "face_enrollment_error": self.enrollment_error,
+            "face_photos_enrolled": self.face_photos_enrolled,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
@@ -143,7 +131,7 @@ class Employee(db.Model):
             }
         
         if include_face:
-            data["has_face_registered"] = len(self.face_embeddings) > 0
+            data["has_face_registered"] = self.has_face_registered
         
         if include_photo:
             primary_image = self.get_primary_image()

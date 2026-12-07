@@ -15,7 +15,7 @@ export const subscriptionAPI = {
    */
   getPlans: async () => {
     try {
-      const response = await api.get('/api/subscriptions/plans');
+      const response = await api.get('/api/v2/subscriptions/plans');
       return response.data;
     } catch (error) {
       console.error('Error fetching subscription plans:', error);
@@ -30,7 +30,7 @@ export const subscriptionAPI = {
    */
   getOrganizationStatus: async (orgId) => {
     try {
-      const response = await api.get(`/api/subscriptions/organization/${orgId}/status`);
+      const response = await api.get(`/api/v2/subscriptions/organization/${orgId}/status`);
       return response.data;
     } catch (error) {
       console.error('Error fetching organization subscription status:', error);
@@ -46,7 +46,7 @@ export const subscriptionAPI = {
    */
   upgradeOrganization: async (orgId, subscriptionTier) => {
     try {
-      const response = await api.post(`/api/subscriptions/organization/${orgId}/upgrade`, {
+      const response = await api.post(`/api/v2/subscriptions/organization/${orgId}/upgrade`, {
         subscription_tier: subscriptionTier
       });
       return response.data;
@@ -63,7 +63,7 @@ export const subscriptionAPI = {
    */
   getAccessibleTabs: async (orgId) => {
     try {
-      const response = await api.get(`/api/subscriptions/organization/${orgId}/accessible-tabs`);
+      const response = await api.get(`/api/v2/subscriptions/organization/${orgId}/accessible-tabs`);
       return response.data;
     } catch (error) {
       console.error('Error fetching accessible tabs:', error);
@@ -78,7 +78,7 @@ export const subscriptionAPI = {
    */
   checkFeatureAccess: async (feature) => {
     try {
-      const response = await api.post('/api/subscriptions/features/check', {
+      const response = await api.post('/api/v2/subscriptions/features/check', {
         feature
       });
       return response.data;
@@ -94,7 +94,7 @@ export const subscriptionAPI = {
    */
   getUsageSummary: async () => {
     try {
-      const response = await api.get('/api/subscriptions/usage-summary');
+      const response = await api.get('/api/v2/subscriptions/usage-summary');
       return response.data;
     } catch (error) {
       console.error('Error fetching usage summary:', error);

@@ -12,6 +12,7 @@ import {
   Camera
 } from 'lucide-react';
 import { authService } from '../services/authService';
+import { API_BASE } from '../config';
 
 function EmployeeProfile() {
   const [profile, setProfile] = useState(null);
@@ -36,7 +37,7 @@ function EmployeeProfile() {
         return;
       }
 
-      const response = await fetch('/api/employee/profile', {
+      const response = await fetch(`${API_BASE}/api/employee/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -100,19 +101,19 @@ function EmployeeProfile() {
   };
 
   const ProfileField = ({ icon: Icon, label, value, isEditing, fieldName, type = 'text' }) => (
-    <div className="flex items-start space-x-3 p-4 bg-white border border-teal-200 rounded-lg hover:border-teal-300">
-      <Icon className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+    <div className="flex items-start space-x-3 p-4 bg-white border border-brand-200 rounded-lg hover:border-brand-300">
+      <Icon className="h-5 w-5 text-brand-600 mt-0.5 flex-shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900">{label}</p>
+        <p className="text-sm font-medium text-ink-900">{label}</p>
         {isEditing && fieldName ? (
           <input
             type={type}
-            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            className="mt-1 w-full px-3 py-2 border border-ink-300 rounded-md focus:outline-none focus:ring-ink-500 focus:border-ink-500"
             value={editForm[fieldName] || ''}
             onChange={(e) => setEditForm({ ...editForm, [fieldName]: e.target.value })}
           />
         ) : (
-          <p className="text-sm text-gray-600 mt-1">{value || 'N/A'}</p>
+          <p className="text-sm text-ink-600 mt-1">{value || 'N/A'}</p>
         )}
       </div>
     </div>
@@ -121,7 +122,7 @@ function EmployeeProfile() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink-600"></div>
       </div>
     );
   }
@@ -130,9 +131,9 @@ function EmployeeProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center">
-          <User className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">Profile not found</h3>
-          <p className="mt-1 text-sm text-gray-500">Unable to load profile information.</p>
+          <User className="mx-auto h-12 w-12 text-ink-500" />
+          <h3 className="mt-2 text-sm font-medium text-ink-900">Profile not found</h3>
+          <p className="mt-1 text-sm text-ink-500">Unable to load profile information.</p>
         </div>
       </div>
     );
@@ -144,8 +145,8 @@ function EmployeeProfile() {
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
-            <p className="text-gray-600 mt-2">
+            <h1 className="text-3xl font-bold text-ink-900">My Profile</h1>
+            <p className="text-ink-600 mt-2">
               Manage your personal and professional information
             </p>
           </div>
@@ -154,14 +155,14 @@ function EmployeeProfile() {
               <>
                 <button
                   onClick={handleCancel}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-teal-50 flex items-center gap-2"
+                  className="px-4 py-2 border border-ink-300 text-ink-700 rounded-lg hover:bg-brand-50 flex items-center gap-2"
                 >
                   <X className="h-4 w-4" />
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                  className="px-4 py-2 bg-ink-600 text-white rounded-lg hover:bg-ink-700 flex items-center gap-2"
                 >
                   <Save className="h-4 w-4" />
                   Save Changes
@@ -170,7 +171,7 @@ function EmployeeProfile() {
             ) : (
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                className="px-4 py-2 bg-ink-600 text-white rounded-lg hover:bg-ink-700 flex items-center gap-2"
               >
                 <Edit className="h-4 w-4" />
                 Edit Profile
@@ -187,7 +188,7 @@ function EmployeeProfile() {
               <div>
                 <div className="text-center">
                   <div className="relative inline-block">
-                    <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gray-200 flex items-center justify-center mx-auto mb-4">
+                    <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-ink-200 flex items-center justify-center mx-auto mb-4">
                       {profile.employee_info.profile_image_url ? (
                         <img
                           className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover"
@@ -195,34 +196,34 @@ function EmployeeProfile() {
                           alt="Profile"
                         />
                       ) : (
-                        <User className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400" />
+                        <User className="w-12 h-12 sm:w-16 sm:h-16 text-ink-500" />
                       )}
                     </div>
                     {isEditing && (
-                      <button className="absolute bottom-0 right-0 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700">
+                      <button className="absolute bottom-0 right-0 p-2 bg-ink-600 text-white rounded-full hover:bg-ink-700">
                         <Camera className="w-4 h-4" />
                       </button>
                     )}
                   </div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
+                  <h3 className="text-lg sm:text-xl font-semibold text-ink-900">
                     {profile.user_info.full_name}
                   </h3>
-                  <p className="text-gray-600">{profile.employee_info.position || 'Employee'}</p>
-                  <p className="text-sm text-gray-500 mt-1">ID: {profile.employee_info.employee_id}</p>
+                  <p className="text-ink-600">{profile.employee_info.position || 'Employee'}</p>
+                  <p className="text-sm text-ink-500 mt-1">ID: {profile.employee_info.employee_id}</p>
                 </div>
 
                 {/* Quick Stats */}
-                <div className="mt-6 pt-6 border-t border-gray-200">
+                <div className="mt-6 pt-6 border-t border-ink-200">
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
-                      <p className="text-2xl font-semibold text-blue-600">
+                      <p className="text-2xl font-semibold text-ink-600">
                         {profile.employee_info.hire_date ? Math.floor((new Date() - new Date(profile.employee_info.hire_date)) / (1000 * 60 * 60 * 24 * 365)) : 0}
                       </p>
-                      <p className="text-sm text-gray-600">Years</p>
+                      <p className="text-sm text-ink-600">Years</p>
                     </div>
                     <div>
                       <p className="text-2xl font-semibold text-green-600">{profile.employee_info.department?.name ? 1 : 0}</p>
-                      <p className="text-sm text-gray-600">Department</p>
+                      <p className="text-sm text-ink-600">Department</p>
                     </div>
                   </div>
                 </div>
@@ -230,8 +231,8 @@ function EmployeeProfile() {
 
               {/* Move Personal Information into left card so there's no empty space */}
                 <div className="mt-6">
-                <div className="p-6 border-t border-gray-200">
-                  <h4 className="text-lg font-medium text-gray-900">Personal Information</h4>
+                <div className="p-6 border-t border-ink-200">
+                  <h4 className="text-lg font-medium text-ink-900">Personal Information</h4>
                 </div>
                 <div className="p-6 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -248,8 +249,8 @@ function EmployeeProfile() {
           {/* Profile Information is moved to left card. Right column keeps professional & account sections */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow">
-              <div className="p-6 border-b border-gray-200">
-                <h4 className="text-lg font-medium text-gray-900">Professional Information</h4>
+              <div className="p-6 border-b border-ink-200">
+                <h4 className="text-lg font-medium text-ink-900">Professional Information</h4>
               </div>
               <div className="p-6 space-y-4">
                 <ProfileField
@@ -287,15 +288,15 @@ function EmployeeProfile() {
             </div>
 
             {/* Account Status */}
-            <div className="bg-teal-50 rounded-lg shadow mt-6">
-              <div className="p-6 border-b border-teal-200">
-                <h4 className="text-lg font-medium text-gray-900">Account Status</h4>
+            <div className="bg-brand-50 rounded-lg shadow mt-6">
+              <div className="p-6 border-b border-brand-200">
+                <h4 className="text-lg font-medium text-ink-900">Account Status</h4>
               </div>
               <div className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Account Status</p>
-                    <p className="text-sm text-gray-600">Your account is currently active</p>
+                    <p className="text-sm font-medium text-ink-900">Account Status</p>
+                    <p className="text-sm text-ink-600">Your account is currently active</p>
                   </div>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                     Active
@@ -303,10 +304,10 @@ function EmployeeProfile() {
                 </div>
                 <div className="mt-4 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Employee Status</p>
-                    <p className="text-sm text-gray-600">Your employment status</p>
+                    <p className="text-sm font-medium text-ink-900">Employee Status</p>
+                    <p className="text-sm text-ink-600">Your employment status</p>
                   </div>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-ink-100 text-ink-800">
                     {profile.employee_info.is_active ? 'Active' : 'Inactive'}
                   </span>
                 </div>

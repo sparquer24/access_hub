@@ -21,6 +21,9 @@ def handle_connect():
 def handle_disconnect():
     """Handle client disconnection"""
     print(f'Client disconnected: {request.sid}')
+    # The only disconnect handler, so it also releases the client's live camera views
+    from .live_view import drop_viewer
+    drop_viewer(request.sid)
     # Remove from any rooms
     for org_id in connected_clients:
         if request.sid in connected_clients[org_id]:

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, RefreshCw, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import { attendanceAPI } from '../services/apiServices';
 import { useAuth } from '../contexts/AuthContext';
+import { openCamera, stopCamera as stopStream } from '../utils/camera';
 
 function AttendanceMarking() {
     const { user } = useAuth();
@@ -15,27 +16,40 @@ function AttendanceMarking() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    // The current stream, for stopping it on unmount: the unmount cleanup only sees the
+    // first render's `stream` state (null), so the camera used to stay on after leaving
+    const streamRef = useRef(null);
+    const leftRef = useRef(false);
+
     const stopCamera = useCallback(() => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            setStream(null);
-        }
-    }, [stream]);
+        stopStream(streamRef.current);
+        streamRef.current = null;
+        setStream(null);
+    }, []);
 
     useEffect(() => {
+        leftRef.current = false;
         startCamera();
-        return () => stopCamera();
-        // stopCamera depends on `stream`, which is set by startCamera itself; including it
-        // here would re-run this mount/unmount effect (and restart the camera) every time the
-        // stream changes. This effect is intentionally start-on-mount/stop-on-unmount only.
+        return () => {
+            leftRef.current = true;
+            stopCamera();
+        };
+        // Start on mount, stop on unmount only
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const startCamera = async () => {
         try {
-            const mediaStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user' }
+            stopCamera(); // "Start camera" again: never leave the previous stream running
+            const mediaStream = await openCamera({
+                // Without a size browsers open the webcam at 640x480; ask for HD when it has it
+                video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
             });
+            if (leftRef.current) {
+                stopStream(mediaStream); // the page was closed while the camera was starting
+                return;
+            }
+            streamRef.current = mediaStream;
             setStream(mediaStream);
             if (videoRef.current) {
                 videoRef.current.srcObject = mediaStream;
@@ -120,21 +134,21 @@ function AttendanceMarking() {
     };
 
     return (
-        <div className="min-h-screen bg-teal-50 p-4 sm:p-6">
+        <div className="min-h-screen bg-canvas p-4 sm:p-6">
             <div className="max-w-2xl mx-auto">
                 {/* Header */}
                 <div className="mb-6 flex items-center">
                     <button
                         onClick={() => navigate('/employee/dashboard')}
-                        className="mr-4 p-2 rounded-full hover:bg-gray-200 transition-colors"
+                        className="mr-4 p-2 rounded-full hover:bg-ink-200 transition-colors"
                     >
-                        <ArrowLeft className="h-6 w-6 text-gray-600" />
+                        <ArrowLeft className="h-6 w-6 text-ink-600" />
                     </button>
-                    <h1 className="text-2xl font-bold text-gray-900">Mark Attendance</h1>
+                    <h1 className="text-2xl font-bold text-ink-900">Mark Attendance</h1>
                 </div>
 
                 {/* Camera View */}
-                <div className="bg-teal-50/95 rounded-xl shadow-lg overflow-hidden mb-6 relative">
+                <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-6 relative">
                     <div className="aspect-video bg-black relative">
                         {!stream && !error && (
                             <div className="absolute inset-0 flex items-center justify-center text-white">
@@ -142,13 +156,13 @@ function AttendanceMarking() {
                             </div>
                         )}
                         {error && (
-                            <div className="absolute inset-0 flex items-center justify-center text-white bg-gray-900">
+                            <div className="absolute inset-0 flex items-center justify-center text-white bg-ink-900">
                                 <div className="text-center p-4">
                                     <XCircle className="h-12 w-12 text-red-500 mx-auto mb-2" />
                                     <p>{error}</p>
                                     <button
                                         onClick={startCamera}
-                                        className="mt-4 px-4 py-2 bg-blue-600 rounded text-sm hover:bg-blue-700"
+                                        className="mt-4 px-4 py-2 bg-ink-600 rounded text-sm hover:bg-ink-700"
                                     >
                                         Retry Camera
                                     </button>
@@ -189,7 +203,7 @@ function AttendanceMarking() {
                                 onClick={() => handleCapture('check-in')}
                                 disabled={loading || !stream}
                                 className={`flex-1 flex items-center justify-center px-6 py-3 rounded-lg text-white font-medium transition-all ${loading || !stream
-                                        ? 'bg-gray-400 cursor-not-allowed'
+                                        ? 'bg-ink-400 cursor-not-allowed'
                                         : 'bg-green-600 hover:bg-green-700 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                                     }`}
                             >
@@ -201,7 +215,7 @@ function AttendanceMarking() {
                                 onClick={() => handleCapture('check-out')}
                                 disabled={loading || !stream}
                                 className={`flex-1 flex items-center justify-center px-6 py-3 rounded-lg text-white font-medium transition-all ${loading || !stream
-                                        ? 'bg-gray-400 cursor-not-allowed'
+                                        ? 'bg-ink-400 cursor-not-allowed'
                                         : 'bg-red-600 hover:bg-red-700 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                                     }`}
                             >
@@ -210,7 +224,7 @@ function AttendanceMarking() {
                             </button>
                         </div>
 
-                        <p className="text-center text-sm text-gray-500 mt-4">
+                        <p className="text-center text-sm text-ink-500 mt-4">
                             Ensure your face is clearly visible within the frame.
                         </p>
                     </div>

@@ -15,6 +15,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import EmployeeAttendanceCalendar from '../components/organizations/tabs/EmployeeAttendanceCalendar';
+import StatCard from '../components/common/dashboard/StatCard';
+import AttendanceCorrectionModal from '../components/attendance/AttendanceCorrectionModal';
+import AttendanceCorrectionsList from '../components/attendance/AttendanceCorrectionsList';
+import { FileEdit, ClipboardList } from 'lucide-react';
 
 function EmployeeAttendance() {
   const { user } = useAuth();
@@ -31,7 +35,9 @@ function EmployeeAttendance() {
     averageHours: 0,
     attendanceRate: 0
   });
-  const [viewType, setViewType] = useState('list'); // 'list' | 'calendar'
+  const [viewType, setViewType] = useState('list'); // 'list' | 'calendar' | 'corrections'
+  const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
+  const [selectedRecordForCorrection, setSelectedRecordForCorrection] = useState(null);
 
   const fetchAttendanceHistory = useCallback(async () => {
     try {
@@ -128,25 +134,11 @@ function EmployeeAttendance() {
     );
   };
 
-  const StatCard = ({ icon: Icon, title, value, subtitle, color = "blue" }) => (
-    <div className="bg-teal-50 rounded-lg shadow p-6">
-      <div className="flex items-center">
-        <div className={`p-3 bg-${color}-100 rounded-lg`}>
-          <Icon className={`h-6 w-6 text-${color}-600`} />
-        </div>
-        <div className="ml-4">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className={`text-2xl font-bold text-${color}-600`}>{value}</p>
-          {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
-        </div>
-      </div>
-    </div>
-  );
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-teal-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink-600"></div>
       </div>
     );
   }
@@ -156,20 +148,20 @@ function EmployeeAttendance() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">My Attendance</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-3xl font-bold text-ink-900">My Attendance</h1>
+          <p className="text-ink-600 mt-2">
             Track your attendance history and statistics
           </p>
         </div>
 
         {/* View Toggle */}
         <div className="flex justify-end mb-6">
-          <div className="bg-teal-50 rounded-lg shadow p-1 flex items-center space-x-1">
+          <div className="bg-brand-50 rounded-lg shadow p-1 flex items-center space-x-1">
             <button
               onClick={() => setViewType('list')}
               className={`px-4 py-2 rounded-md flex items-center text-sm font-medium transition-colors ${viewType === 'list'
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-gray-600 hover:bg-teal-50'
+                ? 'bg-ink-50 text-ink-700'
+                : 'text-ink-600 hover:bg-brand-50'
                 }`}
             >
               <List className="w-4 h-4 mr-2" />
@@ -178,18 +170,36 @@ function EmployeeAttendance() {
             <button
               onClick={() => setViewType('calendar')}
               className={`px-4 py-2 rounded-md flex items-center text-sm font-medium transition-colors ${viewType === 'calendar'
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-gray-600 hover:bg-teal-50'
+                ? 'bg-ink-50 text-ink-700'
+                : 'text-ink-600 hover:bg-brand-50'
                 }`}
             >
               <CalendarDays className="w-4 h-4 mr-2" />
               Calendar View
             </button>
+            <button
+              onClick={() => setViewType('corrections')}
+              className={`px-4 py-2 rounded-md flex items-center text-sm font-medium transition-colors ${viewType === 'corrections'
+                ? 'bg-ink-50 text-ink-700'
+                : 'text-ink-600 hover:bg-brand-50'
+                }`}
+            >
+              <ClipboardList className="w-4 h-4 mr-2" />
+              Correction Requests
+            </button>
           </div>
         </div>
 
-        {viewType === 'calendar' ? (
-          <div className="bg-teal-50 rounded-lg shadow p-6">
+        {viewType === 'corrections' ? (
+          <AttendanceCorrectionsList
+            mode="employee"
+            onRequestNew={() => {
+              setSelectedRecordForCorrection(null);
+              setCorrectionModalOpen(true);
+            }}
+          />
+        ) : viewType === 'calendar' ? (
+          <div className="bg-brand-50 rounded-lg shadow p-6">
             <EmployeeAttendanceCalendar
               viewMode="employee"
               selectedEmployeeId={user?.employee?.id || user?.id} // Use nested employee.id
@@ -200,17 +210,17 @@ function EmployeeAttendance() {
         ) : (
           <>
             {/* Filters */}
-            <div className="bg-teal-50 rounded-lg shadow mb-8">
+            <div className="bg-brand-50 rounded-lg shadow mb-8">
               <div className="p-6">
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-ink-700 mb-2">
                       Date Range
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                      <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ink-500 h-5 w-5" />
                       <select
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border border-ink-300 rounded-lg focus:ring-ink-500 focus:border-ink-500"
                         value={dateFilter}
                         onChange={(e) => setDateFilter(parseInt(e.target.value))}
                       >
@@ -225,7 +235,7 @@ function EmployeeAttendance() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => window.print()}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                      className="px-4 py-2 bg-ink-600 text-white rounded-lg hover:bg-ink-700 flex items-center gap-2"
                     >
                       <Download className="h-4 w-4" />
                       Export
@@ -276,48 +286,51 @@ function EmployeeAttendance() {
             </div>
 
             {/* Attendance History Table */}
-            <div className="bg-teal-50 rounded-lg shadow overflow-hidden">
-              <div className="px-6 py-4 border-b border-teal-200">
-                <h3 className="text-lg font-medium text-gray-900">Attendance History</h3>
+            <div className="bg-brand-50 rounded-lg shadow overflow-hidden">
+              <div className="px-6 py-4 border-b border-brand-200">
+                <h3 className="text-lg font-medium text-ink-900">Attendance History</h3>
               </div>
 
               {attendanceHistory.length === 0 ? (
                 <div className="p-6 text-center">
-                  <Clock className="mx-auto h-12 w-12 text-gray-400" />
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No attendance records</h3>
-                  <p className="mt-1 text-sm text-gray-500">No attendance data found for the selected period.</p>
+                  <Clock className="mx-auto h-12 w-12 text-ink-500" />
+                  <h3 className="mt-2 text-sm font-medium text-ink-900">No attendance records</h3>
+                  <p className="mt-1 text-sm text-ink-500">No attendance data found for the selected period.</p>
                 </div>
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-teal-200">
-                      <thead className="bg-teal-50">
+                    <table className="min-w-full divide-y divide-brand-200">
+                      <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Date
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Status
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Check In
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Check Out
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Duration
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Break Time
+                          </th>
+                          <th className="px-6 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">
+                            Actions
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white divide-y divide-ink-200">
                         {attendanceHistory.map((record, index) => (
-                          <tr key={record.id || index} className="hover:bg-teal-50">
+                          <tr key={record.id || index} className="hover:bg-ink-50/70">
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm font-medium text-gray-900">
+                              <div className="text-sm font-medium text-ink-900">
                                 {formatDate(record.date)}
                               </div>
                             </td>
@@ -325,22 +338,22 @@ function EmployeeAttendance() {
                               {getStatusBadge(record.status, record.is_late)}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
+                              <div className="text-sm text-ink-900">
                                 {formatTime(record.check_in_time)}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
+                              <div className="text-sm text-ink-900">
                                 {formatTime(record.check_out_time)}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
+                              <div className="text-sm text-ink-900">
                                 {record.duration_hours ? `${record.duration_hours}h` : 'N/A'}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
+                              <div className="text-sm text-ink-900">
                                 {record.break_duration ? `${record.break_duration}min` : '0min'}
                               </div>
                             </td>
@@ -352,26 +365,26 @@ function EmployeeAttendance() {
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                    <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-ink-200 sm:px-6">
                       <div className="flex-1 flex justify-between sm:hidden">
                         <button
                           onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
                           disabled={currentPage === 1}
-                          className="relative inline-flex items-center px-4 py-2 border border-teal-300 text-sm font-medium rounded-md text-teal-700 bg-white hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="relative inline-flex items-center px-4 py-2 border border-brand-300 text-sm font-medium rounded-md text-brand-700 bg-white hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           Previous
                         </button>
                         <button
                           onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
                           disabled={currentPage === totalPages}
-                          className="ml-3 relative inline-flex items-center px-4 py-2 border border-teal-300 text-sm font-medium rounded-md text-teal-700 bg-white hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="ml-3 relative inline-flex items-center px-4 py-2 border border-brand-300 text-sm font-medium rounded-md text-brand-700 bg-white hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           Next
                         </button>
                       </div>
                       <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                         <div>
-                          <p className="text-sm text-gray-700">
+                          <p className="text-sm text-ink-700">
                             Showing page <span className="font-medium">{currentPage}</span> of{' '}
                             <span className="font-medium">{totalPages}</span>
                           </p>
@@ -381,14 +394,14 @@ function EmployeeAttendance() {
                             <button
                               onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
                               disabled={currentPage === 1}
-                              className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-teal-300 bg-white text-sm font-medium text-teal-600 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-brand-300 bg-white text-sm font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <ChevronLeft className="h-5 w-5" />
                             </button>
                             <button
                               onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
                               disabled={currentPage === totalPages}
-                              className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-teal-300 bg-white text-sm font-medium text-teal-600 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-brand-300 bg-white text-sm font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <ChevronRight className="h-5 w-5" />
                             </button>
@@ -402,6 +415,17 @@ function EmployeeAttendance() {
             </div>
           </>
         )}
+        <AttendanceCorrectionModal
+          isOpen={correctionModalOpen}
+          onClose={() => {
+            setCorrectionModalOpen(false);
+            setSelectedRecordForCorrection(null);
+          }}
+          record={selectedRecordForCorrection}
+          onSuccess={() => {
+            fetchAttendanceHistory();
+          }}
+        />
       </div>
     </div>
   );

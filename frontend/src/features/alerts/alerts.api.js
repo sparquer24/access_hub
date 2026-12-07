@@ -4,7 +4,7 @@ import { API_BASE, SOCKET_URL } from "../../config";
 export function getEnvUrl(name, fallback) {
   if (name.includes('API_BASE_URL')) return API_BASE;
   if (name.includes('SOCKET_URL')) return SOCKET_URL;
-  
+
   // Vite: import.meta.env
   try {
     // eslint-disable-next-line no-undef
@@ -48,8 +48,9 @@ export async function fetchInitialAlerts(signal) {
 }
 
 export function resolveImageUrl(alert) {
-  if (!alert || !alert.image_url) return null;
-  if (/^https?:\/\//i.test(alert.image_url)) return alert.image_url;
-  const base = getApiBase();
-  return `${base}${alert.image_url}`;
-}
+  if (!alert || !alert.annotated_image_base64) return null;
+  // annotated_image_base64 is already base64-encoded in the DB
+  if (alert.annotated_image_base64.startsWith('data:image')) return alert.annotated_image_base64;
+  // Prepend data: URI if not already formatted
+  return `data:image/jpeg;base64,${alert.annotated_image_base64}`;
+}

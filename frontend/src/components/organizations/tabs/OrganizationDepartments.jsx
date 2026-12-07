@@ -4,6 +4,10 @@ import { Edit, Trash2 } from 'lucide-react';
 import { departmentsService } from '../../../services/organizationsService';
 import Loader from '../../common/Loader';
 import { useToast } from '../../../contexts/ToastContext';
+import { Plus as LuPlus, Tag as LuTag } from 'lucide-react';
+import PaginationBar from '../../common/PaginationBar';
+import usePagination from '../../common/usePagination';
+import useStickyTableHead from '../../common/useStickyTableHead';
 
 const OrganizationDepartments = ({ organizationId, organization }) => {
   const [departments, setDepartments] = useState([]);
@@ -99,13 +103,16 @@ const OrganizationDepartments = ({ organizationId, organization }) => {
     }
   };
 
+  const { page, setPage, pageSize, setPageSize, total, offset, pageItems } = usePagination(departments, { initialPageSize: 25 });
+  const tableWrap = useStickyTableHead();
+
   return (
-    <div className="space-y-6 overflow-y-auto max-h-[calc(100vh-310px)] pb-16">
+    <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold">Departments</h2>
         </div>
-        <button onClick={openCreate} className="px-4 py-2 bg-teal-600 text-white rounded-lg">➕ Create Department</button>
+        <button onClick={openCreate} className="px-4 py-2 bg-brand-600 text-white rounded-lg"><LuPlus className="ah-icon" aria-hidden="true" /> Create Department</button>
       </div>
 
       {loading ? (
@@ -113,28 +120,28 @@ const OrganizationDepartments = ({ organizationId, organization }) => {
           <Loader />
         </div>
       ) : departments.length === 0 ? (
-        <div className="text-center py-12 bg-teal-50 rounded-xl">
-          <div className="text-6xl mb-4">🏷️</div>
+        <div className="ah-card text-center py-14 px-6">
+          <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl"><LuTag className="ah-icon" aria-hidden="true" /></div>
           <h3 className="text-xl font-bold">No departments</h3>
-          <p className="text-gray-600">Create a department to get started</p>
+          <p className="text-ink-600">Create a department to get started</p>
         </div>
       ) : (
-        <div className="bg-teal-50/95 rounded-xl shadow-md max-h-[60vh] overflow-hidden">
-          <div className="overflow-x-auto overflow-y-auto max-h-[55vh]">
+        <div className="ah-card">
+          <div ref={tableWrap.ref} className={tableWrap.className}>
             <table className="w-full">
-            <thead className="bg-teal-50 border-b">
+            <thead className="bg-surface-muted border-b border-line">
               <tr>
-                <th className="px-6 py-3 text-left">S.No</th>
-                <th className="px-6 py-3 text-left">Name</th>
-                <th className="px-6 py-3 text-left">Code</th>
-                <th className="px-6 py-3 text-left">Status</th>
-                <th className="px-6 py-3 text-right">Actions</th>
+                <th className="px-4 py-3 text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap text-left">#</th>
+                <th className="px-4 py-3 text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap text-left">Name</th>
+                <th className="px-4 py-3 text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap text-left">Code</th>
+                <th className="px-4 py-3 text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap text-left">Status</th>
+                <th className="px-4 py-3 text-xs font-semibold text-fg-subtle uppercase tracking-wider whitespace-nowrap text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
-              {departments.map((d, index) => (
-                <tr key={d.id} className="hover:bg-teal-50">
-                  <td className="px-6 py-4">{index + 1}</td>
+              {pageItems.map((d, index) => (
+                <tr key={d.id} className="hover:bg-ink-50/70">
+                  <td className="px-4 py-4">{offset + index + 1}</td>
                   <td className="px-6 py-4">{d.name}</td>
                   <td className="px-6 py-4">{d.code || '-'}</td>
                   <td className="px-6 py-4">
@@ -144,7 +151,7 @@ const OrganizationDepartments = ({ organizationId, organization }) => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-3">
-                      <button onClick={() => openEdit(d)} title="Edit" className="w-8 h-8 inline-flex items-center justify-center bg-teal-50 text-teal-600 rounded hover:bg-teal-100 transition-all">
+                      <button onClick={() => openEdit(d)} title="Edit" className="w-8 h-8 inline-flex items-center justify-center bg-brand-50 text-brand-600 rounded hover:bg-brand-100 transition-all">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button onClick={() => handleDelete(d)} title="Delete" className="w-8 h-8 inline-flex items-center justify-center bg-red-50 text-red-600 rounded hover:bg-red-100 transition-all">
@@ -157,6 +164,7 @@ const OrganizationDepartments = ({ organizationId, organization }) => {
             </tbody>
           </table>
           </div>
+          <PaginationBar page={page} pageSize={pageSize} total={total} onPageChange={setPage} onPageSizeChange={setPageSize} itemLabel="departments" />
         </div>
       )}
 
@@ -183,8 +191,8 @@ const OrganizationDepartments = ({ organizationId, organization }) => {
           )}
 
           <div className="flex justify-end gap-2 mt-4">
-            <button type="button" onClick={() => { setShowModal(false); form.resetFields(); }} className="px-4 py-2 bg-teal-100 rounded">Cancel</button>
-            <button type="submit" className="px-4 py-2 bg-teal-600 text-white rounded">Save</button>
+            <button type="button" onClick={() => { setShowModal(false); form.resetFields(); }} className="px-4 py-2 bg-brand-100 rounded">Cancel</button>
+            <button type="submit" className="px-4 py-2 bg-brand-600 text-white rounded">Save</button>
           </div>
         </Form>
       </Modal>

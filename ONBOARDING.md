@@ -133,8 +133,10 @@ Defined in `~/sparquer/access_hub/docker-compose.yml`.
 
 | Collection | Dimensions | Metric | Used by |
 |------------|-----------|--------|---------|
-| `vector-embeddings` | 512 | Cosine | VMS (visitors) |
-| `vector-embeddings_AMS` | 512 | Cosine | AMS (employees) |
+| `vector-embeddings-v2` | 512 | Cosine | VMS (visitors) |
+| `vector-embeddings_AMS-v2` | 512 | Cosine | AMS (employees) |
+
+The `-v2` collections hold embeddings of landmark-aligned faces. The older `vector-embeddings` / `vector-embeddings_AMS` collections (unaligned faces) are left in place for rollback but are no longer read. Match threshold: `QDRANT_SCORE_THRESHOLD` on `qdrant_api` (default `0.40`).
 
 ---
 
@@ -178,10 +180,17 @@ PROJECT_TOWER_FLOOR_POSITION_TIMESTAMP
 | Field | Value |
 |-------|-------|
 | Web UI | `http://202.53.77.10:8080` and `http://202.53.77.10:8081` |
-| Username | `admin` |
-| Password | `Admin_123` |
-| Entry RTSP | `rtsp://admin:Admin_123@202.53.77.10:8080/cam/realmonitor?channel=1&subtype=0` |
-| Exit RTSP | `rtsp://admin:Admin_123@202.53.77.10:8081/cam/realmonitor?channel=1&subtype=0` |
+| Credentials | Not stored in git — ask the team lead |
+| Stream URLs | The cameras table (web app → Organization → Cameras) |
+
+Copy `face_recognition_mastercode/.env.example` to `.env` and set `INTERNAL_SERVICE_KEY` and
+`CAMERAS_ORGANIZATION_CODE`. Each frame extractor then looks up its camera by name
+(`CAMERA_NAME_ENTRY` / `CAMERA_NAME_EXIT`) in that organization and takes the stream URL,
+direction and fps from the camera's row — change a camera in the web app and restart its
+extractor. This mode is required for the live camera view and attendance snapshots.
+
+Legacy mode: leave `CAMERAS_ORGANIZATION_CODE` empty and set `RTSP_STREAM_ENTRY` /
+`RTSP_STREAM_EXIT` instead (stream URLs in `.env`, `image_id` format below).
 
 Test a stream in VLC → Media → Open Network Stream.
 
@@ -263,13 +272,25 @@ employee_id=<id>
 image=<face photo>
 ```
 
-The backend runs `face_enrollment_background.py`, extracts a 512-dim ArcFace embedding using `arc.onnx`, and stores it in `vector-embeddings_AMS`.
+The backend runs `face_enrollment_background.py`: it detects the largest face, aligns it using 5 facial landmarks (`det.onnx`, SCRFD), extracts a 512-dim ArcFace embedding using `arc.onnx`, and stores it in `vector-embeddings_AMS-v2` (replacing any previous embedding for that employee).
 
 ### Visitor (VMS)
 
-Same flow through `/api/v1/visitors` and the VMS enroll route. Embeddings go into `vector-embeddings`.
+Same flow through `/api/v1/visitors` and the VMS enroll route. Embeddings go into `vector-embeddings-v2`.
 
-> ⚠️ **Model consistency is critical.** Both the backend (enrollment) and `face_recognizer` (live inference) use the same `arc.onnx` with identical preprocessing: resize to 112×112, normalize to [0,1], transpose to NCHW. Any divergence means registered embeddings will never match live embeddings — silently.
+### Re-enrolling everyone (after a model or preprocessing change)
+
+Stored photos (the `images` table) can be re-embedded without re-capturing:
+
+```bash
+docker exec -it <backend-container> python scripts/reenroll_faces.py --dry-run   # list
+docker exec -it <backend-container> python scripts/reenroll_faces.py             # employees + visitors
+docker exec -it <backend-container> python scripts/reenroll_faces.py --only visitors --visitor-days 30
+```
+
+People listed as FAILED have no usable face in their stored photo and need a new one.
+
+> ⚠️ **Model consistency is critical.** Both the backend (enrollment) and `face_recognizer` (live inference) use the same `arc.onnx` and `det.onnx` with identical preprocessing: align the face to 112×112 with `face_align.py` (5-point landmarks), RGB, scale pixels to [-1, 1] as `(x - 127.5) / 127.5`, NCHW. `face_align.py` and `arcface.py` exist in both repos and must stay identical. Any divergence means registered embeddings will never match live embeddings — silently.
 
 ---
 
@@ -290,14 +311,18 @@ Same flow through `/api/v1/visitors` and the VMS enroll route. Embeddings go int
 
 | Container | Variable | Value |
 |-----------|----------|-------|
-| `frame_extractor_*` | `RTSP_STREAM` | see §7 Cameras |
+| `frame_extractor_*` | `RTSP_STREAM` | from `RTSP_STREAM_ENTRY` / `RTSP_STREAM_EXIT` in `.env` (see §7 Cameras) |
+| `frame_extractor_*` | `JPEG_QUALITY` | `90` (default) — frames travel through RabbitMQ as JPEG |
 | `frame_extractor_*` | `CAMERA_ID` | `AMS_A_01_entry` / `AMS_A_01_exit` |
 | `frame_extractor_*` | `QUEUE_NAME` | `frames_queue` |
 | `object_detector` | `USE_GPU` | `true` |
 | `face_recognizer` | `QDRANT_API_URL` | `http://access_hub-qdrant_api-1:8000/retrieval/single` |
 | `face_recognizer` | `QDRANT_API_URL_AMS` | `http://access_hub-qdrant_api-1:8000/retrieval/single_AMS` |
 | `face_recognizer` | `ACCESS_HUB_URL` | `http://fullstack-backend:5001` |
-| `face_recognizer` | `INTERNAL_SERVICE_KEY` | Must match the key set in `backend/.env` |
+| `face_recognizer` | `INTERNAL_SERVICE_KEY` | from `.env`; must match the key set in `backend/.env` |
+| `face_recognizer` | `EVENT_COOLDOWN_SECONDS` | `30` (default) — one event per person per camera per window |
+| `face_recognizer` | `MIN_FACE_SIZE` | `40` (default) — smaller faces are ignored |
+| `face_recognizer`, `object_detector` | `PREFETCH_COUNT` | `4` (default) — unacked messages per consumer |
 
 ---
 

@@ -64,27 +64,28 @@ def role_required(*roles):
             claims = get_jwt()
             user_role = _normalize_role(claims.get('role'))
 
-            # Fallback: if role claim missing, try to load from DB using JWT identity
-            if not user_role:
+            # Always load the user so g.current_user is set: tenant helpers
+            # (scoped_organization_id, get_current_org_id) read it. Previously
+            # it was only set when the role claim was missing, so routes guarded
+            # by this decorator saw "no organization" for every normal login.
+            if getattr(g, 'current_user', None) is None:
                 try:
                     user_id = get_jwt_identity()
-                    if user_id:
-                        user = User.query.filter_by(id=user_id, is_active=True).first()
-                        if user and user.role:
+                    user = User.query.filter_by(id=user_id, is_active=True).first() if user_id else None
+                    if user:
+                        g.current_user = {
+                            'id': user.id,
+                            'email': user.email,
+                            'username': user.username,
+                            'organization_id': user.organization_id,
+                            'role_id': user.role_id,
+                            'is_active': user.is_active
+                        }
+                        if not user_role and user.role:
                             user_role = user.role.name.lower()
-                            # populate g.current_user for downstream code if not set
-                            if not hasattr(g, 'current_user'):
-                                g.current_user = {
-                                    'id': user.id,
-                                    'email': user.email,
-                                    'username': user.username,
-                                    'organization_id': user.organization_id,
-                                    'role_id': user.role_id,
-                                    'is_active': user.is_active
-                                }
                 except Exception:
-                    # ignore DB lookup errors here; will raise authorization below
-                    user_role = None
+                    # ignore DB lookup errors here; authorization is checked below
+                    pass
 
             allowed = [r.lower() for r in roles]
             if user_role not in allowed:

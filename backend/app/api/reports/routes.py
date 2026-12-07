@@ -397,6 +397,111 @@ def get_performance_report():
         )
 
 
+@bp.route('/payroll', methods=['GET'])
+@jwt_required()
+@role_required('employee', 'manager', 'org_admin', 'super_admin')
+def get_payroll_report():
+    """
+    Get monthly payroll report data
+    """
+    try:
+        current_user_id = get_jwt_identity()
+        from ...models import User as UserModel
+        user = UserModel.query.get(current_user_id)
+        
+        if not user or not user.organization_id:
+            return error_response(
+                message="User organization not found",
+                status_code=400
+            )
+            
+        start_date = request.args.get('start_date')
+        end_date = request.args.get('end_date')
+        department_id = request.args.get('department_id')
+        
+        result = ReportsService.get_payroll_report_data(
+            organization_id=user.organization_id,
+            start_date=start_date,
+            end_date=end_date,
+            department_id=department_id
+        )
+        
+        if not result['success']:
+            return error_response(
+                message=result.get('error', 'Error fetching payroll report'),
+                status_code=500
+            )
+            
+        return success_response(
+            data=result['data'],
+            message='Payroll report retrieved successfully'
+        )
+    except Exception as e:
+        logger.error(f"Error retrieving payroll report: {str(e)}")
+        return error_response(
+            message="Error retrieving payroll report",
+            status_code=500
+        )
+
+
+@bp.route('/payroll/download', methods=['GET'])
+@jwt_required()
+@role_required('employee', 'manager', 'org_admin', 'super_admin')
+def download_payroll_report():
+    """
+    Download monthly payroll report in CSV, Excel, or PDF format
+    """
+    try:
+        current_user_id = get_jwt_identity()
+        from ...models import User as UserModel
+        user = UserModel.query.get(current_user_id)
+        
+        if not user or not user.organization_id:
+            return error_response(
+                message="User organization not found",
+                status_code=400
+            )
+            
+        start_date = request.args.get('start_date')
+        end_date = request.args.get('end_date')
+        department_id = request.args.get('department_id')
+        file_format = request.args.get('format', 'csv').lower()
+        
+        if file_format not in ['csv', 'excel', 'xlsx', 'pdf', 'json']:
+            return error_response(
+                message="Invalid format. Must be one of: csv, excel, pdf, json",
+                status_code=400
+            )
+            
+        result = ReportsService.get_payroll_report_data(
+            organization_id=user.organization_id,
+            start_date=start_date,
+            end_date=end_date,
+            department_id=department_id
+        )
+        
+        if not result['success']:
+            return error_response(
+                message=result.get('error', 'Error fetching payroll report'),
+                status_code=500
+            )
+            
+        payroll_employees = result['data']['employees']
+        from ...utils.export import ReportGenerator
+        return ReportGenerator.payroll_report(
+            payroll_employees,
+            start_date or result['data']['summary']['date_range']['start_date'],
+            end_date or result['data']['summary']['date_range']['end_date'],
+            file_format
+        )
+    except Exception as e:
+        logger.error(f"Error downloading payroll report: {str(e)}")
+        return error_response(
+            message="Error downloading payroll report",
+            status_code=500
+        )
+
+
 # ==================== POST ENDPOINTS (FILE GENERATION) ====================
 
 @bp.route('/download', methods=['POST'])
@@ -485,7 +590,7 @@ def download_report():
                 status_code=400
             )
 
-        valid_tabs = ['attendance', 'leaves', 'performance', 'projects', 'summary']
+        valid_tabs = ['attendance', 'leaves', 'performance', 'projects', 'summary', 'payroll']
         if tab not in valid_tabs:
             return error_response(
                 message=f"Invalid tab. Must be one of: {', '.join(valid_tabs)}",
@@ -599,7 +704,7 @@ def preview_report():
                 status_code=400
             )
 
-        valid_tabs = ['attendance', 'leaves', 'performance', 'projects', 'summary']
+        valid_tabs = ['attendance', 'leaves', 'performance', 'projects', 'summary', 'payroll']
         if tab not in valid_tabs:
             return error_response(
                 message=f"Invalid tab. Must be one of: {', '.join(valid_tabs)}",
@@ -690,6 +795,8 @@ def _get_report_data(tab, filters):
             return _get_projects_report_data(filters)
         elif tab == 'summary':
             return _get_summary_report_data(filters)
+        elif tab == 'payroll':
+            return _get_payroll_report_data(filters)
         
         return None
 
@@ -770,6 +877,45 @@ def _get_summary_report_data(filters):
         'headers': ['Metric', 'Value', 'Change', 'Status'],
         'rows': []
     }
+
+
+def _get_payroll_report_data(filters):
+    """Generate payroll report data for preview/export"""
+    org_id = filters.get('organization_id')
+    start_date = filters.get('start_date')
+    end_date = filters.get('end_date')
+    dept_id = filters.get('department_id')
+    
+    if not org_id:
+        return {'headers': [], 'rows': []}
+        
+    res = ReportsService.get_payroll_report_data(org_id, start_date, end_date, dept_id)
+    if not res.get('success') or not res.get('data'):
+        return {'headers': [], 'rows': []}
+        
+    headers = [
+        'Employee Code', 'Employee Name', 'Department', 'Designation',
+        'Present Days', 'Half Days', 'Absent Days', 'Paid Leaves',
+        'Unpaid Leaves', 'Payable Days', 'Total Work Hours', 'Overtime Hours', 'Late Arrivals'
+    ]
+    rows = []
+    for emp in res['data']['employees']:
+        rows.append([
+            emp['employee_code'],
+            emp['name'],
+            emp['department'],
+            emp['designation'],
+            emp['present_days'],
+            emp['half_days'],
+            emp['absent_days'],
+            emp['paid_leaves'],
+            emp['unpaid_leaves'],
+            emp['payable_days'],
+            emp['total_work_hours'],
+            emp['overtime_hours'],
+            emp['late_arrivals']
+        ])
+    return {'headers': headers, 'rows': rows}
 
 
 def _generate_csv(tab, data):

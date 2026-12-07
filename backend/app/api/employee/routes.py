@@ -15,6 +15,7 @@ from app.models.attendance import AttendanceRecord
 from app.models.leave_request import LeaveRequest
 from app.utils.decorators import role_required, tenant_isolation
 from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
+from app.utils.org_time import caller_org_today
 
 bp = Blueprint('EmployeeDetail', __name__, url_prefix='/api/employee')
 
@@ -329,7 +330,7 @@ def get_today_attendance():
     """
     try:
         user_id = _get_current_user_id()
-        today = datetime.utcnow().date()
+        today = caller_org_today()
         
         # Get employee record
         employee = Employee.query.filter_by(user_id=user_id, is_active=True).first()
@@ -457,7 +458,7 @@ def get_attendance_history():
             }), 404
         
         # Calculate date range
-        end_date = datetime.utcnow().date()
+        end_date = caller_org_today()
         start_date = end_date - timedelta(days=days)
         
         # Get attendance records
@@ -757,7 +758,7 @@ def apply_for_leave():
                 'message': 'End date must be after start date'
             }), 400
         
-        if start_date < datetime.utcnow().date():
+        if start_date < caller_org_today():
             return jsonify({
                 'status': 'error',
                 'message': 'Cannot apply for leave in the past'
@@ -873,7 +874,7 @@ def get_employee_stats_summary():
             }), 404
         
         # Get current month and year
-        today = datetime.utcnow().date()
+        today = caller_org_today()
         current_month_start = today.replace(day=1)
         
         # Get attendance stats for current month

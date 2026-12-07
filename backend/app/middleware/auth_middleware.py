@@ -4,7 +4,7 @@ Authentication middleware for JWT token validation.
 from functools import wraps
 from flask import request, g
 from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity, get_jwt
-from ..utils.exceptions import AuthenticationError
+from ..utils.exceptions import AuthenticationError, ForbiddenError
 
 
 def jwt_required_middleware():
@@ -149,12 +149,13 @@ def require_role(roles):
                 g.user_role = claims.get('role')
                 g.organization_id = claims.get('organization_id')
                 
-                # Check role
+                # Check role. Wrong role is 403, not 401: a 401 tells the
+                # frontend the session expired and triggers a token refresh.
                 user_role = claims.get('role')
                 if user_role not in roles:
-                    raise AuthenticationError(f"Role '{user_role}' not authorized. Required: {roles}")
-            
-            except AuthenticationError:
+                    raise ForbiddenError(f"Role '{user_role}' not authorized. Required: {roles}")
+
+            except (AuthenticationError, ForbiddenError):
                 raise
             except Exception as e:
                 raise AuthenticationError("Invalid or expired token")

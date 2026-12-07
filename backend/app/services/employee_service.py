@@ -7,6 +7,7 @@ from ..extensions import db
 from ..models import Employee, AttendanceRecord, User, Role
 from .image_service import ImageService
 from ..utils.exceptions import NotFoundError, ConflictError
+from ..utils import face_index
 from datetime import datetime
 import uuid
 from werkzeug.security import generate_password_hash
@@ -42,7 +43,7 @@ class EmployeeService:
         if not user and user_id:
             # Auto-create user if provided user_id doesn't exist
             # Get employee role (default role for employees)
-            employee_role = Role.query.filter_by(name='Employee').first()
+            employee_role = Role.query.filter(db.func.lower(Role.name) == 'employee').first()
             if not employee_role:
                 raise ConflictError("Employee role not found in system. Please contact administrator.")
             
@@ -183,7 +184,8 @@ class EmployeeService:
         
         # Handle photo_base64 separately
         photo_base64 = data.pop('photo_base64', None)
-        
+        was_active = bool(employee.is_active)
+
         # Update fields
         for key, value in data.items():
             setattr(employee, key, value)
@@ -206,14 +208,23 @@ class EmployeeService:
         
         employee.updated_at = datetime.utcnow()
         db.session.commit()
-        
+
+        # Keep the face index in step: deactivated employees must stop being recognized,
+        # reactivated ones are re-enrolled from their stored photos.
+        is_active = bool(employee.is_active)
+        if was_active and not is_active:
+            face_index.on_employee_removed(employee.id, employee.organization_id)
+        elif not was_active and is_active:
+            face_index.on_employee_reactivated(employee.id)
+
         return employee
-    
+
     @staticmethod
     def delete_employee(employee_id, soft_delete=True):
         """Delete an employee (soft delete by default)"""
         employee = EmployeeService.get_employee(employee_id)
-        
+        org_id = employee.organization_id if employee else None
+
         if soft_delete:
             # Soft delete
             employee.deleted_at = datetime.utcnow()
@@ -223,7 +234,10 @@ class EmployeeService:
             # Hard delete (cascade will handle related records)
             db.session.delete(employee)
             db.session.commit()
-        
+
+        # Stop the cameras recognizing this person
+        face_index.on_employee_removed(employee_id, org_id)
+
         return True
     
     @staticmethod

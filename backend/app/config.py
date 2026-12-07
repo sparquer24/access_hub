@@ -110,10 +110,12 @@ class Config:
     # Database
     SQLALCHEMY_DATABASE_URI = settings.db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # pool_pre_ping: a connection dropped by a Postgres restart is replaced instead of
+    # failing the next request. search_path is a Postgres-only connect option.
     SQLALCHEMY_ENGINE_OPTIONS = {
-        "connect_args": {
-            "options": "-csearch_path=public"
-        }
+        "pool_pre_ping": True,
+        **({"connect_args": {"options": "-csearch_path=public"}}
+           if settings.db_url.startswith("postgres") else {}),
     }
     
     # JWT
@@ -139,7 +141,8 @@ class Config:
     
     # Model path for YOLO detector
     # MODEL_PATH = settings.model_path
-    MODEL_PATH = settings.model_path or os.environ.get("MODEL_PATH") or "C:\\Users\\durga\\access_hub\\backend\\app\\detector\\face_detector.pt"  # Default to a common face detection model if not set
+    # Default to the model shipped in app/detector, resolved relative to this file so it works in Docker and locally
+    MODEL_PATH = settings.model_path or os.environ.get("MODEL_PATH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "detector", "face_detector.pt")
     # Redis (optional)
     REDIS_URL = settings.redis_url
 

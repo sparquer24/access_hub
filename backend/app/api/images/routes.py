@@ -20,6 +20,23 @@ from ...extensions import db
 bp = Blueprint('images_api', __name__, url_prefix='/api/v2/images')
 
 
+@bp.before_request
+def _images_same_org():
+    """Face and visitor photos stay inside the caller's organization. These
+    routes checked only for a login: any user could add, change or delete
+    any organization's photos."""
+    from ...utils.helpers import get_current_user, assert_org_access, assert_record_org
+    if not get_current_user():
+        return  # @jwt_required on the route answers 401
+    image_id = (request.view_args or {}).get('image_id')
+    if image_id:
+        assert_record_org(Image, image_id)
+    if request.method == 'POST':
+        body = request.get_json(silent=True) or {}
+        if body.get('organization_id'):
+            assert_org_access(body['organization_id'])
+
+
 @bp.route('', methods=['POST'])
 @jwt_required()
 def create_image():

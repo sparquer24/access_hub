@@ -2,7 +2,13 @@
 Marshmallow schemas for organization visitor management validation.
 """
 
-from marshmallow import Schema, fields, validates, ValidationError, post_dump
+import inspect
+from marshmallow import Schema, fields, pre_dump
+
+_WHOLE_PAGE = (
+    {'pass_collection': True} if 'pass_collection' in inspect.signature(pre_dump).parameters
+    else {'pass_many': True}
+)
 
 
 class VisitorCreateSchema(Schema):
@@ -72,13 +78,25 @@ class VisitorCreateSchema(Schema):
 
 
 class VisitorUpdateSchema(Schema):
-    """Schema for updating visitor information"""
+    """Schema for updating visitor profile and latest visit details"""
+    name = fields.String()
+    phone = fields.String()
+    mobile_number = fields.String()
+    email = fields.String(allow_none=True)
+    gender = fields.String(allow_none=True)
+    photo_base64 = fields.String(allow_none=True)
+    image_base64 = fields.String(allow_none=True)
     purpose_of_visit = fields.String()
-    allowed_location_id = fields.String()
-    allowed_floor = fields.String()  # Legacy field
-    current_floor = fields.String()
+    allowed_location_id = fields.String(allow_none=True)
+    allowed_floor = fields.String(allow_none=True)  # Legacy field
+    allowed_tower = fields.String(allow_none=True)
+    current_floor = fields.String(allow_none=True)
     visitor_type = fields.String()
-    special_instructions = fields.String()
+    host_name = fields.String(allow_none=True)
+    host_number = fields.String(allow_none=True)
+    from_date = fields.Date(allow_none=True)
+    to_date = fields.Date(allow_none=True)
+    special_instructions = fields.String(allow_none=True)
 
     class Meta:
         strict = True
@@ -96,29 +114,40 @@ class VisitorResponseSchema(Schema):
     phone = fields.String()
     email = fields.String()
     gender = fields.String()
+
+    # Face enrollment status
+    face_enrollment_status = fields.String(attribute='enrollment_state', dump_only=True)
+    face_enrollment_error = fields.String(attribute='enrollment_error', dump_only=True)
+    face_enrollment_updated_at = fields.DateTime(dump_only=True)
+    face_photos_enrolled = fields.Integer(dump_only=True)
+    has_face_registered = fields.Boolean(dump_only=True)
     
-    # VISIT HISTORY INFO (from visitor_history_details table - will be fetched from latest visit)
-    visitor_id = fields.Method('get_visitor_id', dump_only=True)  # Same as 'id' but for reference
+    # VISIT HISTORY INFO (from visitor_history_details table - latest visit)
+    visitor_id = fields.Method('get_visitor_id', dump_only=True)
+    history_id = fields.Method('get_history_id', dump_only=True)
     visitor_type = fields.Method('get_visitor_type', dump_only=True)
     purpose_of_visit = fields.Method('get_purpose_of_visit', dump_only=True)
     allowed_location_id = fields.Method('get_allowed_location_id', dump_only=True)
-    allowed_location = fields.Method('get_allowed_location', dump_only=True)  # Full location data
-    allowed_floor = fields.Method('get_allowed_floor', dump_only=True)  # Legacy field
-    allowed_tower = fields.Method('get_allowed_tower', dump_only=True)  # Legacy field
+    allowed_location = fields.Method('get_allowed_location', dump_only=True)
+    allowed_floor = fields.Method('get_allowed_floor', dump_only=True)
+    allowed_tower = fields.Method('get_allowed_tower', dump_only=True)
     host_name = fields.Method('get_host_name', dump_only=True)
     host_number = fields.Method('get_host_number', dump_only=True)
-    from_date = fields.Method('get_from_date', dump_only=True)  # duration_date_from mapped to from_date
-    to_date = fields.Method('get_to_date', dump_only=True)      # duration_date_to mapped to to_date
+    from_date = fields.Method('get_from_date', dump_only=True)
+    to_date = fields.Method('get_to_date', dump_only=True)
     
     # Check-in/Check-out status (from visitor_history_details)
     is_checked_in = fields.Method('get_is_checked_in', dump_only=True)
     check_in_time = fields.Method('get_check_in_time', dump_only=True)
     check_out_time = fields.Method('get_check_out_time', dump_only=True)
     
-    # Photo/Image
+    # Photo/Image & Face Angles
     photo_id = fields.Method('get_photo_id', dump_only=True)
     photo_base64 = fields.Method('get_photo_base64', dump_only=True)
-    visitor_image = fields.Method('get_visitor_image', dump_only=True)  # Alias for frontend compatibility
+    image_base64 = fields.Method('get_photo_base64', dump_only=True)
+    visitor_image = fields.Method('get_visitor_image', dump_only=True)
+    face_angles = fields.Method('get_face_angles', dump_only=True)
+    face_angles_count = fields.Method('get_face_angles_count', dump_only=True)
     
     # Additional fields
     company_name = fields.String()
@@ -133,13 +162,16 @@ class VisitorResponseSchema(Schema):
         """Helper to get the latest visit history"""
         if hasattr(obj, '_latest_history'):
             return obj._latest_history
-        # Fallback: get latest from relationship if available
         if hasattr(obj, 'visit_history') and obj.visit_history:
             return obj.visit_history[0] if obj.visit_history else None
         return None
 
     def get_visitor_id(self, obj):
         return obj.id if obj else None
+
+    def get_history_id(self, obj):
+        history = self._get_latest_history(obj)
+        return history.id if history else None
 
     def get_visitor_type(self, obj):
         history = self._get_latest_history(obj)
@@ -151,11 +183,19 @@ class VisitorResponseSchema(Schema):
 
     def get_allowed_floor(self, obj):
         history = self._get_latest_history(obj)
-        return history.allowed_floor if history else None
+        if not history:
+            return None
+        if history.allowed_location:
+            return history.allowed_location.floor or history.allowed_floor
+        return history.allowed_floor
 
     def get_allowed_tower(self, obj):
         history = self._get_latest_history(obj)
-        return history.allowed_tower if history else None
+        if not history:
+            return None
+        if history.allowed_location:
+            return history.allowed_location.building or history.allowed_tower
+        return history.allowed_tower
     
     def get_allowed_location_id(self, obj):
         history = self._get_latest_history(obj)
@@ -221,8 +261,80 @@ class VisitorResponseSchema(Schema):
         """Get visitor image as base64 (alias for photo_base64 for frontend compatibility)"""
         return self.get_photo_base64(obj)
 
+    def get_face_angles(self, obj):
+        if hasattr(obj, 'get_face_angles'):
+            return obj.get_face_angles()
+        return {}
+
+    def get_face_angles_count(self, obj):
+        angles = self.get_face_angles(obj)
+        return len(angles) if isinstance(angles, dict) else 0
+
     class Meta:
         strict = True
+
+
+class VisitorListItemSchema(VisitorResponseSchema):
+    """
+    Visitor list rows: loads primary photos & angle counts in batch so list pages stay fast
+    while Edit / Get Visitor / Search return full face_angles.
+    """
+    class Meta:
+        exclude = ('face_angles',)
+
+    @pre_dump(**_WHOLE_PAGE)
+    def _load_photos(self, data, many, **kwargs):
+        from sqlalchemy import func
+        from ..models import Image
+        from ..utils.face_index import FACE_ANGLE
+
+        rows = data if many else [data]
+        ids = [v.id for v in rows]
+        if not ids:
+            self._photos = {}
+            self._angle_counts = {}
+            return data
+
+        org_of = {v.id: v.organization_id for v in rows}
+        images = Image.query.filter(
+            Image.entity_type == 'visitor',
+            Image.entity_id.in_(ids),
+            Image.primary.is_(True),
+            Image.deleted.is_(False),
+            Image.is_active.is_(True),
+        ).order_by(Image.created_at.desc()).all()
+        self._photos = {}
+        for img in images:
+            if img.organization_id == org_of.get(img.entity_id) and img.entity_id not in self._photos:
+                self._photos[img.entity_id] = img
+
+        count_rows = Image.query.with_entities(
+            Image.entity_id, func.count(Image.id)
+        ).filter(
+            Image.entity_type == 'visitor',
+            Image.entity_id.in_(ids),
+            Image.image_type == FACE_ANGLE,
+            Image.deleted.is_(False),
+            Image.is_active.is_(True),
+        ).group_by(Image.entity_id).all()
+        self._angle_counts = {entity_id: int(cnt) for entity_id, cnt in count_rows}
+        return data
+
+    def _photo(self, obj):
+        return self._photos.get(obj.id) if hasattr(self, '_photos') else obj.get_primary_image()
+
+    def get_photo_id(self, obj):
+        photo = self._photo(obj)
+        return photo.id if photo else None
+
+    def get_photo_base64(self, obj):
+        photo = self._photo(obj)
+        return photo.image_base64 if photo else None
+
+    def get_face_angles_count(self, obj):
+        if hasattr(self, '_angle_counts'):
+            return self._angle_counts.get(obj.id, 0)
+        return super().get_face_angles_count(obj)
 
 
 class VisitorListSchema(Schema):
@@ -249,6 +361,7 @@ class VisitorMovementLogSchema(Schema):
 
     class Meta:
         strict = True
+
 
 class CheckInSchema(Schema):
     """Schema for check-in request"""

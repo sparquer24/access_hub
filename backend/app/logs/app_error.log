@@ -14147,3 +14147,2370 @@ Traceback (most recent call last):
     cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
 psycopg2.OperationalError: could not receive data from server: Software caused connection abort (0x00002745/10053)
 
+[2026-11-03 07:13:32,602] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:34,653] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:36,725] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:38,782] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:40,866] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:13:42,937] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:14:05,287] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:14:24,279] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 146, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3326, in raw_connection
+    return self.pool.connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1320, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 515, in _do_get
+    rec = self.connection
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 1132, in __get__
+    obj.__dict__[self.__name__] = result = self.fget(obj)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 472, in connection
+    return _ConnectionRecord(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 921, in __connect
+    with util.safe_reraise():
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 917, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+  File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 642, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+TypeError: 'options' is an invalid keyword argument for this function
+[2026-11-03 07:14:59,652] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:01,670] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:03,840] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:05,888] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-03 07:15:08,033] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 150, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-11-17 08:25:06,558] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/app/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:33,669] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:35,678] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:39,744] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:41,782] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:43,817] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:45,848] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:47,867] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:49,953] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:54,002] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:50:56,122] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:51:25,763] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000001B74BB815D0> returned NULL without setting an exception
+[2026-12-01 17:51:27,779] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:51:29,862] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:51:31,923] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:51:33,946] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:10,879] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x0000021AD9F4A3E0> returned NULL without setting an exception
+[2026-12-01 17:52:12,883] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:18,975] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:21,043] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:23,151] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:25,064] ERROR in errors: Unhandled exception: numpy.core.multiarray failed to import
+Traceback (most recent call last):
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask_jwt_extended\view_decorators.py", line 170, in decorator
+    return current_app.ensure_sync(fn)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\middlewares\rbac_middleware.py", line 62, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\api\event_management\admin_routes.py", line 243, in export_event
+    from ...utils.export import DataExporter  # pandas: only loaded when exporting
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\utils\export.py", line 9, in <module>
+    import pandas as pd
+  File "C:\Users\durga\anaconda3\Lib\site-packages\pandas\__init__.py", line 49, in <module>
+    from pandas.core.api import (
+  File "C:\Users\durga\anaconda3\Lib\site-packages\pandas\core\api.py", line 1, in <module>
+    from pandas._libs import (
+  File "C:\Users\durga\anaconda3\Lib\site-packages\pandas\_libs\__init__.py", line 17, in <module>
+    import pandas._libs.pandas_datetime  # noqa: F401 # isort: skip # type: ignore[reportUnusedImport]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: numpy.core.multiarray failed to import
+[2026-12-01 17:52:25,252] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:27,314] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:29,316] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:52:33,456] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:13,191] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x0000025D67C522F0> returned NULL without setting an exception
+[2026-12-01 17:53:15,241] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:17,301] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:19,304] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:21,355] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:23,498] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:25,562] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:27,583] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:29,649] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:31,655] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:33,657] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:57,963] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:53:59,967] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:01,973] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:06,070] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:10,084] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:12,134] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:14,240] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:16,303] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:18,311] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:20,313] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:22,444] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:24,445] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:26,482] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:28,486] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:30,493] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:32,496] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:54:34,508] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:55:04,309] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:55:06,347] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:55:08,424] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:55:10,437] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 17:55:12,617] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:02,248] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:04,269] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:08,299] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:10,313] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:12,340] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:14,673] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:18,882] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:20,939] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:22,947] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:24,964] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:27,023] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:29,039] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:31,050] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:33,062] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:00:35,073] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:05:25,233] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:05:27,272] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-01 14:05:29,538] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-02 16:06:09,667] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:11,116] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:15,789] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:16,491] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:21,919] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:21,920] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:27,322] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:27,995] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:32,719] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:34,117] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:38,161] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:40,192] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:43,638] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:46,286] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:49,108] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:52,380] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:06:54,565] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:06:58,468] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:00,022] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:04,567] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:05,454] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:10,679] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:10,990] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:16,764] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:17,499] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:22,874] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:22,969] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:28,409] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:28,952] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:33,799] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:35,015] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:39,214] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:41,093] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:44,605] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:47,205] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:49,981] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:53,319] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:07:55,375] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 16:07:59,425] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 301, in _listen_forever
+    raw_conn = db.engine.raw_connection()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+    self.__connect()
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+[2026-12-02 16:08:00,775] ERROR in errors: Database error: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[2026-12-02 17:08:55,243] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-02 17:08:57,280] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:50:00,232] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:50:02,269] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:07,183] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:09,209] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:11,271] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:13,286] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:15,311] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:17,494] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:19,557] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:21,581] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:23,608] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:25,643] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:27,706] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:29,766] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:31,787] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:33,809] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-03 17:52:35,853] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/work/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:04,117] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:32,947] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:34,966] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:37,056] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:39,105] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:52:41,113] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:55:36,181] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x0000018115351A80> returned NULL without setting an exception
+[2026-12-07 11:55:38,204] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:55:40,265] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:05,203] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:07,230] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:09,296] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:11,327] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:13,384] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 11:56:15,397] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:03:31,382] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:03:37,470] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:03:39,506] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:07,625] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000002358521A7A0> returned NULL without setting an exception
+[2026-12-07 12:04:09,629] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:11,633] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:13,636] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:15,642] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:17,681] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:19,684] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:04:21,687] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:05:04,891] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users/durga/Desktop/office/access_hub_full_software/access_hub/backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:05:29,433] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users/durga/Desktop/office/access_hub_full_software/access_hub/backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:05:31,479] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users/durga/Desktop/office/access_hub_full_software/access_hub/backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:05:33,550] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users/durga/Desktop/office/access_hub_full_software/access_hub/backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:05:35,552] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users/durga/Desktop/office/access_hub_full_software/access_hub/backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:12,430] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:14,435] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:18,523] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:20,524] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:22,534] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:24,537] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:26,541] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:28,591] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:11:30,664] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:35,849] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000001EFC4C65F30> returned NULL without setting an exception
+[2026-12-07 12:27:37,876] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:39,954] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:46,023] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:52,088] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:54,096] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:56,100] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:27:58,102] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:28:00,106] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:28:04,156] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:28:06,158] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:29:54,884] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:29:56,897] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:29:58,914] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:02,968] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:04,998] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:07,027] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:09,061] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:10,616] ERROR in errors: Unhandled exception: 'dict' object has no attribute 'id'
+Traceback (most recent call last):
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\anaconda3\Lib\site-packages\flask_jwt_extended\view_decorators.py", line 170, in decorator
+    return current_app.ensure_sync(fn)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\middlewares\rbac_middleware.py", line 62, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\api\access_rules\routes.py", line 175, in create_zone
+    zone = AccessZone(organization_id=org_id, created_by=_user_id())
+                                                         ^^^^^^^^^^
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\api\access_rules\routes.py", line 43, in _user_id
+    return user.id if user else None
+           ^^^^^^^
+AttributeError: 'dict' object has no attribute 'id'
+[2026-12-07 12:30:33,599] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:39,718] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:41,751] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:43,898] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:30:45,900] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:14,654] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x0000021052BF7010> returned NULL without setting an exception
+[2026-12-07 12:31:16,656] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:18,663] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:20,710] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:22,758] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:24,762] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:26,781] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:28,831] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:30,850] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:32,853] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:34,860] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:36,884] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:38,949] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:42,970] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:47,084] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:49,086] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:51,097] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:53,699] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:31:57,764] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:01,884] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:03,909] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:07,943] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:09,946] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:12,053] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:14,065] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:32:16,067] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:41,298] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:43,302] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:45,305] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:47,334] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:49,394] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:51,537] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:53,793] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 12:46:55,824] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 20:00:30,548] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-07 20:00:32,603] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error

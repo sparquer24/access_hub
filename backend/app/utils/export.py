@@ -440,6 +440,61 @@ class ReportGenerator:
             return DataExporter.to_excel(report_data, f'{filename}.xlsx', 'Department Summary')
         elif format_type == 'pdf':
             return DataExporter.to_pdf(report_data, f'{filename}.pdf', 'Department Summary', columns=list(report_data[0].keys()) if report_data else [])
+    
+    @staticmethod
+    def payroll_report(payroll_data, start_date, end_date, format_type='csv'):
+        """Generate monthly payroll export report"""
+        filename = f'payroll_report_{start_date}_to_{end_date}'
+        if not payroll_data:
+            if format_type == 'pdf':
+                return DataExporter._empty_pdf_response(f'{filename}.pdf')
+            return DataExporter._empty_response(format_type, f'{filename}.{format_type}')
+        
+        report_data = []
+        for emp in payroll_data:
+            if isinstance(emp, dict):
+                formatted_record = {
+                    'Employee Code': emp.get('employee_code') or '',
+                    'Employee Name': emp.get('name') or '',
+                    'Department': emp.get('department') or '',
+                    'Designation': emp.get('designation') or '',
+                    'Present Days': emp.get('present_days', 0),
+                    'Half Days': emp.get('half_days', 0),
+                    'Absent Days': emp.get('absent_days', 0),
+                    'Paid Leaves': emp.get('paid_leaves', 0),
+                    'Unpaid Leaves': emp.get('unpaid_leaves', 0),
+                    'Payable Days': emp.get('payable_days', 0),
+                    'Total Work Hours': emp.get('total_work_hours', 0),
+                    'Overtime Hours': emp.get('overtime_hours', 0),
+                    'Late Arrivals': emp.get('late_arrivals', 0),
+                }
+            else:
+                formatted_record = {
+                    'Employee Code': getattr(emp, 'employee_code', ''),
+                    'Employee Name': getattr(emp, 'full_name', ''),
+                    'Department': emp.department.name if getattr(emp, 'department', None) else '',
+                    'Designation': getattr(emp, 'designation', ''),
+                    'Present Days': getattr(emp, 'present_days', 0),
+                    'Half Days': getattr(emp, 'half_days', 0),
+                    'Absent Days': getattr(emp, 'absent_days', 0),
+                    'Paid Leaves': getattr(emp, 'paid_leaves', 0),
+                    'Unpaid Leaves': getattr(emp, 'unpaid_leaves', 0),
+                    'Payable Days': getattr(emp, 'payable_days', 0),
+                    'Total Work Hours': getattr(emp, 'total_work_hours', 0),
+                    'Overtime Hours': getattr(emp, 'overtime_hours', 0),
+                    'Late Arrivals': getattr(emp, 'late_arrivals', 0),
+                }
+            report_data.append(formatted_record)
+        
+        fmt = str(format_type).lower()
+        if fmt in ['excel', 'xlsx']:
+            return DataExporter.to_excel(report_data, f'{filename}.xlsx', 'Payroll Summary')
+        elif fmt == 'json':
+            return DataExporter.to_json(report_data, f'{filename}.json')
+        elif fmt == 'pdf':
+            return DataExporter.to_pdf(report_data, f'{filename}.pdf', 'Monthly Payroll Report', columns=list(report_data[0].keys()) if report_data else [])
+        else:
+            return DataExporter.to_csv(report_data, f'{filename}.csv')
 
 
 # Global exporter instance

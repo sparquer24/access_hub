@@ -1,7 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import '../styles/Unauthorized.css';
+import { ShieldAlert, ArrowLeft, LogOut } from 'lucide-react';
+import { Button } from './ui';
+import { getDashboardRoute } from '../utils/dashboardRoute';
 
 const Unauthorized = () => {
   const navigate = useNavigate();
@@ -13,33 +15,7 @@ const Unauthorized = () => {
   };
 
   const handleGoHome = useCallback(() => {
-    // Get role name from different possible structures - prioritize ID
-    let roleName = '';
-   if (user?.role?.name) {
-      roleName = user.role.name;
-    }
-
-    switch (roleName) {
-      case 'super_admin':
-        navigate('/super-admin/dashboard');
-        break;
-      case 'org_admin':
-        // Redirect org_admin to their organization detail page
-        if (user && user.organization_id) {
-          navigate(`/admin-panel/organizations/${user.organization_id}`);
-        } else {
-          navigate('/org-admin/dashboard'); // fallback if no organization_id
-        }
-        break;
-      case 'manager':
-        navigate('/manager/dashboard');
-        break;
-      case 'employee':
-        navigate('/employee/dashboard');
-        break;
-      default:
-        navigate('/');
-    }
+    navigate(getDashboardRoute(user, user?.role?.name));
   }, [user, navigate]);
 
   // Auto-redirect after 5 seconds
@@ -71,57 +47,49 @@ const Unauthorized = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-600 via-purple-600 to-teal-700 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-teal-50/95 rounded-2xl shadow-2xl p-8 sm:p-12 text-center animate-fadeInUp">
-        <div className="text-8xl mb-6">🚫</div>
-        <h1 className="text-4xl font-black text-slate-900 mb-4">Access Denied</h1>
-        <p className="text-xl text-slate-600 mb-4 font-medium">
-          You don't have permission to access this page.
+    <div className="flex-1 min-h-full overflow-y-auto bg-canvas ah-atmosphere flex items-center justify-center p-4">
+      <div className="max-w-md w-full ah-panel p-8 sm:p-10 text-center animate-fadeInUp">
+        <div className="mx-auto mb-6 w-14 h-14 rounded-2xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 flex items-center justify-center">
+          <ShieldAlert className="w-7 h-7" />
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-fg mb-2">Access denied</h1>
+        <p className="text-sm text-fg-muted mb-6">
+          You don't have permission to view this page.
         </p>
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8">
-          <p className="text-sm text-slate-700 mb-2">
-            Your current role: <strong className="text-teal-600 text-base">
-              {typeof user?.role === 'string' 
-                ? user.role 
-                : user?.role?.id || user?.role?.name || 'Unknown'
+
+        <dl className="rounded-xl bg-surface-muted border border-line p-4 mb-6 text-left text-sm space-y-1.5">
+          <div className="flex justify-between gap-4">
+            <dt className="text-fg-subtle">Current role</dt>
+            <dd className="font-semibold text-fg capitalize">
+              {typeof user?.role === 'string'
+                ? user.role
+                : user?.role?.name || user?.role?.id || 'Unknown'
               }
-            </strong>
-          </p>
-          <p className="text-xs text-slate-500">
-            Role type: {typeof user?.role} | 
-            Org ID: {user?.organization_id || 'None'}
-          </p>
-        </div>
-
-        {/* Auto-redirect countdown */}
-        <div className="bg-teal-50 border-2 border-teal-400 rounded-xl p-4 mb-6">
-          <div className="flex items-center justify-center gap-2">
-            <div className="animate-pulse h-3 w-3 bg-teal-600 rounded-full"></div>
-            <p className="text-sm font-semibold text-teal-700">
-              Redirecting to dashboard in <span className="text-lg font-bold text-teal-600">{redirectCountdown}s</span>...
-            </p>
+            </dd>
           </div>
-        </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-fg-subtle">Organization</dt>
+            <dd className="font-mono text-xs text-fg-muted">{user?.organization_id || 'None'}</dd>
+          </div>
+        </dl>
 
-        <div className="flex flex-col gap-3">
-          <button 
-            onClick={handleGoBack} 
-            className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold rounded-lg transition-all duration-300 hover:translate-y-[-2px]"
-          >
-            ← Go Back
-          </button>
-          <button 
-            onClick={handleGoHome} 
-            className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-600 text-white font-bold rounded-lg hover:shadow-lg hover:translate-y-[-2px] transition-all duration-300"
-          >
-            Go to Dashboard
-          </button>
-          <button 
-            onClick={handleLogout} 
-            className="px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg transition-all duration-300 hover:translate-y-[-2px]"
-          >
-            Logout
-          </button>
+        <p className="flex items-center justify-center gap-2 text-sm text-fg-muted mb-6" aria-live="polite">
+          <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
+          Redirecting to your dashboard in <span className="font-semibold text-fg tabular">{redirectCountdown}s</span>
+        </p>
+
+        <div className="flex flex-col gap-2.5">
+          <Button variant="primary" size="lg" fullWidth onClick={handleGoHome}>
+            Go to dashboard
+          </Button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="secondary" size="md" icon={ArrowLeft} iconPosition="left" onClick={handleGoBack}>
+              Go back
+            </Button>
+            <Button variant="ghost" size="md" icon={LogOut} iconPosition="left" onClick={handleLogout} className="text-red-600 hover:bg-red-50 hover:text-red-700">
+              Sign out
+            </Button>
+          </div>
         </div>
       </div>
     </div>

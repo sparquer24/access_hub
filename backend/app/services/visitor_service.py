@@ -4,6 +4,7 @@ from sqlalchemy import func, and_, or_, distinct, case, desc, text
 from ..extensions import db
 from ..models import OrganizationVisitor, AttendanceRecord, Employee, Shift, VisitorHistoryDetails, Image, VisitorMovementLog, Location
 from ..events import emit_alert_handled
+from ..utils.exceptions import NotFoundError, ConflictError
 import uuid
 from flask import current_app
 
@@ -60,7 +61,7 @@ class VisitorService:
                 phone=visitor_data['phone']
             ).first()
             
-            # Create new visitor if doesn't exist
+            # Create new visitor if doesn't exist; otherwise keep profile info up to date
             if not visitor:
                 visitor = OrganizationVisitor(
                     organization_id=org_id,
@@ -71,6 +72,13 @@ class VisitorService:
                 )
                 db.session.add(visitor)
                 db.session.flush()  # Get the visitor ID
+            else:
+                if visitor_data.get('name'):
+                    visitor.name = visitor_data['name']
+                if visitor_data.get('email') is not None:
+                    visitor.email = visitor_data.get('email')
+                if visitor_data.get('gender') is not None:
+                    visitor.gender = visitor_data.get('gender')
             
             # Create history record for this visit
             # Get valid location_id (either from new system or derive from legacy fields)
@@ -126,8 +134,22 @@ class VisitorService:
                 is_checked_in=True
             )
             db.session.add(history)
+            db.session.flush()
+            # Reception check-in is an entry in the unified floor log
+            from .floor_log_service import FloorLogService
+            log = FloorLogService.visit_movement(history, 'ENTRY', source='reception',
+                                                 event_time=history.check_in_time)
             db.session.commit()
-            
+            FloorLogService.publish(log)
+
+            photo_b64 = visitor_data.get('image_base64') or visitor_data.get('photo_base64')
+            if photo_b64:
+                try:
+                    from ..utils.face_index import save_primary_face_photo
+                    save_primary_face_photo('visitor', visitor.id, org_id, photo_b64)
+                except Exception as img_err:
+                    current_app.logger.warning(f"Failed to save visitor check-in photo: {img_err}")
+
             return visitor, history
             
         except Exception as e:
@@ -160,7 +182,11 @@ class VisitorService:
             
             history.check_out_time = datetime.utcnow()
             history.is_checked_in = False
+            from .floor_log_service import FloorLogService
+            log = FloorLogService.visit_movement(history, 'EXIT', source='reception',
+                                                 event_time=history.check_out_time)
             db.session.commit()
+            FloorLogService.publish(log)
             
             return history
             
@@ -217,9 +243,9 @@ class VisitorService:
         }
 
     @staticmethod
-    def get_visitors_by_organization(organization_id, page=1, limit=10, from_date=None, to_date=None):
+    def get_visitors_by_organization(organization_id, page=1, limit=10, from_date=None, to_date=None, search=None):
         """
-        Return (total, visitors) for an organization with optional check-in date filtering and pagination.
+        Return (total, visitors) for an organization with optional check-in date / search filtering and pagination.
         `from_date` and `to_date` are expected as 'YYYY-MM-DD' strings (or None).
         """
         # Pagination validation
@@ -232,16 +258,28 @@ class VisitorService:
         if page < 1 or limit < 1:
             raise ValueError('Page and limit must be positive integers')
 
+        latest_expr = func.coalesce(func.max(VisitorHistoryDetails.created_at), OrganizationVisitor.created_at)
+
         # Build query to get visitor IDs grouped by visitor_id with latest visit timestamp
         visitor_ids_query = db.session.query(
             OrganizationVisitor.id,
-            func.max(VisitorHistoryDetails.created_at).label('latest_visit')
-        ).join(
+            latest_expr.label('latest_visit')
+        ).outerjoin(
             VisitorHistoryDetails,
             VisitorHistoryDetails.visitor_id == OrganizationVisitor.id
         ).filter(
             OrganizationVisitor.organization_id == organization_id
         )
+
+        if search and search.strip():
+            term = f"%{search.strip()}%"
+            visitor_ids_query = visitor_ids_query.filter(
+                or_(
+                    OrganizationVisitor.name.ilike(term),
+                    OrganizationVisitor.phone.ilike(term),
+                    OrganizationVisitor.email.ilike(term),
+                )
+            )
 
         # Apply optional date filters on visit history
         if from_date:
@@ -262,21 +300,24 @@ class VisitorService:
         visitor_ids_query = visitor_ids_query.group_by(OrganizationVisitor.id)
         total = visitor_ids_query.count()
 
-        # Order by latest visit and apply pagination
+        # Order by latest visit/created and apply pagination
         visitor_ids_list = visitor_ids_query.order_by(
-            func.max(VisitorHistoryDetails.created_at).desc()
+            latest_expr.desc()
         ).offset(
             (page - 1) * limit
         ).limit(limit).all()
 
-        # Extract visitor IDs
+        # Extract visitor IDs preserving order
         visitor_id_list = [vid[0] for vid in visitor_ids_list]
 
-        # Fetch actual visitor objects in correct order
         if visitor_id_list:
-            visitors = db.session.query(OrganizationVisitor).filter(
-                OrganizationVisitor.id.in_(visitor_id_list)
-            ).all()
+            by_id = {
+                v.id: v
+                for v in db.session.query(OrganizationVisitor).filter(
+                    OrganizationVisitor.id.in_(visitor_id_list)
+                ).all()
+            }
+            visitors = [by_id[vid] for vid in visitor_id_list if vid in by_id]
         else:
             visitors = []
 
@@ -352,7 +393,7 @@ class VisitorService:
         visitor = OrganizationVisitor(
             organization_id=organization_id,
             name=name,
-            mobile_number=mobile,
+            phone=mobile,
             email=email,
             gender=gender
         )
@@ -366,77 +407,68 @@ class VisitorService:
     @staticmethod
     def get_visitor_alerts(organization_id, filters=None):
         """
-        Retrieve visitor alerts for an organization.
-        
-        Uses the Alert model from alerts.py for unified platform alerts.
-        
-        Args:
-            organization_id: Organization ID
-            filters: Optional dict with filter criteria {
-                visitor_id: str,
-                unacknowledged_only: bool,
-                alert_type: str,
-                date_from: date,
-                date_to: date,
-                limit: int,
-                offset: int
-            }
-            
-        Returns:
-            List of Alert objects
+        Alerts of an organization, newest first (unified platform alerts table).
+
+        filters: visitor_id, unacknowledged_only, alert_type, date_from, date_to,
+        limit, offset, include_images (default True; False leaves the snapshot
+        column unloaded), exclude_types (default: sightings of authorized
+        visitors that older code stored as 'authorized' alert rows — not alerts).
         """
         try:
             from ..models.alerts import Alert as AlertModel
+            from sqlalchemy.orm import defer
 
-            if filters is None:
-                filters = {}
-            
-            # Build query for alerts
-            query = db.session.query(AlertModel).filter(
-                AlertModel.organization_id == organization_id
-            )
-            
-            # Filter by visitor if provided
-            if filters.get('visitor_id'):
-                query = query.filter(AlertModel.visitor_id == filters['visitor_id'])
-            
-            # Filter by acknowledgment status
-            if filters.get('unacknowledged_only'):
-                # Some alerts may be inserted outside ORM and have NULL/empty status.
-                # Treat anything not explicitly handled as active.
-                query = query.filter(
-                    or_(
-                        AlertModel.alert_status.is_(None),
-                        AlertModel.alert_status == '',
-                        AlertModel.alert_status != 'handled'
-                    )
-                )
-            
-            # Filter by alert type
-            if filters.get('alert_type'):
-                query = query.filter(AlertModel.alert_type == filters['alert_type'])
-            
-            # Filter by date range
-            if filters.get('date_from'):
-                query = query.filter(AlertModel.alert_time >= filters['date_from'])
-            
-            if filters.get('date_to'):
-                query = query.filter(AlertModel.alert_time <= filters['date_to'])
-            
-            # Order by most recent first
+            filters = filters or {}
+            query = VisitorService._alerts_query(organization_id, filters)
+            if not filters.get('include_images', True):
+                query = query.options(defer(AlertModel.annotated_image_base64))
             query = query.order_by(AlertModel.alert_time.desc())
-            
-            # Apply pagination
-            offset = filters.get('offset', 0)
-            limit = filters.get('limit', 50)
-            
-            alerts = query.offset(offset).limit(limit).all()
-            
-            return alerts
-            
-        except Exception as e:
+            return query.offset(filters.get('offset', 0)).limit(filters.get('limit', 50)).all()
+        except Exception:
             current_app.logger.exception('Failed to get visitor alerts')
             return []
+
+    @staticmethod
+    def count_visitor_alerts(organization_id, filters=None):
+        """Number of alerts matching the same filters as get_visitor_alerts (no rows loaded)."""
+        try:
+            return VisitorService._alerts_query(organization_id, filters or {}).count()
+        except Exception:
+            current_app.logger.exception('Failed to count visitor alerts')
+            return 0
+
+    @staticmethod
+    def _alerts_query(organization_id, filters):
+        from ..models.alerts import Alert as AlertModel
+
+        query = db.session.query(AlertModel).filter(AlertModel.organization_id == organization_id)
+
+        exclude = filters.get('exclude_types', ('authorized', 'authorised'))
+        if exclude:
+            query = query.filter(AlertModel.alert_type.notin_(list(exclude)))
+        if filters.get('visitor_id'):
+            query = query.filter(AlertModel.visitor_id == filters['visitor_id'])
+        if filters.get('unacknowledged_only'):
+            # Rows inserted outside the ORM may have a NULL/empty status: still active
+            query = query.filter(or_(
+                AlertModel.alert_status.is_(None),
+                AlertModel.alert_status == '',
+                AlertModel.alert_status != 'handled',
+            ))
+        if filters.get('alert_type'):
+            query = query.filter(AlertModel.alert_type == filters['alert_type'])
+        if filters.get('camera_id'):
+            query = query.filter(AlertModel.camera_id == filters['camera_id'])
+        if filters.get('date_from'):
+            query = query.filter(AlertModel.alert_time >= filters['date_from'])
+        if filters.get('date_to'):
+            date_to = filters['date_to']
+            if isinstance(date_to, datetime) and date_to.time() == datetime.min.time():
+                date_to = date_to + timedelta(days=1)  # YYYY-MM-DD: include the whole day
+                query = query.filter(AlertModel.alert_time < date_to)
+            else:
+                query = query.filter(AlertModel.alert_time <= date_to)
+        return query
 
     @staticmethod
     def acknowledge_alert(organization_id, alert_id, user_id=None):
@@ -680,30 +712,75 @@ class VisitorService:
     @staticmethod
     def update_visitor(organization_id, visitor_id, data):
         """
-        Update visitor information.
-        
-        Expected `data` keys:
-          - name
-          - email
-          - gender
-          - mobile_number
+        Update visitor profile and (optionally) latest visit details + primary photo.
         """
+        from ..utils.face_index import save_primary_face_photo
+
         visitor = VisitorService.get_visitor(organization_id, visitor_id)
-        
+
         if not visitor:
             raise ValueError(f'Visitor not found: {visitor_id}')
-        
-        # Update only allowed fields
+
+        data = data or {}
         if data.get('name'):
-            visitor.name = data.get('name')
+            visitor.name = data['name']
         if data.get('email') is not None:
-            visitor.email = data.get('email')
+            visitor.email = data.get('email') or None
         if data.get('gender') is not None:
-            visitor.gender = data.get('gender')
-        if data.get('mobile_number'):
-            visitor.mobile_number = data.get('mobile_number')
-        
+            visitor.gender = data.get('gender') or None
+        phone = data.get('phone') or data.get('mobile_number') or data.get('phone_number')
+        if phone:
+            visitor.phone = phone
+
+        # Optionally update the latest visit history fields if sent from edit modal
+        visit_keys = (
+            'visitor_type', 'purpose_of_visit', 'host_name', 'host_number',
+            'allowed_location_id', 'allowed_floor', 'allowed_tower',
+            'from_date', 'to_date', 'current_floor',
+        )
+        if any(k in data for k in visit_keys):
+            latest = VisitorHistoryDetails.query.filter_by(
+                visitor_id=visitor.id,
+                organization_id=organization_id,
+            ).order_by(VisitorHistoryDetails.created_at.desc()).first()
+            if latest:
+                for field in ('visitor_type', 'purpose_of_visit', 'host_name', 'host_number', 'current_floor'):
+                    if field in data and data[field] is not None:
+                        setattr(latest, field, data[field])
+                if 'allowed_location_id' in data and data['allowed_location_id']:
+                    loc = Location.query.filter_by(
+                        id=data['allowed_location_id'],
+                        organization_id=organization_id,
+                        is_active=True,
+                        deleted_at=None,
+                    ).first()
+                    if loc:
+                        latest.allowed_location_id = loc.id
+                        latest.allowed_floor = loc.floor or data.get('allowed_floor') or latest.allowed_floor
+                        latest.allowed_tower = loc.building or data.get('allowed_tower') or latest.allowed_tower
+                else:
+                    if data.get('allowed_floor') is not None:
+                        latest.allowed_floor = data.get('allowed_floor')
+                    if data.get('allowed_tower') is not None:
+                        latest.allowed_tower = data.get('allowed_tower')
+                for dkey in ('from_date', 'to_date'):
+                    if dkey in data:
+                        val = data[dkey]
+                        if isinstance(val, str) and val.strip():
+                            setattr(latest, dkey, datetime.strptime(val.strip(), '%Y-%m-%d').date())
+                        elif val is None or val == '':
+                            if dkey == 'to_date':
+                                latest.to_date = None
+                        else:
+                            setattr(latest, dkey, val)
+
+        visitor.updated_at = datetime.utcnow()
         db.session.commit()
+
+        photo_b64 = data.get('photo_base64') or data.get('image_base64')
+        if photo_b64:
+            save_primary_face_photo('visitor', visitor.id, organization_id, photo_b64)
+
         return visitor
 
     @staticmethod
@@ -712,13 +789,18 @@ class VisitorService:
         Delete a visitor record.
         Raises ValueError if visitor not found.
         """
+        from app.utils import face_index
+
         visitor = VisitorService.get_visitor(organization_id, visitor_id)
-        
+
         if not visitor:
             raise ValueError(f'Visitor not found: {visitor_id}')
-        
+
         db.session.delete(visitor)
         db.session.commit()
+
+        # Stop the cameras recognizing this person
+        face_index.on_visitor_removed(visitor_id, organization_id)
 
     @staticmethod
     def save_visitor_profile_picture(organization_id, visitor_id, image_base64, file_name=None, mime_type='image/jpeg', captured_by=None):
@@ -784,8 +866,9 @@ class VisitorService:
             Image.organization_id == organization_id,
             Image.primary == True,
             Image.is_active == True,
-            Image.image_type == 'profile'
-        ).first()
+            Image.deleted == False,
+            Image.image_type.in_(('photo', 'profile'))
+        ).order_by(Image.created_at.desc()).first()
         
         return image
 
@@ -841,10 +924,18 @@ class VisitorService:
         """
         visitor = db.session.query(OrganizationVisitor).filter(
             OrganizationVisitor.organization_id == organization_id,
-            OrganizationVisitor.mobile_number == phone_number
+            OrganizationVisitor.phone == phone_number
         ).first()
         
         return visitor
+
+    @staticmethod
+    def get_visitor_history(organization_id, visitor_id, limit=50):
+        """Fetch visit history records for a specific visitor ID."""
+        return db.session.query(VisitorHistoryDetails).filter(
+            VisitorHistoryDetails.organization_id == organization_id,
+            VisitorHistoryDetails.visitor_id == visitor_id,
+        ).order_by(VisitorHistoryDetails.created_at.desc()).limit(limit).all()
 
     @staticmethod
     def get_visitor_with_history(organization_id, phone_number):
@@ -951,7 +1042,7 @@ class VisitorService:
         records = db.session.query(VisitorHistoryDetails, OrganizationVisitor).filter(
             VisitorHistoryDetails.organization_id == organization_id,
             VisitorHistoryDetails.visitor_id == OrganizationVisitor.id,
-            OrganizationVisitor.mobile_number == phone_number
+            OrganizationVisitor.phone == phone_number
         ).order_by(VisitorHistoryDetails.created_at.desc()).limit(limit).all()
         
         return records
@@ -1209,3 +1300,251 @@ class VisitorService:
             current_app.logger.exception(
                 "Failed to ensure status/tower columns in visitor_movement_logs"
             )
+
+    @staticmethod
+    def pre_register_visitor(org_id, visitor_data):
+        """
+        Pre-register a visitor, generate a unique pass code and QR payload.
+        The visitor is not checked in yet (is_checked_in=False, is_pre_registered=True).
+        """
+        import random
+        import string
+        import json
+        from ..models import Location, Employee
+
+        try:
+            # 1. Find or create visitor
+            visitor = OrganizationVisitor.query.filter_by(
+                organization_id=org_id,
+                phone=visitor_data['phone']
+            ).first()
+
+            if not visitor:
+                visitor = OrganizationVisitor(
+                    organization_id=org_id,
+                    name=visitor_data['name'],
+                    phone=visitor_data['phone'],
+                    email=visitor_data.get('email'),
+                    gender=visitor_data.get('gender')
+                )
+                db.session.add(visitor)
+                db.session.flush()
+
+            # 2. Resolve host employee if host_employee_id provided
+            host_emp_id = visitor_data.get('host_employee_id')
+            host_name = visitor_data.get('host_name')
+            host_phone = visitor_data.get('host_number') or visitor_data.get('host_phone')
+
+            if host_emp_id:
+                emp = Employee.query.filter_by(id=host_emp_id).first()
+                if emp:
+                    if not host_name:
+                        host_name = emp.full_name
+                    if not host_phone:
+                        host_phone = emp.phone_number
+
+            # 3. Generate unique pass code (e.g. VP-748921)
+            for _ in range(10):
+                random_digits = ''.join(random.choices(string.digits, k=6))
+                candidate_code = f"VP-{random_digits}"
+                exists = VisitorHistoryDetails.query.filter_by(
+                    organization_id=org_id,
+                    pass_code=candidate_code
+                ).first()
+                if not exists:
+                    pass_code = candidate_code
+                    break
+            else:
+                pass_code = f"VP-{uuid.uuid4().hex[:8].upper()}"
+
+            # 4. Resolve location
+            location_id = visitor_data.get('allowed_location_id')
+            if not location_id:
+                # Fallback to any active location
+                first_loc = Location.query.filter_by(organization_id=org_id, is_active=True).first()
+                if first_loc:
+                    location_id = first_loc.id
+                else:
+                    raise Exception("No active location found for this organization")
+
+            # 5. Parse expected date / time
+            from_date = visitor_data.get('from_date')
+            if isinstance(from_date, str):
+                from datetime import date as dt_date
+                from_date = datetime.strptime(from_date, '%Y-%m-%d').date()
+            elif not from_date:
+                from_date = datetime.utcnow().date()
+
+            to_date = visitor_data.get('to_date')
+            if isinstance(to_date, str):
+                to_date = datetime.strptime(to_date, '%Y-%m-%d').date()
+
+            expected_time = None
+            if visitor_data.get('expected_arrival_time'):
+                t_str = str(visitor_data['expected_arrival_time'])
+                try:
+                    expected_time = datetime.strptime(t_str, '%H:%M').time()
+                except Exception:
+                    pass
+
+            # 6. QR Code JSON Payload
+            qr_payload = json.dumps({
+                "type": "visitor_pass",
+                "org_id": org_id,
+                "pass_code": pass_code,
+                "visitor_name": visitor.name,
+                "visitor_phone": visitor.phone,
+                "purpose": visitor_data.get('purpose_of_visit', 'General Visit'),
+                "valid_date": from_date.isoformat(),
+            })
+
+            history = VisitorHistoryDetails(
+                visitor_id=visitor.id,
+                organization_id=org_id,
+                visitor_type=visitor_data.get('visitor_type', 'guest'),
+                host_name=host_name,
+                host_number=host_phone,
+                host_employee_id=host_emp_id,
+                purpose_of_visit=visitor_data.get('purpose_of_visit', 'General Visit'),
+                allowed_location_id=location_id,
+                allowed_floor=visitor_data.get('allowed_floor') or visitor_data.get('floor'),
+                from_date=from_date,
+                to_date=to_date,
+                check_in_time=None,
+                is_checked_in=False,
+                is_pre_registered=True,
+                pass_code=pass_code,
+                qr_code_data=qr_payload,
+                expected_arrival_time=expected_time,
+            )
+            db.session.add(history)
+            db.session.commit()
+
+            return history.to_dict()
+        except Exception as e:
+            db.session.rollback()
+            raise Exception(f"Pre-registration failed: {str(e)}")
+
+    @staticmethod
+    def get_pre_registered_visitors(org_id, page=1, limit=20, status='all'):
+        """List pre-registered visitors for an organization."""
+        query = VisitorHistoryDetails.query.filter_by(
+            organization_id=org_id,
+            is_pre_registered=True
+        )
+
+        if status == 'pending':
+            query = query.filter_by(is_checked_in=False)
+        elif status == 'checked_in':
+            query = query.filter_by(is_checked_in=True)
+
+        query = query.order_by(VisitorHistoryDetails.created_at.desc())
+        total = query.count()
+        records = query.offset((page - 1) * limit).limit(limit).all()
+
+        return {
+            "items": [r.to_dict() for r in records],
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "pages": (total + limit - 1) // limit if limit else 1
+        }
+
+    @staticmethod
+    def verify_visitor_pass(org_id, pass_code):
+        """Lookup pre-registered visitor pass by code."""
+        record = VisitorHistoryDetails.query.filter_by(
+            organization_id=org_id,
+            pass_code=pass_code
+        ).first()
+
+        if not record:
+            raise NotFoundError("Visitor pass")
+
+        return record.to_dict()
+
+    @staticmethod
+    def check_in_pre_registered(org_id, identifier):
+        """
+        Check in a pre-registered visitor by pass code or history ID.
+        Flips status to is_checked_in=True, sets check_in_time, and dispatches host arrival notification.
+        """
+        from ..events.alerts import emit_visitor_checkin
+        from .notification_service import NotificationService
+
+        # Match by id or pass_code
+        record = VisitorHistoryDetails.query.filter(
+            VisitorHistoryDetails.organization_id == org_id,
+            or_(
+                VisitorHistoryDetails.id == identifier,
+                VisitorHistoryDetails.pass_code == identifier
+            )
+        ).first()
+
+        if not record:
+            raise NotFoundError("Visitor pass")
+
+        if record.is_checked_in:
+            raise ConflictError(f"Visitor {record.visitor.name} is already checked in")
+
+        record.is_checked_in = True
+        record.check_in_time = datetime.utcnow()
+        record.updated_at = datetime.utcnow()
+        from .floor_log_service import FloorLogService
+        log = FloorLogService.visit_movement(record, 'ENTRY', source='pre_registration',
+                                             reason='pass_check_in', event_time=record.check_in_time)
+        db.session.commit()
+        FloorLogService.publish(log)
+
+        # 1. Realtime socket event
+        try:
+            emit_visitor_checkin(org_id, {
+                'id': record.visitor_id,
+                'name': record.visitor.name,
+                'phone': record.visitor.phone,
+                'host_name': record.host_name,
+                'purpose': record.purpose_of_visit,
+                'pass_code': record.pass_code,
+                'check_in_time': record.check_in_time.isoformat(),
+            })
+        except Exception:
+            pass
+
+        # 2. Host arrival notification
+        try:
+            target_user_id = None
+            if record.host_employee_id and record.host_employee:
+                emp = record.host_employee
+                if getattr(emp, 'user', None):
+                    target_user_id = emp.user.id
+                elif getattr(emp, 'email', None):
+                    from ..models import User
+                    u = User.query.filter_by(email=emp.email).first()
+                    if u:
+                        target_user_id = u.id
+
+            notif_title = f"Visitor Arrived: {record.visitor.name}"
+            notif_msg = (
+                f"Your visitor {record.visitor.name} has checked in at the gate/reception "
+                f"for '{record.purpose_of_visit}'."
+            )
+            data_payload = {
+                "visitor_id": record.visitor_id,
+                "history_id": record.id,
+                "pass_code": record.pass_code,
+                "visitor_name": record.visitor.name,
+                "check_in_time": record.check_in_time.isoformat(),
+            }
+
+            NotificationService.create_notification(
+                organization_id=org_id,
+                type='visitor_arrived',
+                title=notif_title,
+                message=notif_msg,
+                user_id=target_user_id,
+                data=data_payload
+            )
+        except Exception as _e:
+            current_app.logger.warning(f"Failed to dispatch host arrival notification: {_e}")
+
+        return record.to_dict()

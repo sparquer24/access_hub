@@ -2,7 +2,9 @@
 Business logic for Attendance management.
 """
 
+from ..utils.org_time import org_now, org_today
 from sqlalchemy import or_, and_, case
+from sqlalchemy.orm import selectinload
 from ..extensions import db
 from ..models import AttendanceRecord, Employee
 from ..utils.exceptions import NotFoundError, ConflictError, BadRequestError
@@ -22,7 +24,8 @@ class AttendanceService:
             raise NotFoundError('Employee')
         
         # Check if already checked in today
-        today = date.today()
+        now = org_now(employee.organization_id)  # site wall-clock time, see utils/org_time.py
+        today = now.date()
         existing = AttendanceRecord.query.filter_by(
             employee_id=employee_id,
             date=today
@@ -34,13 +37,13 @@ class AttendanceService:
         # Create or update attendance record
         if existing:
             attendance = existing
-            attendance.check_in_time = datetime.utcnow()
+            attendance.check_in_time = now
         else:
             attendance = AttendanceRecord(
                 employee_id=employee_id,
                 organization_id=employee.organization_id,
                 date=today,
-                check_in_time=datetime.utcnow(),
+                check_in_time=now,
                 status='present'
             )
             db.session.add(attendance)
@@ -57,7 +60,28 @@ class AttendanceService:
         if data.get('liveness_verified'):
             attendance.liveness_verified = data['liveness_verified']
         
+        db.session.flush()
+        from .floor_log_service import FloorLogService
+        floor_log = FloorLogService.employee_movement(
+            employee, attendance, 'ENTRY', source='manual', camera_id=data.get('camera_id')
+        )
         db.session.commit()
+        if floor_log is not None:
+            FloorLogService.publish(floor_log)
+
+        # Trigger late arrival notification if checked in past grace cutoff
+        try:
+            if employee.shift and employee.shift.start_time:
+                from datetime import timedelta
+                shift_start = datetime.combine(today, employee.shift.start_time)
+                grace = employee.shift.grace_period_minutes or 0
+                cutoff = shift_start + timedelta(minutes=grace)
+                if now > cutoff:
+                    late_minutes = int((now - shift_start).total_seconds() / 60)
+                    from .notification_service import NotificationService
+                    NotificationService.notify_late_arrival(employee, attendance, late_minutes)
+        except Exception:
+            pass
         
         return attendance
     
@@ -71,7 +95,8 @@ class AttendanceService:
             raise NotFoundError('Employee')
         
         # Find today's attendance record
-        today = date.today()
+        now = org_now(employee.organization_id)  # site wall-clock time
+        today = now.date()
         attendance = AttendanceRecord.query.filter_by(
             employee_id=employee_id,
             date=today
@@ -87,7 +112,7 @@ class AttendanceService:
             raise ConflictError('Employee already checked out today')
         
         # Update check-out time
-        attendance.check_out_time = datetime.utcnow()
+        attendance.check_out_time = now
         
         # Calculate work hours
         time_diff = attendance.check_out_time - attendance.check_in_time
@@ -101,7 +126,13 @@ class AttendanceService:
         if data.get('device_info') and not attendance.device_info:
             attendance.device_info = data['device_info']
         
+        from .floor_log_service import FloorLogService
+        floor_log = FloorLogService.employee_movement(
+            employee, attendance, 'EXIT', source='manual', camera_id=data.get('camera_id')
+        )
         db.session.commit()
+        if floor_log is not None:
+            FloorLogService.publish(floor_log)
         
         return attendance
     
@@ -118,7 +149,8 @@ class AttendanceService:
     @staticmethod
     def list_attendance(filters, organization_id=None):
         """List attendance records with filters and pagination"""
-        query = AttendanceRecord.query
+        # Every row is serialized with its employee: load them with the page, not one by one
+        query = AttendanceRecord.query.options(selectinload(AttendanceRecord.employee))
         needs_employee_join = False
         
         # Apply tenant isolation
@@ -175,6 +207,56 @@ class AttendanceService:
         return query
     
     @staticmethod
+    def employee_summary(organization_id, start_date, end_date):
+        """
+        Per-employee day counts over a date range, in one query. Late = checked in after
+        the shift start + grace period (same rule as the organization summary).
+        """
+        from sqlalchemy import func
+        from ..models import Shift
+
+        ar = AttendanceRecord
+
+        def minutes(col):
+            return func.extract('hour', col) * 60 + func.extract('minute', col)
+
+        late = and_(
+            ar.check_in_time != None,  # noqa: E711
+            Shift.id != None,  # noqa: E711
+            minutes(ar.check_in_time) > minutes(Shift.start_time) + func.coalesce(Shift.grace_period_minutes, 0),
+        )
+
+        def count_where(condition):
+            return func.coalesce(func.sum(case((condition, 1), else_=0)), 0)
+
+        rows = (
+            db.session.query(
+                ar.employee_id,
+                func.count(ar.id).label('days'),
+                count_where(ar.status == 'present').label('present'),
+                count_where(ar.status == 'half_day').label('half_day'),
+                count_where(ar.status == 'absent').label('absent'),
+                count_where(late).label('late'),
+            )
+            .join(Employee, Employee.id == ar.employee_id)
+            .outerjoin(Shift, Shift.id == Employee.shift_id)
+            .filter(ar.organization_id == organization_id, ar.date >= start_date, ar.date <= end_date)
+            .group_by(ar.employee_id)
+            .all()
+        )
+        return [
+            {
+                'employee_id': r.employee_id,
+                'days': int(r.days),
+                'present': int(r.present),
+                'half_day': int(r.half_day),
+                'absent': int(r.absent),
+                'late': int(r.late),
+            }
+            for r in rows
+        ]
+
+    @staticmethod
     def update_attendance(attendance_id, data):
         """Update an attendance record"""
         attendance = AttendanceService.get_attendance(attendance_id)
@@ -197,7 +279,16 @@ class AttendanceService:
     def delete_attendance(attendance_id):
         """Delete an attendance record"""
         attendance = AttendanceService.get_attendance(attendance_id)
-        
+
+        # Its camera events reference it, so they (and their snapshots) go first
+        from .attendance_event_service import AttendanceEventService
+        from ..models.attendance_change_request import AttendanceChangeRequest
+        AttendanceEventService.delete_for_record(attendance)
+        # Change requests are kept as history, just no longer linked
+        AttendanceChangeRequest.query.filter_by(attendance_record_id=attendance.id).update(
+            {'attendance_record_id': None}, synchronize_session=False
+        )
+
         # Hard delete (attendance records don't have soft delete)
         db.session.delete(attendance)
         db.session.commit()
@@ -394,7 +485,7 @@ class AttendanceService:
         from sqlalchemy import func, distinct, case
         from ..models import Department, Employee, AttendanceRecord
         
-        target_date = datetime.utcnow().date()
+        target_date = org_today(organization_id)
         if date_str:
             try:
                 target_date = datetime.strptime(date_str, '%Y-%m-%d').date()

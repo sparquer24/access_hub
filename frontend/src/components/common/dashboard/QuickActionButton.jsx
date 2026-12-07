@@ -1,30 +1,30 @@
 import React from 'react';
+import { ArrowRight } from 'lucide-react';
+import renderIcon from '../../ui/renderIcon';
 
-const QuickActionButton = ({ title, icon, color = 'indigo', onClick }) => {
-    const colorMap = {
-        indigo: 'from-teal-600 to-teal-600',
-        purple: 'from-cyan-600 to-pink-600',
-        blue: 'from-blue-600 to-cyan-600',
-        green: 'from-green-600 to-emerald-600',
-        orange: 'from-orange-600 to-amber-600',
-        red: 'from-red-600 to-rose-600',
-        teal: 'from-teal-600 to-emerald-600'
-    };
-
-    const gradient = colorMap[color] || colorMap.indigo;
-
-    return (
-        <button
-            onClick={onClick}
-            className={`relative overflow-hidden w-full group px-6 py-4 bg-gradient-to-r ${gradient} text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:translate-y-[-2px] transition-all duration-300 text-left`}
-        >
-            <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white opacity-20 group-hover:animate-shine" />
-            <div className="relative z-10 flex items-center gap-3">
-                <span className="text-xl">{icon}</span>
-                <span>{title}</span>
-            </div>
-        </button>
-    );
+const TONES = {
+  indigo: 'bg-brand-50 text-brand-600',
+  teal: 'bg-brand-50 text-brand-600',
+  purple: 'bg-iris-50 text-iris-600',
+  blue: 'bg-ink-50 text-ink-600',
+  green: 'bg-green-50 text-green-600',
+  orange: 'bg-orange-50 text-orange-600',
+  red: 'bg-red-50 text-red-600',
 };
+
+/** Quiet action row: tinted icon tile, label, arrow that nudges on hover. */
+const QuickActionButton = ({ title, icon, color = 'indigo', onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="group w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-line text-left shadow-xs hover:border-brand-200 hover:shadow-md transition-all duration-200"
+  >
+    <span className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-lg ${TONES[color] || TONES.indigo}`}>
+      {renderIcon(icon, { className: 'w-[18px] h-[18px]' })}
+    </span>
+    <span className="flex-1 text-sm font-semibold text-fg">{title}</span>
+    <ArrowRight className="w-4 h-4 text-fg-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600" />
+  </button>
+);
 
 export default QuickActionButton;

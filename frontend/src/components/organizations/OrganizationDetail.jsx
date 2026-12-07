@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { message } from 'antd';
+import { Dropdown, message, Modal } from 'antd';
 import { organizationsService } from '../../services/organizationsService';
 import OrganizationInfo from './tabs/OrganizationInfo';
 import Loader from '../common/Loader';
@@ -8,17 +8,42 @@ import OrganizationEmployees from './tabs/OrganizationEmployees';
 import OrganizationCameras from './tabs/OrganizationCameras';
 import OrganizationLocations from './tabs/OrganizationLocations';
 import OrganizationRules from './tabs/OrganizationRules';
-
 import OrganizationAlerts from './tabs/OrganizationAlerts';
 import OrganizationStatistics from './tabs/OrganizationStatistics';
-
 import OrganizationVisitors from './tabs/OrganizationVisitors';
 import OrganizationLPR from './tabs/OrganizationLPR';
-import { useSubscription } from '../../contexts/SubscriptionContext';
+import OnSiteRoster from './tabs/OnSiteRoster';
+import OrganizationAccessControl from './tabs/OrganizationAccessControl';
+import OrganizationEvents from '../events/OrganizationEvents';
+import OrganizationHelp from './OrganizationHelp';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { visitorService } from '../../services/visitorService';
-import { ArrowLeft, Edit2, Ban, CheckCircle, Building2, Bell, LayoutGrid, Users, UserRoundCheck, CarFront, Camera, MapPin } from 'lucide-react';
+import { getOrgModules, hasEmployeeDirectory, hasAlerts, hasPeopleModule, usesCameras } from '../../utils/modules';
+import {
+  ArrowLeft, Edit2, Ban, CheckCircle, Building2, Bell, Home, Users, UserRoundCheck, CarFront, Camera, MapPin, ShieldCheck, Radio,
+  HelpCircle, LayoutDashboard, LayoutGrid, AlertTriangle, Settings, MoreVertical, X, ChevronRight, XCircle, CalendarDays
+} from 'lucide-react';
+
+// Plain-language menu. The ids are the URL segments (kept so old links still work);
+// only the words and the grouping are for people.
+const NAV_META = {
+  info: { label: 'Home', hint: 'Today at a glance, and what needs your attention', icon: LayoutDashboard, group: 'today', shortLabel: 'Home' },
+  onsite: { label: "Who's Here Now", hint: 'Everyone currently inside, live', icon: Radio, group: 'today', shortLabel: "Who's Here" },
+  access: { label: 'Entry Log', hint: 'Everyone who came in, went out, or was seen by a camera', icon: ShieldCheck, group: 'today', shortLabel: 'Entry Log' },
+  employees: { label: 'Employees', hint: 'Your team, their attendance and shifts', icon: Users, group: 'people', shortLabel: 'Employees' },
+  visitors: { label: 'Visitors', hint: 'Check visitors in and out, and expect guests', icon: UserRoundCheck, group: 'people', shortLabel: 'Visitors' },
+  lpr: { label: 'Vehicles', hint: 'Vehicles that came in or left, read from number plates', icon: CarFront, group: 'people', shortLabel: 'Vehicles' },
+  events: { label: 'Events', hint: 'Events, registrations and QR check-in', icon: CalendarDays, group: 'people', shortLabel: 'Events' },
+  cameras: { label: 'Cameras', hint: 'Add cameras and check they are working', icon: Camera, group: 'setup', shortLabel: 'Cameras' },
+  locations: { label: 'Sites & Areas', hint: 'Gates, floors, and rooms your cameras watch', icon: MapPin, group: 'setup', shortLabel: 'Sites' },
+};
+
+const NAV_GROUPS = [
+  { id: 'today', label: 'Today', icon: Home },
+  { id: 'people', label: 'People & Vehicles', icon: Users },
+  { id: 'setup', label: 'Setup', icon: Settings },
+];
 
 const OrganizationDetail = ({
   backPath = '/super-admin/organizations',
@@ -31,63 +56,50 @@ const OrganizationDetail = ({
   const [organization, setOrganization] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAlertSidebarOpen, setIsAlertSidebarOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const scrollRef = useRef(null);
   const [alertCount, setAlertCount] = useState(0);
-  const { hasFeature } = useSubscription();
   const { user, hasRole } = useAuth();
+  const isSuperAdmin = hasRole('super_admin');
 
-  const extractAlertCount = (response) => {
-    const body = response?.data ? response.data : response;
-
-    if (Array.isArray(body)) {
-      return body.length;
-    }
-    if (Array.isArray(body?.alerts)) {
-      return body.alerts.length;
-    }
-    if (Array.isArray(body?.data)) {
-      return body.data.length;
-    }
-    if (Array.isArray(body?.data?.alerts)) {
-      return body.data.alerts.length;
-    }
-    return 0;
-  };
+  // What this organization has switched on (enforced by the backend too)
+  const modules = useMemo(() => getOrgModules(organization), [organization]);
+  const alertsOn = hasAlerts(modules);
 
   const refreshAlertCount = useCallback(async () => {
-    if (!id) return;
+    if (!id || !alertsOn) return;
 
     try {
       const response = await visitorService.getVisitorAlertsNew(id, {
         unacknowledged_only: true,
-        limit: 100
+        count_only: true
       });
-      const count = extractAlertCount(response);
+      const count = Number(response?.data?.count) || 0;
       setAlertCount(count);
-      if (count > 0) {
-        setIsAlertSidebarOpen(true);
-      }
     } catch (error) {
       console.error('Error loading alert count:', error);
       setAlertCount(0);
     }
-  }, [id]);
+  }, [id, alertsOn]);
 
   useEffect(() => {
+    if (!alertsOn) {
+      setAlertCount(0);
+      setIsAlertSidebarOpen(false);
+      return undefined;
+    }
     refreshAlertCount();
     const intervalId = setInterval(refreshAlertCount, 30000);
     return () => clearInterval(intervalId);
-  }, [refreshAlertCount]);
+  }, [refreshAlertCount, alertsOn]);
 
   const handleAlertCountChange = useCallback((count) => {
     setAlertCount(count);
-    if (count > 0) {
-      setIsAlertSidebarOpen(true);
-    }
   }, []);
 
   // Verify user has access to this organization
   useEffect(() => {
-    const isSuperAdmin = hasRole('super_admin');
     const isOrgAdmin = hasRole('org_admin');
     const userOrgId = user?.organization_id;
 
@@ -95,33 +107,12 @@ const OrganizationDetail = ({
       message.error('Access denied. You can only view your own organization.');
       navigate(dashboardPath);
     }
-  }, [user, id, navigate, dashboardPath, hasRole]);
+  }, [user, id, navigate, dashboardPath, hasRole, isSuperAdmin]);
 
   const tabPathSegments = tabPath.split('/').filter(Boolean);
   const legacyTabParam = new URLSearchParams(location.search).get('tab');
   const requestedTab = tabPathSegments[0] || legacyTabParam || 'info';
   const requestedSubTab = tabPathSegments[1] || '';
-
-  const getCleanTabLabel = (label) => label.replace(/^[^A-Za-z0-9]+\s*/, '');
-
-  const getTabIcon = (tabId) => {
-    switch (tabId) {
-      case 'info':
-        return <LayoutGrid className="w-4 h-4" />;
-      case 'employees':
-        return <Users className="w-4 h-4" />;
-      case 'visitors':
-        return <UserRoundCheck className="w-4 h-4" />;
-      case 'lpr':
-        return <CarFront className="w-4 h-4" />;
-      case 'cameras':
-        return <Camera className="w-4 h-4" />;
-      case 'locations':
-        return <MapPin className="w-4 h-4" />;
-      default:
-        return null;
-    }
-  };
 
   const getOrganizationBasePath = useCallback(() => {
     const pathSegments = location.pathname.split('/').filter(Boolean);
@@ -140,8 +131,13 @@ const OrganizationDetail = ({
       default: 'list'
     },
     visitors: {
-      valid: ['activeVisitors', 'floorLogs', 'overview', 'checkin'],
+      // Must list every tab OrganizationVisitors offers, or clicking it bounces back to the default
+      valid: ['activeVisitors', 'visitors', 'preRegistration', 'floorLogs', 'overview', 'checkin'],
       default: 'activeVisitors'
+    },
+    access: {
+      valid: ['floorLogs', 'unauthorized'],
+      default: 'floorLogs'
     },
     lpr: {
       valid: ['overview', 'logs', 'manualEntry'],
@@ -165,78 +161,26 @@ const OrganizationDetail = ({
   // Function to update tab in URL
   const setActiveTab = (tabId, subTabId) => {
     navigateToTab(tabId, subTabId);
+    setIsMobileMenuOpen(false);
   };
 
-  // Get enabled features for this organization
-  const getEnabledFeatures = () => {
-    const defaults = {
-      visitor_management: hasFeature('visitor_management'),
-      employee_attendance: true,
-      advanced_analytics: hasFeature('advanced_analytics'),
-      camera_integration: hasFeature('camera_integration'),
-      multi_location: hasFeature('multi_location'),
-      api_access: hasFeature('api_access'),
-      mobile_app: hasFeature('mobile_app'),
-      custom_branding: hasFeature('custom_branding'),
-      lpr_integration: true // Default to true for dev/testing if not explicitly disabled
-    };
-
-    if (organization?.enabled_features) {
-      // Merge defaults with organization specific overrides
-      // This ensures new features (like lpr) appear even if not yet in DB record
-      return {
-        ...defaults,
-        ...organization.enabled_features,
-        // Ensure LPR is visible if the key is missing in DB but intended for this update
-        lpr_integration: organization.enabled_features.lpr_integration ?? true
-      };
-    }
-
-    return defaults;
-  };
-
-  const enabledFeatures = getEnabledFeatures();
-
-  // Define available tabs based on enabled features
+  // Tabs follow the organization's modules (any combination works on its own):
+  //  - Employee Directory: Employee Management, or Access Control (whose faces are authorized)
+  //  - Visitor Management / Access Control / License Plate Recognition: their module
+  //  - On Site Now: any module that tracks people
+  //  - Cameras: any module that uses cameras; Locations: always (cameras and visits need them)
+  const enabledFeatures = organization?.enabled_features || {};
   const getAvailableTabs = () => {
-    const tabs = [
-      { id: 'info', name: '◐ Organization Overview', component: 'info', alwaysShow: true }
-    ];
+    const tabs = [{ id: 'info' }];
 
-    if (enabledFeatures.employee_attendance) {
-      tabs.push(
-        { id: 'employees', name: '▣ Employee Directory', component: 'employees' }
-      );
-    }
-
-
-    if (enabledFeatures.visitor_management) {
-      tabs.push({ id: 'visitors', name: '◉ Visitor Management', component: 'visitors' });
-    }
-
-    if (enabledFeatures.lpr_integration) {
-      tabs.push({ id: 'lpr', name: '~ License Plate Recognition', component: 'lpr' });
-    }
-
-    if (enabledFeatures.camera_integration) {
-      tabs.push({ id: 'cameras', name: '⬢ Cameras', component: 'cameras' });
-    }
-
-    if (enabledFeatures.multi_location) {
-      tabs.push({ id: 'locations', name: '◈ Locations', component: 'locations' });
-    }
-
-    // if (enabledFeatures.advanced_analytics) {
-    //   tabs.push({ id: 'statistics', name: '◐ Analytics', component: 'statistics' });
-    // }
-
-
-
-    // // Always show alerts and rules
-    // tabs.push(
-    //   { id: 'alerts', name: '⚠ Alerts', component: 'alerts', alwaysShow: true },
-    //   { id: 'rules', name: '≡ Rules', component: 'rules', alwaysShow: true }
-    // );
+    if (hasPeopleModule(modules)) tabs.push({ id: 'onsite' });
+    if (hasPeopleModule(modules)) tabs.push({ id: 'access' });
+    if (hasEmployeeDirectory(modules)) tabs.push({ id: 'employees' });
+    if (modules.visitor_management) tabs.push({ id: 'visitors' });
+    if (modules.lpr_integration) tabs.push({ id: 'lpr' });
+    if (modules.event_management) tabs.push({ id: 'events' });
+    if (usesCameras(modules) && enabledFeatures.camera_integration !== false) tabs.push({ id: 'cameras' });
+    if (enabledFeatures.multi_location !== false) tabs.push({ id: 'locations' });
 
     return tabs;
   };
@@ -251,9 +195,28 @@ const OrganizationDetail = ({
     ? (tabConfig.valid.includes(requestedSubTab) ? requestedSubTab : tabConfig.default)
     : '';
 
+  const fetchOrganization = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await organizationsService.getById(id);
+      setOrganization(response.data);
+    } catch (error) {
+      console.error('Error fetching organization:', error);
+      message.error(error.response?.data?.message || 'Failed to load organization details');
+      navigate(backPath);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, navigate, backPath]);
+
   useEffect(() => {
     fetchOrganization();
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fetchOrganization]);
+
+  // Moving to another section or sub-tab always starts at the top of the page
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [activeTab, activeSubTab]);
 
   useEffect(() => {
     if (!organization) return;
@@ -275,43 +238,36 @@ const OrganizationDetail = ({
     }
   }, [organization, tabPathSegments, legacyTabParam, activeTabExists, tabConfig, requestedSubTab, activeTab, navigateToTab]);
 
-  const fetchOrganization = async () => {
-    try {
-      setLoading(true);
-      // v2 API returns: { success: true, data: {...organization object...}, message: "Success" }
-      const response = await organizationsService.getById(id);
-      setOrganization(response.data);
-    } catch (error) {
-      console.error('Error fetching organization:', error);
-      message.error(error.response?.data?.message || 'Failed to load organization details');
-      navigate(backPath);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleEdit = () => {
     navigate(`${getOrganizationBasePath()}/edit`);
   };
 
-  const handleDisable = async () => {
-    if (!window.confirm(`Are you sure you want to ${organization.is_active ? 'disable' : 'enable'} this organization?`)) {
-      return;
-    }
-
-    try {
-      await organizationsService.update(id, { is_active: !organization.is_active });
-      message.success(organization.is_active ? 'Organization disabled successfully' : 'Organization enabled successfully');
-      fetchOrganization();
-    } catch (error) {
-      console.error('Error updating organization:', error);
-      message.error(error.response?.data?.message || 'Failed to update organization status');
-    }
+  const handleDisable = () => {
+    const disabling = organization.is_active;
+    Modal.confirm({
+      title: disabling ? `Turn off ${organization.name}?` : `Turn ${organization.name} back on?`,
+      content: disabling
+        ? 'This organization will be marked Inactive. You can turn it back on at any time.'
+        : 'This organization will be marked Active again.',
+      okText: disabling ? 'Yes, turn off' : 'Yes, turn on',
+      okButtonProps: disabling ? { danger: true } : undefined,
+      cancelText: 'Cancel',
+      onOk: async () => {
+        try {
+          await organizationsService.update(id, { is_active: !disabling });
+          message.success(disabling ? 'Organization turned off' : 'Organization turned on');
+          fetchOrganization();
+        } catch (error) {
+          console.error('Error updating organization:', error);
+          message.error(error.response?.data?.message || 'Could not change the organization status. Please try again.');
+        }
+      },
+    });
   };
 
   if (loading) {
     return (
-      <div className={`flex flex-col items-center justify-center min-h-screen ${isDarkMode ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' : 'bg-gradient-to-br from-slate-100 via-cyan-50 to-teal-100'}`}>
+      <div className={`flex flex-col items-center justify-center min-h-screen ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
         <Loader size="large" text="Loading organization details..." />
       </div>
     );
@@ -321,134 +277,313 @@ const OrganizationDetail = ({
     return null;
   }
 
+  const getStatusConfig = (isActive) => ({
+    active: { label: 'Active', icon: CheckCircle, dotColor: 'bg-green-500', textColor: isDarkMode ? 'text-green-400' : 'text-green-700', bgColor: isDarkMode ? 'bg-green-900/30' : 'bg-green-100' },
+    inactive: { label: 'Inactive', icon: XCircle, dotColor: 'bg-orange-500', textColor: isDarkMode ? 'text-orange-400' : 'text-orange-700', bgColor: isDarkMode ? 'bg-orange-900/30' : 'bg-orange-100' },
+  })[organization.is_active ? 'active' : 'inactive'];
+
   return (
-    <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' : 'bg-gradient-to-br from-slate-100 via-cyan-50 to-teal-100'}`}>
-      {/* Enhanced Page Header */}
-      <div className={`sticky top-0 z-30 backdrop-blur-sm shadow-lg border-b ${isDarkMode ? 'bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-600' : 'bg-gradient-to-r from-cyan-100/95 via-teal-100/95 to-slate-100/95 border-teal-200/50'}`}>
-        <div className="w-full px-2 sm:px-3 lg:px-4 py-1">
-          {/* Top Row - Back Button and Organization Name */}
-          <div className="flex items-center justify-between gap-2 flex-nowrap overflow-x-auto">
-            <div className="flex items-center gap-2.5 min-w-0 flex-nowrap">
-              <button
-                onClick={() => navigate(backPath)}
-                className={`inline-flex items-center justify-center h-9 w-9 rounded-lg transition-all duration-200 shadow-sm hover:shadow shrink-0 ${isDarkMode ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-white/80 text-slate-700 hover:bg-white'}`}
-                aria-label="Go back"
-                title="Back"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
-                <h1 className={`text-xl sm:text-2xl leading-tight font-extrabold truncate max-w-[32vw] border-b-2 pb-0.5 ${isDarkMode ? 'text-teal-400 border-teal-600' : 'text-teal-800 border-teal-200'}`}>
+    <div className={`ah-scroll flex-1 min-h-0 overflow-y-auto ${isDarkMode ? 'bg-canvas' : 'bg-ink-50'}`}>
+      {/* Page Header */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm shadow-sm">
+        <div className="w-full px-3 sm:px-4 lg:px-6">
+          <div className="flex items-center justify-between gap-3 py-3">
+            {/* Left: Back + Organization Info */}
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              {isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => navigate(backPath)}
+                  className="ah-btn ah-btn-secondary ah-btn-sm w-9 px-0 shrink-0"
+                  aria-label="Back to all organizations"
+                  title="Back to all organizations"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+              <div className="hidden sm:flex w-10 h-10 shrink-0 rounded-xl bg-brand-100 text-brand-600 ring-1 ring-inset ring-brand-100 items-center justify-center">
+                <Building2 className="w-[20px] h-[20px]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-base sm:text-xl font-bold tracking-tight text-fg truncate leading-tight">
                   {organization.name}
                 </h1>
-                <div className="flex items-center gap-2 whitespace-nowrap">
-                  <div className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shrink-0 ${isDarkMode ? 'bg-slate-700' : 'bg-white/80'}`}>
-                    <Building2 className={`w-3.5 h-3.5 ${isDarkMode ? 'text-teal-400' : 'text-teal-600'}`} />
-                    <span className={`text-sm font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Code: <span className={`font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{organization.code}</span></span>
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${organization.is_active
-                    ? `${isDarkMode ? 'bg-emerald-900/50 text-emerald-400' : 'bg-emerald-100 text-emerald-700'}`
-                    : `${isDarkMode ? 'bg-red-900/50 text-red-400' : 'bg-red-100 text-red-700'}`
-                    }`}>
-                    {organization.is_active ? '✅ Active' : '❌ Inactive'}
+                <div className="mt-0.5 flex items-center gap-1.5 sm:gap-2 text-xs min-w-0">
+                  <span className={`inline-flex items-center gap-1.5 font-semibold shrink-0 ${getStatusConfig().textColor}`}>
+                    <span className={`w-2 h-2 rounded-full ${getStatusConfig().dotColor}`} />
+                    {getStatusConfig().label}
                   </span>
+                  {isSuperAdmin && organization.code && (
+                    <>
+                      <span className="w-1 h-1 rounded-full bg-ink-300 shrink-0" aria-hidden="true" />
+                      <span className="font-mono font-semibold text-fg-muted truncate">{organization.code}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-              <button
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg border flex items-center gap-1.5 text-sm ${isDarkMode ? 'bg-slate-700 text-teal-400 border-slate-600 hover:bg-slate-600' : 'bg-gradient-to-r from-white to-cyan-50 text-teal-800 hover:from-cyan-50 hover:to-teal-50 border-teal-200/50'}`}
-                onClick={handleEdit}
-              >
-                <Edit2 className="w-4 h-4" />
-                Edit
-              </button>
-              <button
-                className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg border flex items-center gap-1.5 text-sm ${organization.is_active
-                  ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white border-red-400/50'
-                  : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white border-emerald-400/50'
+            {/* Right: Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Alerts Button (all sizes) */}
+              {alertsOn && (
+                <button
+                  type="button"
+                  onClick={() => setIsAlertSidebarOpen((open) => !open)}
+                  className={`relative inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 rounded-xl text-sm font-medium border transition-colors ${
+                    alertCount > 0
+                      ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                      : isAlertSidebarOpen
+                      ? 'bg-brand-50 text-brand-700 border-brand-200'
+                      : 'bg-surface text-ink-600 border-ink-200 hover:text-ink-900 hover:border-ink-300'
                   }`}
-                onClick={handleDisable}
-              >
-                {organization.is_active ? (
-                  <Ban className="w-4 h-4" />
-                ) : (
-                  <CheckCircle className="w-4 h-4" />
-                )}
-                {organization.is_active ? 'Disable' : 'Enable'}
-              </button>
-            </div>
-          </div>
+                  aria-label={alertCount > 0 ? `Alerts: ${alertCount} to review` : 'Alerts: nothing to review'}
+                  title={alertCount > 0 ? `${alertCount} to review` : 'No alerts to review'}
+                >
+                  <Bell className={`w-4 h-4 ${alertCount > 0 ? 'animate-heartbeat' : ''}`} />
+                  <span className="hidden md:inline">Alerts</span>
+                  {alertCount > 0 && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold flex items-center justify-center leading-none">
+                      {alertCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
-          {/* Unified Second Row - Tabs + Alerts */}
-          <div className="mt-1 pt-1">
-            <div className={`flex items-center gap-3 rounded-xl px-3 py-1.5 backdrop-blur-sm border shadow-sm ${isDarkMode ? 'bg-slate-800/80 border-slate-600/50' : 'bg-white/70 border-teal-200/40'}`}>
-              <div className="flex-1 overflow-x-auto">
-                <div className={`flex items-center gap-1 p-1 rounded-xl w-max min-w-full border ${isDarkMode ? 'bg-slate-700/60 border-slate-600/40' : 'bg-teal-50/60 border-teal-100/60'}`}>
-                  {availableTabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap flex items-center gap-1 transition-all duration-200 ${activeTab === tab.id
-                        ? `${isDarkMode ? 'text-teal-400 bg-slate-600 shadow-md border-slate-500' : 'text-teal-800 bg-gradient-to-r from-white to-cyan-50 shadow-md border-teal-200/50'} font-semibold`
-                        : `${isDarkMode ? 'text-slate-400 bg-transparent hover:text-white hover:bg-slate-600' : 'text-slate-700 bg-transparent hover:text-slate-900 hover:bg-gradient-to-r hover:from-white hover:to-slate-50'}`
-                        }`}
-                      onClick={() => setActiveTab(tab.id)}
-                    >
-                      {getTabIcon(tab.id)}
-                      <span>{getCleanTabLabel(tab.name)}</span>
-                    </button>
-                  ))}
-                </div>
+              {/* Mobile Overflow Menu (Help, Edit, Turn off) */}
+              <div className="sm:hidden">
+                <Dropdown
+                  trigger={['click']}
+                  placement="bottomRight"
+                  menu={{
+                    items: [
+                      { key: 'edit', label: 'Edit organization', icon: <Edit2 className="w-4 h-4" /> },
+                      { key: 'help', label: showHelp ? 'Hide help' : 'Help & guide', icon: <HelpCircle className="w-4 h-4" /> },
+                      ...(isSuperAdmin
+                        ? [{
+                            key: 'toggle',
+                            label: organization.is_active ? 'Turn off organization' : 'Turn on organization',
+                            icon: organization.is_active ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />,
+                            danger: organization.is_active,
+                          }]
+                        : []),
+                    ],
+                    onClick: ({ key }) => {
+                      if (key === 'edit') handleEdit();
+                      else if (key === 'help') setShowHelp((v) => !v);
+                      else if (key === 'toggle') handleDisable();
+                    },
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="ah-btn ah-btn-secondary ah-btn-sm w-9 h-9 px-0"
+                    aria-label="Organization actions"
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+                </Dropdown>
               </div>
 
-              <button
-                onClick={() => {
-                  setIsAlertSidebarOpen(true);
-                }}
-                className={`relative inline-flex items-center justify-center p-2.5 rounded-xl text-xs font-medium transition-all duration-200 ${isAlertSidebarOpen && alertCount > 0
-                  ? `${isDarkMode ? 'bg-teal-900/50 text-teal-400 shadow-md border border-teal-600' : 'bg-gradient-to-r from-teal-100 to-cyan-100 text-teal-800 shadow-md border-teal-200/50'}`
-                  : `${isDarkMode ? 'bg-slate-700 text-slate-400 hover:bg-slate-600 hover:text-teal-400 shadow-sm border border-slate-600' : 'bg-gradient-to-r from-white to-slate-50 text-slate-600 hover:bg-gradient-to-r hover:from-slate-50 hover:to-teal-50 hover:text-teal-700 shadow-sm border border-slate-200/50'}`
-                  }`}
-                aria-label="Toggle alerts sidebar"
-              >
-                {alertCount > 0 && (
-                  <>
-                    <span className="absolute inline-flex h-8 w-8 rounded-full border-2 border-red-400/70 animate-ping" />
-                    <span className="absolute inline-flex h-10 w-10 rounded-full border border-red-300/60 animate-pulse" />
-                  </>
+              {/* Desktop / Tablet Actions */}
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowHelp(!showHelp)}
+                  className="ah-btn ah-btn-secondary ah-btn-sm w-9 h-9 px-0"
+                  aria-label={showHelp ? 'Hide help' : 'Show help'}
+                  title={showHelp ? 'Hide help' : 'Show help'}
+                >
+                  <HelpCircle className={`w-5 h-5 ${showHelp ? 'text-brand-600' : 'text-ink-500'}`} />
+                </button>
+
+                <button
+                  type="button"
+                  className="ah-btn ah-btn-secondary ah-btn-sm"
+                  onClick={handleEdit}
+                  title="Change name, contact details, working hours"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
+
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    className={`ah-btn ah-btn-sm border ${organization.is_active
+                      ? 'bg-surface text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300'
+                      : 'bg-green-600 text-white border-green-600 hover:bg-green-700'
+                    }`}
+                    onClick={handleDisable}
+                  >
+                    {organization.is_active ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                    <span>{organization.is_active ? 'Turn off' : 'Turn on'}</span>
+                  </button>
                 )}
-                <Bell className={`w-4 h-4 relative z-10 ${alertCount > 0 ? `${isDarkMode ? 'text-red-400' : 'text-red-600'} bell-alert-shake` : ''}`} />
-                {alertCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none shadow-sm">
-                    {alertCount}
-                  </span>
-                )}
-              </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="fixed inset-y-0 left-0 z-50 w-[calc(100vw-3rem)] max-w-sm lg:hidden bg-surface border-r border-line shadow-xl animate-slide-in-right" role="dialog" aria-label="Navigation">
+          <div className="flex flex-col h-full">
+            <div className="p-4 border-b border-ink-200 flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-ink-900">Sections</h2>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-9 h-9 rounded-xl hover:bg-ink-100 flex items-center justify-center"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto p-3 space-y-4" aria-label="Sections">
+              {NAV_GROUPS.map((group) => {
+                const items = availableTabs.filter((tab) => NAV_META[tab.id].group === group.id);
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.id}>
+                    <div className="flex items-center gap-2 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                      <group.icon className="w-4 h-4" />
+                      {group.label}
+                    </div>
+                    <ul className="space-y-1">
+                      {items.map((tab) => {
+                        const meta = NAV_META[tab.id];
+                        const Icon = meta.icon;
+                        const active = activeTab === tab.id;
+                        return (
+                          <li key={tab.id}>
+                            <button
+                              type="button"
+                              aria-current={active ? 'page' : undefined}
+                              onClick={() => setActiveTab(tab.id)}
+                              className={`w-full flex items-center gap-3 h-11 px-3 rounded-xl text-sm text-left transition-colors ${active
+                                ? 'bg-brand-50 text-brand-700 font-semibold ring-1 ring-inset ring-brand-100'
+                                : 'text-ink-600 font-medium hover:text-ink-900 hover:bg-ink-100'
+                              }`}
+                            >
+                              <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-brand-600' : 'text-ink-400'}`} />
+                              <span className="truncate">{meta.label}</span>
+                              {active && <ChevronRight className="w-4 h-4 text-brand-500 ml-auto" />}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+        </aside>
+        </>
+      )}
 
-      {/* Tabs + Right Sidebar Alerts */}
-      <div className="w-full px-2 sm:px-3 lg:px-4 py-1 flex-1 flex flex-col">
-        <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 transition-all duration-500 flex-1 ${isAlertSidebarOpen ? 'h-[calc(100vh-90px)]' : ''}`}>
-          <div className={`${isAlertSidebarOpen ? 'lg:col-span-10 h-full overflow-hidden' : 'lg:col-span-12 min-h-full'} min-w-0 transition-all duration-500 flex flex-col`}>
-            <div className={`rounded-lg shadow-md backdrop-blur-sm overflow-hidden ${isAlertSidebarOpen ? 'h-full' : 'min-h-full'} flex flex-col ${isDarkMode ? 'bg-slate-800/95 border border-slate-700' : 'bg-gradient-to-br from-white/95 via-cyan-50/90 to-teal-50/95 border border-white/50'}`}>
-              {/* Tab Content */}
-              <div className="p-4 flex-1 flex flex-col">
+      {/* Help Panel (all screen sizes) */}
+      <OrganizationHelp
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        activeTab={activeTab}
+        tabs={availableTabs}
+        navMeta={NAV_META}
+        onNavigate={(tabId) => setActiveTab(tabId)}
+        onEdit={handleEdit}
+      />
+
+      {/* Desktop Left Navigation + Content (+ Alert panel on the right) */}
+      <div className="lg:flex lg:items-start w-full">
+      <div className="flex-1 min-w-0 px-3 sm:px-4 lg:px-6 py-3 pb-24 lg:pb-4">
+        <div className="flex gap-4">
+          {/* Left Sidebar Navigation */}
+          <nav className="hidden lg:block w-56 shrink-0" aria-label="Sections">
+            <div className="sticky top-20 space-y-5">
+              {NAV_GROUPS.map((group) => {
+                const items = availableTabs.filter((tab) => NAV_META[tab.id].group === group.id);
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.id}>
+                    <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 flex items-center gap-1.5">
+                      <group.icon className="w-4 h-4" />
+                      {group.label}
+                    </p>
+                    <ul className="space-y-0.5">
+                      {items.map((tab) => {
+                        const meta = NAV_META[tab.id];
+                        const Icon = meta.icon;
+                        const active = activeTab === tab.id;
+                        return (
+                          <li key={tab.id}>
+                            <button
+                              type="button"
+                              aria-current={active ? 'page' : undefined}
+                              title={meta.hint}
+                              onClick={() => setActiveTab(tab.id)}
+                              className={`w-full flex items-center gap-2.5 h-10 px-3 rounded-xl text-sm text-left transition-colors ${active
+                                ? 'bg-brand-50 text-brand-700 font-semibold ring-1 ring-inset ring-brand-100'
+                                : 'text-ink-600 font-medium hover:text-ink-900 hover:bg-ink-100'
+                              }`}
+                            >
+                              <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand-600' : 'text-ink-400'}`} />
+                              <span className="truncate">{meta.label}</span>
+                              {active && <ChevronRight className="w-4 h-4 text-brand-500 ml-auto" />}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Main Content Area */}
+          <div className="flex-1 min-w-0">
+            {/* Alert Banner */}
+            {alertsOn && alertCount > 0 && !isAlertSidebarOpen && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4 animate-fade-in">
+                <p className="flex items-center gap-2 text-xs sm:text-sm font-medium text-red-800 min-w-0 flex-1">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span className="line-clamp-2">
+                    {alertCount === 1
+                      ? '1 alert needs your review.'
+                      : `${alertCount} alerts need your review.`}
+                  </span>
+                </p>
+                <button type="button" className="ah-btn ah-btn-sm bg-red-600 text-white border border-red-600 hover:bg-red-700 shrink-0" onClick={() => setIsAlertSidebarOpen(true)}>
+                  Review
+                </button>
+              </div>
+            )}
+
+            {/* Tab Content */}
+            <div className="ah-card flex flex-col">
+              <div className="p-3 sm:p-4 flex-1 flex flex-col">
                 {activeTab === 'info' && (
                   <OrganizationInfo
                     organization={organization}
                     onUpdate={fetchOrganization}
+                    onNavigate={setActiveTab}
+                    alertCount={alertsOn ? alertCount : 0}
+                    onOpenAlerts={() => setIsAlertSidebarOpen(true)}
                   />
                 )}
                 {activeTab === 'employees' && (
                   <OrganizationEmployees
                     organizationId={id}
                     organization={organization}
+                    modules={modules}
                     isAlertSidebarOpen={isAlertSidebarOpen}
                     activeSubTab={activeSubTab}
                     onSubTabChange={(subTabId) => setActiveTab('employees', subTabId)}
@@ -466,7 +601,6 @@ const OrganizationDetail = ({
                     organization={organization}
                   />
                 )}
-
                 {activeTab === 'rules' && (
                   <OrganizationRules
                     organizationId={id}
@@ -485,6 +619,26 @@ const OrganizationDetail = ({
                     organization={organization}
                     activeSubTab={activeSubTab}
                     onSubTabChange={(subTabId) => setActiveTab('visitors', subTabId)}
+                    onOpenEntryLog={() => setActiveTab('access', 'floorLogs')}
+                  />
+                )}
+                {activeTab === 'access' && (
+                  <OrganizationAccessControl
+                    organizationId={id}
+                    organization={organization}
+                    activeSubTab={activeSubTab}
+                    onSubTabChange={(subTabId) => setActiveTab('access', subTabId)}
+                  />
+                )}
+                {activeTab === 'onsite' && (
+                  <OnSiteRoster organizationId={id} />
+                )}
+                {activeTab === 'events' && (
+                  <OrganizationEvents
+                    organization={organization}
+                    orgId={id}
+                    segments={tabPathSegments.slice(1)}
+                    go={(sub, options) => navigate(`${getOrganizationBasePath()}/events${sub ? `/${sub}` : ''}`, options)}
                   />
                 )}
                 {activeTab === 'lpr' && (
@@ -497,24 +651,85 @@ const OrganizationDetail = ({
               </div>
             </div>
           </div>
-
-          {isAlertSidebarOpen && (
-            <aside className="lg:col-span-2 h-full transition-all duration-300 overflow-hidden">
-              <div className="h-full">
-                <OrganizationAlerts
-                  organizationId={id}
-                  activeTab={activeTab}
-                  showActivityLog={false}
-                  onCloseSidebar={() => setIsAlertSidebarOpen(false)}
-                  onAlertCountChange={handleAlertCountChange}
-                />
-              </div>
-            </aside>
-          )}
         </div>
       </div>
+
+      {/* Alert Sidebar: fixed popup on mobile, right-hand column on desktop */}
+      {isAlertSidebarOpen && alertsOn && (
+        <aside className="fixed right-3 bottom-20 z-40 w-[calc(100vw-1.5rem)] sm:w-96 shadow-2xl lg:sticky lg:right-auto lg:bottom-auto lg:top-20 lg:z-auto lg:shadow-none lg:shrink-0 lg:mr-6 lg:mt-3">
+          <OrganizationAlerts
+            organizationId={id}
+            activeTab={activeTab}
+            showActivityLog={false}
+            onCloseSidebar={() => setIsAlertSidebarOpen(false)}
+            onAlertCountChange={handleAlertCountChange}
+          />
+        </aside>
+      )}
+      </div>
+
+      {/* Mobile Bottom Navigation — fixed 5-slot grid (no half-cut-off items) */}
+      {(() => {
+        const showMore = availableTabs.length > 5;
+        let pinnedTabs = availableTabs;
+        if (showMore) {
+          const firstThree = availableTabs.slice(0, 3);
+          const activeObj = availableTabs.find((t) => t.id === activeTab);
+          const fourth = activeObj && !firstThree.some((t) => t.id === activeObj.id) ? activeObj : availableTabs[3];
+          pinnedTabs = [...firstThree, fourth];
+        }
+        const colsClass = showMore || availableTabs.length === 5
+          ? 'grid-cols-5'
+          : availableTabs.length === 4 ? 'grid-cols-4'
+          : availableTabs.length === 3 ? 'grid-cols-3'
+          : availableTabs.length === 2 ? 'grid-cols-2' : 'grid-cols-1';
+        return (
+          <nav
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-surface/95 backdrop-blur-sm shadow-lg"
+            style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))' }}
+            aria-label="Sections"
+          >
+            <div className={`grid ${colsClass} gap-1 px-1.5 pt-1.5`}>
+              {pinnedTabs.map((tab) => {
+                const meta = NAV_META[tab.id];
+                const Icon = meta.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[11px] font-medium min-w-0 transition-colors ${active
+                      ? 'bg-brand-50 text-brand-700 font-semibold'
+                      : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
+                    }`}
+                  >
+                    <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand-600' : 'text-fg-subtle'}`} />
+                    <span className="w-full truncate text-center leading-tight">{meta.shortLabel}</span>
+                  </button>
+                );
+              })}
+              {showMore && (
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(true)}
+                  aria-label="All sections"
+                  className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[11px] font-medium min-w-0 transition-colors ${isMobileMenuOpen
+                    ? 'bg-brand-50 text-brand-700 font-semibold'
+                    : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
+                  }`}
+                >
+                  <LayoutGrid className="w-[18px] h-[18px] shrink-0 text-brand-600" />
+                  <span className="w-full truncate text-center leading-tight">More</span>
+                </button>
+              )}
+            </div>
+          </nav>
+        );
+      })()}
+
     </div>
-  
   );
 };
 

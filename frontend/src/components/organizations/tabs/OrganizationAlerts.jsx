@@ -1,26 +1,52 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
-import { X } from 'lucide-react';
+import {
+  X, UserRound, MapPin, Camera as CameraIcon, Clock, ChevronLeft, ChevronRight, Download, Eye, CheckCircle2,
+} from 'lucide-react';
 import { auditAPI } from '../../../services/apiServices';
 import { visitorService } from '../../../services/visitorService';
 import { socketService } from '../../../services/socketService';
 import { useToast } from '../../../contexts/ToastContext';
 import Loader from '../../common/Loader';
+import { Check as LuCheck } from 'lucide-react';
 
 const TAB_HEADERS = {
-  info: 'Organization Overview',
-  employees: 'Employee Directory',
-  visitors: 'Visitor Management',
-  lpr: 'License Plate Recognition',
+  info: 'Home',
+  employees: 'Employees',
+  visitors: 'Visitors',
+  lpr: 'Vehicles',
   cameras: 'Cameras',
-  locations: 'Locations',
+  locations: 'Sites & Areas',
   rules: 'Rules',
   statistics: 'Analytics'
 };
 
+const TYPE_LABELS = {
+  unknown_visitor: 'Unknown person',
+  unknown: 'Unknown person',
+  unauthorized: 'Unauthorized visitor',
+  spoof: 'Spoof attempt (photo / screen)',
+  blacklist_hit: 'Blocked person',
+  blocklist: 'Blocked person',
+  watchlist: 'Watchlist sighting',
+  restricted_zone: 'Restricted zone',
+  after_hours: 'After hours',
+  former_employee: 'Former employee',
+  overstay: 'Overstay',
+};
+
+const SEVERITIES = ['critical', 'warning', 'info'];
+
+const NAMELESS_TYPES = {
+  unknown_visitor: 'Unknown person',
+  unknown: 'Unknown person',
+  spoof: 'Spoof attempt',
+};
+
 const normalizeType = (alertType) => {
   const value = (alertType || '').toLowerCase();
-  if (['unauthorized', 'blacklist_hit', 'critical'].includes(value)) return 'critical';
+  if (['unauthorized', 'blacklist_hit', 'critical', 'unknown_visitor', 'unknown', 'spoof'].includes(value)) return 'critical';
   if (['overstay', 'warning'].includes(value)) return 'warning';
   if (['authorized', 'success'].includes(value)) return 'success';
   return 'info';
@@ -38,10 +64,16 @@ const toUiAlert = (alert) => {
   return {
     id: alert?.id,
     visitorId: alert?.visitor_id || 'N/A',
-    visitorName: alert?.visitor_name || null,
+    visitorName: alert?.visitor_name || alert?.name || NAMELESS_TYPES[alertType] || null,
     cameraId: alert?.camera_id || null,
+    cameraName: alert?.camera_name || null,
+    where: [alert?.location_name, alert?.floor].filter(Boolean).join(' · '),
+    reasonLabel: alert?.reason_label || null,
+    sightings: alert?.sighting_count || 1,
+    typeLabel: TYPE_LABELS[alertType] || alertType.replace(/_/g, ' '),
     alertType,
-    severity: normalizeType(alertType),
+    // Alerts from the access rules carry their own severity; older ones are judged by type
+    severity: SEVERITIES.includes(alert?.severity) ? alert.severity : normalizeType(alertType),
     alertTimeLabel: alertTime ? alertTime.toLocaleString('en-IN') : 'Unknown time',
     status: alert?.alert_status || 'yet_to_handle',
     annotatedImageBase64: alert?.annotated_image_base64 || null
@@ -54,20 +86,21 @@ const extractAlerts = (responsePayload) => {
   return [];
 };
 
-const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLog = true, onCloseSidebar }) => {
+const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLog = true, onCloseSidebar, onAlertCountChange }) => {
   const { success, error: showError } = useToast();
   const [alerts, setAlerts] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loadingAlerts, setLoadingAlerts] = useState(true);
   const [loadingLogs, setLoadingLogs] = useState(true);
-  const [imagePreview, setImagePreview] = useState({ open: false, src: null });
+  // Id of the alert whose photo is open (null = closed)
+  const [previewId, setPreviewId] = useState(null);
   const [handlingAlertIds, setHandlingAlertIds] = useState({});
-  const activeHeader = TAB_HEADERS[activeTab] || 'Organization Overview';
+  const activeHeader = TAB_HEADERS[activeTab] || 'Home';
 
   const getAlertIcon = (severity) => {
     if (severity === 'critical') return '!';
     if (severity === 'warning') return '△';
-    if (severity === 'success') return '✓';
+    if (severity === 'success') return <LuCheck className="ah-icon" aria-hidden="true" />;
     return 'i';
   };
 
@@ -81,7 +114,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     if (severity === 'success') {
       return { border: 'border-l-emerald-400', iconWrap: 'bg-emerald-100 text-emerald-700', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     }
-    return { border: 'border-l-blue-400', iconWrap: 'bg-blue-100 text-blue-700', badge: 'bg-blue-50 text-blue-700 border-blue-200' };
+    return { border: 'border-l-ink-400', iconWrap: 'bg-ink-100 text-ink-700', badge: 'bg-ink-50 text-ink-700 border-ink-200' };
   };
 
   const loadAlerts = useCallback(async ({ silent = false } = {}) => {
@@ -94,6 +127,9 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
       });
       const rawAlerts = extractAlerts(response);
       setAlerts(rawAlerts.map(toUiAlert));
+      if (typeof onAlertCountChange === 'function') {
+        onAlertCountChange(Number(response?.data?.total ?? rawAlerts.length) || 0);
+      }
     } catch (err) {
       console.error('Failed to fetch alerts:', err);
       showError('Failed to fetch alerts');
@@ -101,7 +137,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     } finally {
       if (!silent) setLoadingAlerts(false);
     }
-  }, [organizationId, showError]);
+  }, [organizationId, showError, onAlertCountChange]);
 
   const loadLogs = useCallback(async () => {
     if (!showActivityLog || !organizationId) return;
@@ -139,7 +175,8 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
 
     const handleAlertHandled = (payload) => {
       if (!payload?.id) return;
-      setAlerts((prev) => prev.filter((item) => item.id !== payload.id));
+      // Handled elsewhere (another screen or user): reload so the count stays right
+      loadAlerts({ silent: true });
     };
 
     socketService.on('new_alert', handleNewAlert);
@@ -152,9 +189,8 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   }, [organizationId, loadAlerts]);
 
   const handleViewImage = (alert) => {
-    const src = toImageSrc(alert.annotatedImageBase64);
-    if (!src) return;
-    setImagePreview({ open: true, src });
+    if (!alert.annotatedImageBase64) return;
+    setPreviewId(alert.id);
   };
 
   const handleMarkHandled = async (alertId) => {
@@ -163,11 +199,17 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     setHandlingAlertIds((prev) => ({ ...prev, [alertId]: true }));
     try {
       await visitorService.acknowledgeAlert(organizationId, alertId);
-      setAlerts((prev) => prev.filter((item) => item.id !== alertId));
-      success('Alert marked as handled');
+      setAlerts((prev) => {
+        const next = prev.filter((item) => item.id !== alertId);
+        if (typeof onAlertCountChange === 'function' && next.length !== prev.length) {
+          onAlertCountChange(next.length);
+        }
+        return next;
+      });
+      success('Alert marked as reviewed');
     } catch (err) {
       console.error('Failed to mark alert handled:', err);
-      showError('Failed to mark alert handled');
+      showError('Could not save this. Please try again.');
     } finally {
       setHandlingAlertIds((prev) => {
         const next = { ...prev };
@@ -184,40 +226,86 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     return (
       <div
         key={alert.id}
-        className={`p-2 rounded-lg border border-gray-100 border-l-4 ${styles.border} bg-white shadow-sm`}
+        className={`p-2 rounded-lg border border-ink-100 border-l-4 ${styles.border} bg-white shadow-sm`}
       >
         <div className="flex items-start gap-2">
-          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-semibold shrink-0 ${styles.iconWrap}`}>
-            {getAlertIcon(alert.severity)}
-          </div>
+          {/* Photo of the person the camera saw; click to enlarge */}
+          {hasImage ? (
+            <button
+              type="button"
+              onClick={() => handleViewImage(alert)}
+              className="relative w-14 h-14 shrink-0 overflow-hidden rounded-md ring-1 ring-ink-200 hover:ring-brand-400 transition"
+              aria-label="Enlarge person photo"
+              title="Click to enlarge"
+            >
+              <img
+                src={toImageSrc(alert.annotatedImageBase64)}
+                alt={alert.visitorName || 'Person'}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-semibold ${styles.iconWrap}`}>
+                {getAlertIcon(alert.severity)}
+              </span>
+            </button>
+          ) : (
+            <div
+              className="relative w-14 h-14 shrink-0 rounded-md bg-ink-50 ring-1 ring-ink-200 flex items-center justify-center text-ink-300"
+              title="No photo for this alert"
+            >
+              <UserRound className="w-6 h-6" aria-hidden="true" />
+              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-semibold ${styles.iconWrap}`}>
+                {getAlertIcon(alert.severity)}
+              </span>
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="text-xs font-semibold text-slate-800 truncate">{alert.alertType}</p>
-              <span className={`text-[9px] px-1.5 py-0.5 rounded-full border font-semibold ${styles.badge}`}>
+              <p className="text-xs font-semibold text-ink-800 truncate capitalize">{alert.typeLabel}</p>
+              <span className={`text-[11px] px-1.5 py-0.5 rounded-full border font-semibold ${styles.badge}`}>
                 {alert.severity}
               </span>
             </div>
-            <p className="text-[11px] text-slate-700 truncate mt-1">
-              {alert.visitorName ? `${alert.visitorName} (${alert.visitorId})` : alert.visitorId}
+            <p className="text-xs text-ink-700 truncate mt-1" title={alert.visitorId !== 'N/A' ? alert.visitorId : undefined}>
+              {alert.visitorName || alert.visitorId}
             </p>
-            <p className="text-[10px] text-slate-500 truncate">{alert.alertTimeLabel}</p>
-            <div className="mt-2 flex items-center gap-2">
+            {alert.reasonLabel && (
+              <p className="text-[11px] text-red-700 break-words">{alert.reasonLabel}</p>
+            )}
+            <p className="text-[11px] text-ink-500 truncate">
+              {alert.alertTimeLabel}
+              {alert.sightings > 1 ? ` · seen ${alert.sightings}×` : ''}
+            </p>
+            {alert.where && (
+              <p className="text-[11px] text-ink-700 font-medium flex items-start gap-1 break-words">
+                <MapPin className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{alert.where}</span>
+              </p>
+            )}
+            {alert.cameraName && (
+              <p className="text-[11px] text-ink-500 flex items-start gap-1 break-words">
+                <CameraIcon className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{alert.cameraName}</span>
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {hasImage && (
                 <button
                   type="button"
                   onClick={() => handleViewImage(alert)}
-                  className="text-[10px] px-2 py-1 rounded border border-blue-200 text-blue-700 hover:bg-blue-50"
+                  className="text-[11px] px-2 py-1 rounded border border-ink-200 text-ink-700 hover:bg-ink-50"
                 >
-                  View Image
+                  See photo
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => handleMarkHandled(alert.id)}
                 disabled={Boolean(handlingAlertIds[alert.id])}
-                className="text-[10px] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+                title="Use this once you have checked the alert and taken any action needed"
+                className="text-[11px] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
               >
-                {handlingAlertIds[alert.id] ? 'Handling...' : 'Mark Handled'}
+                {handlingAlertIds[alert.id] ? 'Saving…' : 'Mark as reviewed'}
               </button>
             </div>
           </div>
@@ -229,24 +317,28 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   if (!showActivityLog) {
     return (
       <>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden h-[63vh] flex flex-col">
-          <div className="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between">
+        <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden flex flex-col min-h-[18rem] max-h-[calc(100vh-13rem)]">
+          <div className="px-3 py-2.5 border-b border-ink-200 flex items-start justify-between gap-2 shrink-0">
             <div>
-              <p className="text-lg font-semibold text-red-800 leading-tight">Alerts {alerts.length}</p>
-              <h3 className="text-sm font-medium text-slate-500 leading-tight mt-0.5">{activeHeader}</h3>
+              <p className="text-lg font-semibold text-red-800 leading-tight">
+                {alerts.length > 0 ? `${alerts.length} to review` : 'Alerts'}
+              </p>
+              <h3 className="text-sm font-medium text-ink-500 leading-tight mt-0.5">
+                Unrecognised or unauthorised people seen by a camera
+              </h3>
             </div>
             {onCloseSidebar && (
               <button
                 onClick={onCloseSidebar}
-                className="p-1.5 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                aria-label="Close alerts sidebar"
+                className="p-1.5 rounded-md text-ink-500 hover:text-ink-700 hover:bg-ink-100 transition-colors"
+                aria-label="Close alerts panel"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <div className="p-2 space-y-2 flex-1 overflow-y-auto">
+          <div className="p-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
             {loadingAlerts ? (
               <div className="py-8 flex justify-center">
                 <Loader size="small" />
@@ -254,43 +346,31 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
             ) : alerts.length > 0 ? (
               alerts.map(renderAlertCard)
             ) : (
-              <div className="py-8 text-center text-slate-500 text-sm">No active alerts</div>
+              <div className="py-8 text-center text-ink-500 text-sm">All clear. Nothing to review right now.</div>
             )}
           </div>
         </div>
 
-        {imagePreview.open && (
-          <div
-            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
-            onClick={() => setImagePreview({ open: false, src: null })}
-          >
-            <div className="bg-white rounded-lg p-2 max-w-4xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-              <div className="flex justify-end mb-2">
-                <button
-                  onClick={() => setImagePreview({ open: false, src: null })}
-                  className="p-1 rounded text-slate-600 hover:bg-slate-100"
-                  aria-label="Close image preview"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <img src={imagePreview.src} alt="Annotated alert" className="max-w-full h-auto rounded" />
-            </div>
-          </div>
-        )}
+        <PhotoViewer
+          alerts={alerts}
+          previewId={previewId}
+          onChange={setPreviewId}
+          onReview={handleMarkHandled}
+          reviewing={handlingAlertIds}
+        />
       </>
     );
   }
 
   return (
     <div className="space-y-4 animate-fadeIn">
-      <div className="bg-teal-50/95 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-teal-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+      <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden">
+        <div className="bg-brand-50 px-4 py-3 border-b border-ink-200 flex justify-between items-center">
           <div>
-            <h3 className="text-xs font-medium text-gray-500">{activeHeader}</h3>
-            <p className="text-base font-bold text-gray-900">Active Alerts</p>
+            <h3 className="text-xs font-medium text-ink-500">{activeHeader}</h3>
+            <p className="text-base font-bold text-ink-900">Active Alerts</p>
           </div>
-          <span className="text-xs font-medium text-gray-500">{alerts.length} active</span>
+          <span className="text-xs font-medium text-ink-500">{alerts.length} active</span>
         </div>
         <div className="p-3 space-y-2">
           {loadingAlerts ? (
@@ -298,29 +378,29 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
           ) : alerts.length > 0 ? (
             alerts.map(renderAlertCard)
           ) : (
-            <div className="py-8 text-center text-gray-500">No active alerts at this time.</div>
+            <div className="py-8 text-center text-ink-500">No active alerts at this time.</div>
           )}
         </div>
       </div>
 
       {showActivityLog && (
-        <div className="bg-teal-50/95 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Activity Log</h3>
+        <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden">
+          <div className="bg-brand-50 px-6 py-4 border-b border-ink-200">
+            <h3 className="text-lg font-bold text-ink-900">Activity Log</h3>
           </div>
           {loadingLogs ? (
             <div className="p-8 flex justify-center"><Loader size="medium" /></div>
           ) : logs.length > 0 ? (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-ink-100">
               {logs.map((log) => (
-                <div key={log.id} className="p-4 hover:bg-teal-50 transition-colors">
-                  <p className="font-medium text-gray-900">{log.action}</p>
-                  <p className="text-sm text-gray-600 mt-1">{log.details || 'No details provided'}</p>
+                <div key={log.id} className="p-4 hover:bg-brand-50 transition-colors">
+                  <p className="font-medium text-ink-900">{log.action}</p>
+                  <p className="text-sm text-ink-600 mt-1">{log.details || 'No details provided'}</p>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="p-8 text-center text-gray-500">
+            <div className="p-8 text-center text-ink-500">
               <p>No activity logs found for this organization.</p>
             </div>
           )}
@@ -328,6 +408,155 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
       )}
     </div>
   );
+};
+
+const Detail = ({ icon: Icon, label, children }) => (
+  <div className="flex items-start gap-3">
+    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-500">
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </span>
+    <div className="min-w-0">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-400">{label}</p>
+      <p className="break-words text-sm font-medium text-ink-800">{children}</p>
+    </div>
+  </div>
+);
+
+/**
+ * Alert photo viewer: the camera's photo large on a dark stage, with what was
+ * seen, when and where beside it (below on phones), and the review action.
+ * Arrow keys step through alerts that have photos; Esc closes.
+ */
+const PhotoViewer = ({ alerts, previewId, onChange, onReview, reviewing }) => {
+  const withPhotos = alerts.filter((a) => a.annotatedImageBase64);
+  const index = withPhotos.findIndex((a) => a.id === previewId);
+  const alert = index >= 0 ? withPhotos[index] : null;
+  const close = useCallback(() => onChange(null), [onChange]);
+  const go = useCallback((step) => {
+    const next = withPhotos[index + step];
+    if (index >= 0 && next) onChange(next.id);
+  }, [index, withPhotos, onChange]);
+
+  useEffect(() => {
+    if (!alert) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [alert, close, go]);
+
+  // Reviewed elsewhere and gone from the list: close
+  useEffect(() => {
+    if (previewId && !alert) close();
+  }, [previewId, alert, close]);
+
+  if (!alert) return null;
+  const src = toImageSrc(alert.annotatedImageBase64);
+  const critical = alert.severity === 'critical';
+  const busy = Boolean(reviewing[alert.id]);
+
+  // After reviewing, move on to the next alert so a backlog can be worked through
+  const review = async () => {
+    const next = withPhotos[index + 1] || withPhotos[index - 1] || null;
+    await onReview(alert.id);
+    onChange(next ? next.id : null);
+  };
+
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = `alert-${alert.id}.jpg`;
+    a.click();
+  };
+
+  const navBtn = 'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80';
+
+  // Portal to <body>: inside the page, sticky table headers and the phone
+  // bottom menu were drawn on top of the viewer
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 sm:p-6" onClick={close} role="dialog" aria-modal="true" aria-label="Alert photo">
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-5xl sm:rounded-2xl lg:flex-row" onClick={(e) => e.stopPropagation()}>
+        {/* Photo */}
+        <div className="relative flex min-h-[45vh] flex-1 items-center justify-center bg-[#0B0B14] px-14 py-12 lg:min-h-[34rem]">
+          {/* Camera crops are small: scale them up to fill the stage */}
+          <img src={src} alt={`${alert.typeLabel} seen by ${alert.cameraName || 'a camera'}`}
+            className="h-[min(42vh,26rem)] w-auto max-w-full rounded-lg object-contain shadow-2xl lg:h-[min(70vh,30rem)]" />
+          <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+            {index + 1} of {withPhotos.length}
+          </span>
+          <button type="button" onClick={close} aria-label="Close"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 lg:hidden">
+            <X className="h-5 w-5" />
+          </button>
+          {index > 0 && (
+            <button type="button" onClick={() => go(-1)} aria-label="Previous alert" className={`${navBtn} left-3`}>
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+          {index < withPhotos.length - 1 && (
+            <button type="button" onClick={() => go(1)} aria-label="Next alert" className={`${navBtn} right-3`}>
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="flex w-full flex-col overflow-y-auto lg:w-80 lg:shrink-0">
+          <div className="flex items-start justify-between gap-3 border-b border-ink-100 px-5 py-4">
+            <div className="min-w-0">
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                critical ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                {alert.severity}
+              </span>
+              <h2 className="mt-1.5 text-lg font-bold capitalize leading-snug text-ink-900">{alert.typeLabel}</h2>
+              {alert.visitorName && alert.visitorName.toLowerCase() !== alert.typeLabel.toLowerCase() && (
+                <p className="text-sm text-ink-600">{alert.visitorName}</p>
+              )}
+            </div>
+            <button type="button" onClick={close} aria-label="Close"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 lg:flex">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-4 px-5 py-4">
+            {alert.reasonLabel && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{alert.reasonLabel}</p>
+            )}
+            <Detail icon={Clock} label="Seen at">{alert.alertTimeLabel}</Detail>
+            {alert.where && <Detail icon={MapPin} label="Where">{alert.where}</Detail>}
+            {alert.cameraName && <Detail icon={CameraIcon} label="Camera">{alert.cameraName}</Detail>}
+            {alert.sightings > 1 && <Detail icon={Eye} label="Sightings">Seen {alert.sightings} times</Detail>}
+          </div>
+
+          <div className="space-y-2 border-t border-ink-100 px-5 py-4">
+            <button type="button" onClick={review} disabled={busy}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {busy ? 'Saving…' : 'Mark as reviewed'}
+            </button>
+            <button type="button" onClick={download}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 hover:bg-ink-50">
+              <Download className="h-4 w-4" aria-hidden="true" /> Download photo
+            </button>
+            <p className="hidden text-center text-[11px] text-ink-400 lg:block">← → to move between alerts · Esc to close</p>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+PhotoViewer.propTypes = {
+  alerts: PropTypes.array.isRequired,
+  previewId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onChange: PropTypes.func.isRequired,
+  onReview: PropTypes.func.isRequired,
+  reviewing: PropTypes.object.isRequired,
 };
 
 OrganizationAlerts.propTypes = {

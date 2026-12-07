@@ -9,6 +9,7 @@ import {
   FileText
 } from 'lucide-react';
 import { authService } from '../services/authService';
+import ReportCard from '../components/common/dashboard/StatCard';
 
 function ManagerReports() {
   const [reportType, setReportType] = useState('attendance');
@@ -40,6 +41,17 @@ function ManagerReports() {
         },
         leaveBreakdown: [],
         monthlyTrend: []
+      },
+      payroll: {
+        summary: {
+          totalEmployees: 0,
+          totalPresentDays: 0,
+          totalPayableDays: 0,
+          totalWorkHours: 0,
+          totalOvertimeHours: 0,
+          totalDaysInPeriod: 0
+        },
+        employees: []
       }
     };
 
@@ -107,6 +119,8 @@ function ManagerReports() {
         apiEndpoint = `/api/v2/manager/reports/attendance?${dateParams}`;
       } else if (reportType === 'leaves') {
         apiEndpoint = `/api/manager/reports/leaves?${dateParams}`;
+      } else if (reportType === 'payroll') {
+        apiEndpoint = `/api/v2/manager/reports/payroll?${dateParams}`;
       } else {
         // For performance report, use mock data for now as we need more complex API
         setReportData(getMockPerformanceData());
@@ -151,6 +165,19 @@ function ManagerReports() {
                 days: data.days
               })),
               monthlyTrend: [] // This would need additional processing
+            });
+          } else if (reportType === 'payroll') {
+            setReportData({
+              summary: {
+                totalEmployees: result.data.summary.total_employees,
+                totalPresentDays: result.data.summary.total_present_days,
+                totalPayableDays: result.data.summary.total_payable_days,
+                totalWorkHours: result.data.summary.total_work_hours,
+                totalOvertimeHours: result.data.summary.total_overtime_hours,
+                totalDaysInPeriod: result.data.summary.total_days_in_period,
+                dateRange: result.data.summary.date_range
+              },
+              employees: result.data.employees
             });
           }
         } else {
@@ -225,6 +252,9 @@ function ManagerReports() {
       } else if (reportType === 'leaves') {
         endpoint = `/api/manager/reports/leaves/download?start_date=${startDateStr}&end_date=${endDateStr}&format=${format}`;
         filename = `leaves_report_${startDateStr}_to_${endDateStr}.${format === 'excel' ? 'xlsx' : format}`;
+      } else if (reportType === 'payroll') {
+        endpoint = `/api/v2/manager/reports/payroll/download?start_date=${startDateStr}&end_date=${endDateStr}&format=${format}`;
+        filename = `payroll_report_${startDateStr}_to_${endDateStr}.${format === 'excel' ? 'xlsx' : format}`;
       } else {
         console.log(`Download for ${reportType} not yet implemented`);
         return;
@@ -262,49 +292,36 @@ function ManagerReports() {
     }
   };
 
-  const ReportCard = ({ icon: Icon, title, value, subtitle, color = "blue" }) => (
-    <div className="bg-teal-50/95 rounded-lg shadow p-6">
-      <div className="flex items-center">
-        <div className={`p-3 bg-${color}-100 rounded-lg`}>
-          <Icon className={`h-6 w-6 text-${color}-600`} />
-        </div>
-        <div className="ml-4">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className={`text-2xl font-bold text-${color}-600`}>{value}</p>
-          {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="min-h-screen bg-teal-50">
+    <div className="min-h-screen bg-canvas">
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Team Reports</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-3xl font-bold text-ink-900">Team Reports</h1>
+          <p className="text-ink-600 mt-2">
             Generate and analyze team performance reports
           </p>
         </div>
 
         {/* Report Controls */}
-        <div className="bg-teal-50/95 rounded-lg shadow mb-8">
+        <div className="bg-white rounded-lg shadow mb-8">
           <div className="p-6">
             <div className="flex flex-col sm:flex-row gap-4">
               {/* Report Type */}
               <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-ink-700 mb-2">
                   Report Type
                 </label>
                 <div className="relative">
-                  <BarChart3 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                  <BarChart3 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ink-500 h-5 w-5" />
                   <select
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-10 pr-4 py-2 border border-ink-300 rounded-lg focus:ring-ink-500 focus:border-ink-500"
                     value={reportType}
                     onChange={(e) => setReportType(e.target.value)}
                   >
                     <option value="attendance">Attendance Report</option>
+                    <option value="payroll">Monthly Payroll Report</option>
                     <option value="performance">Performance Report</option>
                     <option value="leaves">Leave Report</option>
                   </select>
@@ -313,13 +330,13 @@ function ManagerReports() {
 
               {/* Date Range */}
               <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-ink-700 mb-2">
                   Date Range
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ink-500 h-5 w-5" />
                   <select
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-10 pr-4 py-2 border border-ink-300 rounded-lg focus:ring-ink-500 focus:border-ink-500"
                     value={dateRange}
                     onChange={(e) => setDateRange(e.target.value)}
                   >
@@ -335,18 +352,25 @@ function ManagerReports() {
               {/* Download Actions */}
               <div className="flex gap-2">
                 <button
-                  onClick={() => downloadReport('pdf')}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2"
+                  onClick={() => downloadReport('csv')}
+                  className="px-3.5 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-800 flex items-center gap-2 text-sm font-medium"
                 >
                   <Download className="h-4 w-4" />
-                  PDF
+                  CSV
                 </button>
                 <button
                   onClick={() => downloadReport('excel')}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
+                  className="px-3.5 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-2 text-sm font-medium"
                 >
                   <Download className="h-4 w-4" />
                   Excel
+                </button>
+                <button
+                  onClick={() => downloadReport('pdf')}
+                  className="px-3.5 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 flex items-center gap-2 text-sm font-medium"
+                >
+                  <Download className="h-4 w-4" />
+                  PDF
                 </button>
               </div>
             </div>
@@ -355,7 +379,7 @@ function ManagerReports() {
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink-600"></div>
           </div>
         ) : (
           <>
@@ -403,45 +427,45 @@ function ManagerReports() {
                 </div>
 
                 {/* Employee Attendance Table */}
-                <div className="bg-teal-50/95 rounded-lg shadow overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <h3 className="text-lg font-medium text-gray-900">Employee Attendance Details</h3>
+                <div className="bg-white rounded-lg shadow overflow-hidden">
+                  <div className="px-6 py-4 border-b border-ink-200">
+                    <h3 className="text-lg font-medium text-ink-900">Employee Attendance Details</h3>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-teal-50">
+                    <table className="min-w-full divide-y divide-ink-200">
+                      <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Employee
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Present Days
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Absent Days
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Late Arrivals
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Attendance %
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white divide-y divide-ink-200">
                         {reportData.employeeStats.map((employee, index) => (
-                          <tr key={index} className="hover:bg-teal-50">
+                          <tr key={index} className="hover:bg-ink-50/70">
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm font-medium text-gray-900">{employee.name}</div>
+                              <div className="text-sm font-medium text-ink-900">{employee.name}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{employee.present}</div>
+                              <div className="text-sm text-ink-900">{employee.present}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{employee.absent}</div>
+                              <div className="text-sm text-ink-900">{employee.absent}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{employee.late}</div>
+                              <div className="text-sm text-ink-900">{employee.late}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className={`text-sm font-medium ${
@@ -453,6 +477,119 @@ function ManagerReports() {
                             </td>
                           </tr>
                         ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+                        {/* Payroll Report */}
+            {reportType === 'payroll' && reportData && (
+              <div className="space-y-8">
+                {/* Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                  <ReportCard
+                    icon={Users}
+                    title="Total Employees"
+                    value={reportData.summary.totalEmployees}
+                    color="blue"
+                  />
+                  <ReportCard
+                    icon={TrendingUp}
+                    title="Payable Days"
+                    value={reportData.summary.totalPayableDays}
+                    subtitle="Present + Paid Leaves"
+                    color="green"
+                  />
+                  <ReportCard
+                    icon={Calendar}
+                    title="Present Days"
+                    value={reportData.summary.totalPresentDays}
+                    color="purple"
+                  />
+                  <ReportCard
+                    icon={Clock}
+                    title="Total Work Hours"
+                    value={`${reportData.summary.totalWorkHours} hrs`}
+                    color="blue"
+                  />
+                  <ReportCard
+                    icon={Clock}
+                    title="Total Overtime"
+                    value={`${reportData.summary.totalOvertimeHours} hrs`}
+                    color="yellow"
+                  />
+                </div>
+
+                {/* Payroll Table */}
+                <div className="bg-white rounded-lg shadow overflow-hidden">
+                  <div className="px-6 py-4 border-b border-ink-200 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                    <div>
+                      <h3 className="text-lg font-medium text-ink-900">Monthly Payroll Breakdown</h3>
+                      <p className="text-xs text-ink-500 mt-0.5">Calculated payable days, overtime, and leave deductions for salary processing</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => downloadReport('csv')}
+                        className="px-3 py-1.5 text-xs font-medium text-ink-700 bg-surface-muted hover:bg-ink-100 rounded border border-ink-300 flex items-center gap-1.5"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Export CSV
+                      </button>
+                      <button
+                        onClick={() => downloadReport('excel')}
+                        className="px-3 py-1.5 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded flex items-center gap-1.5"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Export Excel (.xlsx)
+                      </button>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-ink-200">
+                      <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Emp Code</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Name</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Department</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Present</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Half Day</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Absent</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Paid Leave</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Payable Days</th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Hours</th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Overtime</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Late</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-ink-200">
+                        {reportData.employees && reportData.employees.length > 0 ? (
+                          reportData.employees.map((emp, index) => (
+                            <tr key={emp.employee_id || index} className="hover:bg-ink-50/70">
+                              <td className="px-4 py-3 whitespace-nowrap text-sm font-mono text-ink-600">{emp.employee_code}</td>
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                <div className="text-sm font-medium text-ink-900">{emp.name}</div>
+                                <div className="text-xs text-ink-500">{emp.designation}</div>
+                              </td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-ink-600">{emp.department}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center text-emerald-700 font-semibold">{emp.present_days}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center text-amber-600">{emp.half_days}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center text-rose-600">{emp.absent_days}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center text-blue-600">{emp.paid_leaves}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center font-bold text-ink-900 bg-surface-muted/50">{emp.payable_days}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-ink-800">{emp.total_work_hours} hrs</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-amber-700 font-medium">
+                                {emp.overtime_hours > 0 ? `+${emp.overtime_hours} hrs` : '-'}
+                              </td>
+                              <td className="px-4 py-3 whitespace-nowrap text-sm text-center text-ink-600">{emp.late_arrivals}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan="11" className="px-6 py-8 text-center text-sm text-ink-500">
+                              No employee payroll records found for this period.
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -499,46 +636,46 @@ function ManagerReports() {
                 </div>
 
                 {/* Performance Table */}
-                <div className="bg-teal-50/95 rounded-lg shadow overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <h3 className="text-lg font-medium text-gray-900">Employee Performance</h3>
+                <div className="bg-white rounded-lg shadow overflow-hidden">
+                  <div className="px-6 py-4 border-b border-ink-200">
+                    <h3 className="text-lg font-medium text-ink-900">Employee Performance</h3>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-teal-50">
+                    <table className="min-w-full divide-y divide-ink-200">
+                      <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Employee
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Tasks Completed
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Rating
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Efficiency %
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white divide-y divide-ink-200">
                         {reportData.employeePerformance.map((employee, index) => (
-                          <tr key={index} className="hover:bg-teal-50">
+                          <tr key={index} className="hover:bg-ink-50/70">
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm font-medium text-gray-900">{employee.name}</div>
+                              <div className="text-sm font-medium text-ink-900">{employee.name}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{employee.tasksCompleted}</div>
+                              <div className="text-sm text-ink-900">{employee.tasksCompleted}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="flex items-center">
-                                <span className="text-sm text-gray-900 mr-2">{employee.rating}</span>
+                                <span className="text-sm text-ink-900 mr-2">{employee.rating}</span>
                                 <div className="flex space-x-1">
                                   {[...Array(5)].map((_, i) => (
                                     <span
                                       key={i}
                                       className={`text-sm ${
-                                        i < Math.floor(employee.rating) ? 'text-yellow-400' : 'text-gray-300'
+                                        i < Math.floor(employee.rating) ? 'text-yellow-400' : 'text-ink-300'
                                       }`}
                                     >
                                       ★
@@ -602,36 +739,36 @@ function ManagerReports() {
                 </div>
 
                 {/* Leave Breakdown Table */}
-                <div className="bg-teal-50/95 rounded-lg shadow overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <h3 className="text-lg font-medium text-gray-900">Leave Type Breakdown</h3>
+                <div className="bg-white rounded-lg shadow overflow-hidden">
+                  <div className="px-6 py-4 border-b border-ink-200">
+                    <h3 className="text-lg font-medium text-ink-900">Leave Type Breakdown</h3>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-teal-50">
+                    <table className="min-w-full divide-y divide-ink-200">
+                      <thead className="bg-surface-muted border-b border-line sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Leave Type
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Requests Count
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
                             Total Days
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white divide-y divide-ink-200">
                         {reportData.leaveBreakdown.map((leave, index) => (
-                          <tr key={index} className="hover:bg-teal-50">
+                          <tr key={index} className="hover:bg-ink-50/70">
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm font-medium text-gray-900">{leave.type}</div>
+                              <div className="text-sm font-medium text-ink-900">{leave.type}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{leave.count}</div>
+                              <div className="text-sm text-ink-900">{leave.count}</div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{leave.days}</div>
+                              <div className="text-sm text-ink-900">{leave.days}</div>
                             </td>
                           </tr>
                         ))}

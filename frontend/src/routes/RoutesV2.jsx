@@ -3,6 +3,9 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import PublicRoute from '../components/auth/PublicRoute';
 import PrivateRoute from '../components/auth/PrivateRoute';
 import RoleBasedRoute from '../components/auth/RoleBasedRoute';
+import ModuleRoute from '../components/auth/ModuleRoute';
+import { MODULES } from '../utils/modules';
+import Loader from '../components/common/Loader';
 
 // Eagerly loaded: first paint for most visitors
 import LandingPage from '../components/landing/LandingPage';
@@ -25,6 +28,13 @@ const OrgAdminCameras = lazy(() => import('../components/dashboards/OrgAdminCame
 const OrgAdminLocations = lazy(() => import('../components/dashboards/OrgAdminLocations'));
 const OrgAdminEmployeeForm = lazy(() => import('../components/dashboards/OrgAdminEmployeeForm'));
 const ManagerDashboard = lazy(() => import('../pages/ManagerDashboard'));
+const SecurityGate = lazy(() => import('../pages/SecurityGate'));
+const VisitorKiosk = lazy(() => import('../pages/VisitorKiosk'));
+const SecurityEventCheckIn = lazy(() => import('../pages/SecurityEventCheckIn'));
+// Public event pages (no sign-in)
+const EventsDiscovery = lazy(() => import('../pages/public/EventsDiscovery'));
+const PublicEventPage = lazy(() => import('../pages/public/PublicEventPage'));
+const EventPass = lazy(() => import('../pages/public/EventPass'));
 const ManagerTeam = lazy(() => import('../pages/ManagerTeam'));
 const ManagerLeaves = lazy(() => import('../pages/ManagerLeaves'));
 const ManagerReports = lazy(() => import('../pages/ManagerReports'));
@@ -67,8 +77,8 @@ const VisitorPreview = lazy(() => import('../components/VisitorPreview'));
 const WebcamTest = lazy(() => import('../components/WebcamTest'));
 
 const RouteFallback = () => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-    Loading...
+  <div className="flex flex-1 items-center justify-center min-h-[60vh]">
+    <Loader size="medium" text="Loading" />
   </div>
 );
 
@@ -78,6 +88,15 @@ const RoutesV2 = () => {
       <Routes>
       {/* Landing Page - Public route for homepage */}
       <Route path="/" element={<LandingPage />} />
+
+      {/* Tablet Visitor Kiosk (Public Front-Desk) */}
+      <Route path="/kiosk/:orgCode" element={<VisitorKiosk />} />
+      <Route path="/kiosk" element={<VisitorKiosk />} />
+
+      {/* Public events: discovery, event page + registration, attendee pass */}
+      <Route path="/events" element={<EventsDiscovery />} />
+      <Route path="/e/:slug" element={<PublicEventPage />} />
+      <Route path="/pass/:token" element={<EventPass />} />
 
       {/* Webcam Test Route */}
       <Route path="/webcam-test" element={<WebcamTest />} />
@@ -347,24 +366,24 @@ const RoutesV2 = () => {
       <Route
         path="/org-admin/lpr/dashboard"
         element={
-          <RoleBasedRoute roles={['org_admin', 'super_admin']}>
-            <LPRDashboard />
+          <RoleBasedRoute roles={['org_admin', 'super_admin', 'security']}>
+            <ModuleRoute modules={[MODULES.LPR]}><LPRDashboard /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
       <Route
         path="/org-admin/lpr/search"
         element={
-          <RoleBasedRoute roles={['org_admin', 'super_admin']}>
-            <LPRSearch />
+          <RoleBasedRoute roles={['org_admin', 'super_admin', 'security']}>
+            <ModuleRoute modules={[MODULES.LPR]}><LPRSearch /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
       <Route
         path="/org-admin/lpr/alerts"
         element={
-          <RoleBasedRoute roles={['org_admin', 'super_admin']}>
-            <LPRAlerts />
+          <RoleBasedRoute roles={['org_admin', 'super_admin', 'security']}>
+            <ModuleRoute modules={[MODULES.LPR]}><LPRAlerts /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -382,7 +401,7 @@ const RoutesV2 = () => {
         path="/manager/dashboard"
         element={
           <RoleBasedRoute roles={['manager', 'org_admin', 'super_admin']}>
-            <ManagerDashboard />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><ManagerDashboard /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -390,7 +409,7 @@ const RoutesV2 = () => {
         path="/manager/team"
         element={
           <RoleBasedRoute roles={['manager', 'org_admin', 'super_admin']}>
-            <ManagerTeam />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><ManagerTeam /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -398,7 +417,7 @@ const RoutesV2 = () => {
         path="/manager/leaves"
         element={
           <RoleBasedRoute roles={['manager', 'org_admin', 'super_admin']}>
-            <ManagerLeaves />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><ManagerLeaves /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -406,7 +425,35 @@ const RoutesV2 = () => {
         path="/manager/reports"
         element={
           <RoleBasedRoute roles={['manager', 'org_admin', 'super_admin']}>
-            <ManagerReports />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><ManagerReports /></ModuleRoute>
+          </RoleBasedRoute>
+        }
+      />
+
+      {/* Security / gate staff */}
+      <Route
+        path="/security/gate"
+        element={
+          <RoleBasedRoute roles={['security', 'org_admin', 'super_admin']}>
+            <ModuleRoute modules={[MODULES.VISITOR, MODULES.ACCESS, MODULES.LPR]}><SecurityGate /></ModuleRoute>
+          </RoleBasedRoute>
+        }
+      />
+
+      {/* Event check-in (gate staff and org admins) */}
+      <Route
+        path="/security/events"
+        element={
+          <RoleBasedRoute roles={['security', 'org_admin']}>
+            <ModuleRoute modules={[MODULES.EVENTS]}><SecurityEventCheckIn /></ModuleRoute>
+          </RoleBasedRoute>
+        }
+      />
+      <Route
+        path="/security/events/:eventId"
+        element={
+          <RoleBasedRoute roles={['security', 'org_admin']}>
+            <ModuleRoute modules={[MODULES.EVENTS]}><SecurityEventCheckIn /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -416,7 +463,7 @@ const RoutesV2 = () => {
         path="/employee/dashboard"
         element={
           <RoleBasedRoute roles={['employee', 'manager', 'org_admin', 'super_admin']}>
-            <EmployeeDashboard />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><EmployeeDashboard /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -424,7 +471,7 @@ const RoutesV2 = () => {
         path="/employee/attendance"
         element={
           <RoleBasedRoute roles={['employee', 'manager', 'org_admin', 'super_admin']}>
-            <EmployeeAttendance />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><EmployeeAttendance /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -432,7 +479,7 @@ const RoutesV2 = () => {
         path="/employee/mark-attendance"
         element={
           <RoleBasedRoute roles={['employee', 'manager', 'org_admin', 'super_admin']}>
-            <AttendanceMarking />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><AttendanceMarking /></ModuleRoute>
           </RoleBasedRoute>
         }
       />
@@ -440,7 +487,7 @@ const RoutesV2 = () => {
         path="/employee/leaves"
         element={
           <RoleBasedRoute roles={['employee', 'manager', 'org_admin', 'super_admin']}>
-            <EmployeeLeaves />
+            <ModuleRoute modules={[MODULES.EMPLOYEE]}><EmployeeLeaves /></ModuleRoute>
           </RoleBasedRoute>
         }
       />

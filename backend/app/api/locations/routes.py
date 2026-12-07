@@ -5,6 +5,8 @@ Locations API routes (v2).
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 from ...utils.helpers import (
+    assert_org_access,
+    assert_record_org,
     success_response,
     error_response,
     paginate,
@@ -12,6 +14,7 @@ from ...utils.helpers import (
     validate_query,
     get_current_user
 )
+from ...models import Location
 from ...utils.exceptions import NotFoundError, ForbiddenError
 from ...schemas.location import (
     LocationSchema,
@@ -94,6 +97,7 @@ def create_location():
         description: Location with this name already exists
     """
     data = request.validated_data
+    assert_org_access(data.get('organization_id'))
     location = LocationService.create_location(data)
     
     schema = LocationSchema()
@@ -296,6 +300,7 @@ def update_location(location_id):
         $ref: '#/responses/ForbiddenError'
     """
     data = request.validated_data
+    assert_record_org(Location, location_id, data.get('organization_id'))
     location = LocationService.update_location(location_id, data)
     
     schema = LocationSchema()
@@ -341,6 +346,7 @@ def delete_location(location_id):
         $ref: '#/responses/ForbiddenError'
     """
     hard_delete = request.args.get('hard_delete', 'false').lower() == 'true'
+    assert_record_org(Location, location_id)
     LocationService.delete_location(location_id, soft_delete=not hard_delete)
     
     return success_response(message='Location deleted successfully')

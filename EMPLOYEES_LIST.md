@@ -208,8 +208,8 @@ Organization: None (System-wide)
 
 ### Cameras (5 total)
 
-- Main Gate Check-In Cam (IP: 192.168.1.100)
-- Main Gate Check-Out Cam (IP: 192.168.1.101)
+- Main Gate Check-In Cam (RTSP: 202.53.77.10:8080, from `RTSP_STREAM_ENTRY`)
+- Main Gate Check-Out Cam (RTSP: 202.53.77.10:8081, from `RTSP_STREAM_EXIT`)
 - Tower A Entry Cam (IP: 192.168.1.102)
 - Tower B Entry Cam (IP: 192.168.1.103)
 

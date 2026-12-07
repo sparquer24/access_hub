@@ -1,4 +1,5 @@
 from ..extensions import db
+from ..utils.modules import org_modules
 from datetime import datetime
 import uuid
 
@@ -16,6 +17,7 @@ class Organization(db.Model):
     address = db.Column(db.Text)
     contact_email = db.Column(db.String(120))
     contact_phone = db.Column(db.String(32))
+    website = db.Column(db.String(255))
     
     # Subscription management
     subscription_tier = db.Column(
@@ -73,6 +75,7 @@ class Organization(db.Model):
     locations = db.relationship("Location", back_populates="organization", cascade="all, delete-orphan")
     cameras = db.relationship("Camera", back_populates="organization", cascade="all, delete-orphan")
     presence_events = db.relationship("PresenceEvent", back_populates="organization")
+    holidays = db.relationship("Holiday", back_populates="organization", cascade="all, delete-orphan")
 
     def to_dict(self):
         """Convert organization to dictionary"""
@@ -83,12 +86,15 @@ class Organization(db.Model):
             "address": self.address,
             "contact_email": self.contact_email,
             "contact_phone": self.contact_phone,
+            "website": self.website,
             "organization_type": self.organization_type,
             "timezone": self.timezone,
             "working_hours": self.working_hours,
             "subscription_tier": self.subscription_tier,
             "subscription_plan": self.subscription_plan,
             "enabled_features": self.enabled_features or {},
+            # The modules the backend actually enforces (app/utils/modules.py)
+            "modules": org_modules(self),
             "settings": self.settings,
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
