@@ -122,7 +122,7 @@ function ManagerReports() {
       } else if (reportType === 'payroll') {
         apiEndpoint = `/api/v2/manager/reports/payroll?${dateParams}`;
       } else {
-        // For performance report, use mock data for now as we need more complex API
+        // Performance report: no API yet, mock data is shown
         setReportData(getMockPerformanceData());
         setLoading(false);
         return;

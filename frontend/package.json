@@ -30,7 +30,6 @@
     "eject": "react-scripts eject",
     "postinstall": "patch-package"
   },
-  "proxy": "https://api.accesshub.sparquer.ai",
   "eslintConfig": {
     "extends": [
       "react-app"

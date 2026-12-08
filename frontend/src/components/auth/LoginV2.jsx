@@ -7,6 +7,10 @@ import AuthShell from './AuthShell';
 import { Button, Input } from '../ui';
 import { getDashboardRoute } from '../../utils/dashboardRoute';
 
+/** Where the visitor was headed before being sent to log in, query string included
+ *  (a desktop alert links to ?alerts=open). */
+export const returnPath = (from) => (from?.pathname ? `${from.pathname}${from.search || ''}${from.hash || ''}` : null);
+
 const LoginV2 = () => {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
@@ -27,7 +31,7 @@ const LoginV2 = () => {
   useEffect(() => {
     if (isAuthenticated && user) {
       const roleIdentifier = user.role?.id || user.role?.name || user.role;
-      const from = location.state?.from?.pathname || getDefaultRoute(roleIdentifier);
+      const from = returnPath(location.state?.from) || getDefaultRoute(roleIdentifier);
       navigate(from, { replace: true });
     }
   }, [isAuthenticated, user, navigate, location, getDefaultRoute]);
@@ -60,7 +64,7 @@ const LoginV2 = () => {
 
       const userRole = response.user?.role;
       const roleIdentifier = typeof userRole === 'string' ? userRole : (userRole?.id || userRole?.name);
-      const from = location.state?.from?.pathname || getDefaultRoute(roleIdentifier, response.user || user);
+      const from = returnPath(location.state?.from) || getDefaultRoute(roleIdentifier, response.user || user);
 
       setTimeout(() => {
         navigate(from, { replace: true });

@@ -44,8 +44,7 @@ const EmployeeLeaves = () => {
 
       if (response.success) {
         setLeaves(response.data.items || []);
-        // Summary might need a separate endpoint or be part of a different response structure
-        // For now, let's just make sure the table loads
+        // The balance summary is shown only when the response includes it
         if (response.data.leave_balance) {
           setSummary(response.data.leave_balance);
         }

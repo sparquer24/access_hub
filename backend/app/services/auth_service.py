@@ -178,8 +178,7 @@ class AuthService:
             # Don't reveal if user exists
             return True
         
-        # TODO: Generate reset token and send email
-        # For now, just return True
+        # TODO: generate a reset token and send the email; nothing is sent yet
         return True
     
     @staticmethod

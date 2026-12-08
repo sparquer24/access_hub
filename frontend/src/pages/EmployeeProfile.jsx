@@ -65,16 +65,9 @@ function EmployeeProfile() {
       const token = authService.getAccessToken();
       if (!token) return;
 
-      // This would be a PUT request to update profile
-      // For now, we'll just simulate the update
-      
-      // Simulate API call
+      // TODO: nothing is saved yet; there is no profile update API call
       alert('Profile updated successfully!');
       setIsEditing(false);
-      
-      // In a real implementation, you would make an API call here
-      // and then refresh the profile data
-      
     } catch (error) {
       console.error('Error updating profile:', error);
       alert('Failed to update profile');

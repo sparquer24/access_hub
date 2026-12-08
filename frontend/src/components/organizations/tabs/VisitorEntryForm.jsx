@@ -282,7 +282,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
       return;
     }
 
-    // 🔴 LAYER 1: IMMEDIATE AGGRESSIVE CAMERA SHUTDOWN - BEFORE STATE UPDATE
+    // Stop every camera track right away, before the state update
     console.log('🔴 LAYER 1: AGGRESSIVE IMMEDIATE SHUTDOWN STARTING');
     const videoElements = document.querySelectorAll('video');
     let stoppedTrackCount = 0;
@@ -329,8 +329,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
       }
     }
 
-    // 🔴 CRITICAL: DELAY UNMOUNT to allow OS to release camera device
-    // The WebcamCapture component needs time to fully release hardware BEFORE unmounting
+    // Unmount the webcam only after 250 ms, once the OS has released the camera device
     console.log('⏲️ Scheduling delayed unmount to allow device release...');
     setTimeout(() => {
       console.log('⏲️ 250ms elapsed: NOW safe to hide webcam and unmount component');
@@ -338,7 +337,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
       setActivePhotoSlot(null);
     }, 250);
 
-    // 🟠 LAYER 2: DELAYED CLEANUP - Catch any streams that survived layer 1
+    // After 100 ms, stop any stream still attached to a video element
     setTimeout(() => {
       console.log('🟠 LAYER 2: Running delayed camera cleanup (100ms)');
       const videoElements = document.querySelectorAll('video');
@@ -358,7 +357,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
       console.log('🟠 LAYER 2 COMPLETE');
     }, 100);
 
-    // 🟡 LAYER 3: FINAL VERIFICATION - Check if camera is really dead
+    // After 200 ms, check once more and stop anything left
     setTimeout(() => {
       console.log('🟡 LAYER 3: Running tertiary camera cleanup (200ms)');
       const videoElements = document.querySelectorAll('video');

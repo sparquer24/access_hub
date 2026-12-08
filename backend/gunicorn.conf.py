@@ -1,11 +1,9 @@
-# Production server for the backend (replaces `python wsgi.py`, which ran the
-# Werkzeug development server with debug=True).
+# Production server for the backend.
 #
-# ONE worker, many threads: Socket.IO runs in threading mode (simple-websocket,
-# no eventlet) and keeps its connections in this process, so more workers would
-# split clients across processes. Real threads also keep face enrollment (CPU-
-# heavy, runs in a background thread) from blocking other requests. Scale out
-# later with a Socket.IO message queue (Redis) + sticky sessions at nginx.
+# One worker, many threads: Socket.IO runs in threading mode and keeps its
+# connections in this process, so more workers would split clients across
+# processes. Scaling out needs a Socket.IO message queue (Redis) and sticky
+# sessions at nginx.
 import os
 
 bind = f"0.0.0.0:{os.getenv('PORT', '5001')}"

@@ -57,12 +57,6 @@ def seed_all():
 
 
 @cli.command()
-def verify_seeds():
-    """Check SEED_VALIDATION_REPORT.md for verification status"""
-    click.echo("Verification scripts are consolidated. Please refer to SEED_VALIDATION_REPORT.md")
-
-
-@cli.command()
 @click.option('--email', prompt=True, help='Super admin email')
 @click.option('--username', prompt=True, help='Super admin username')
 @click.option('--password', prompt=True, hide_input=True, confirmation_prompt=True, help='Super admin password')

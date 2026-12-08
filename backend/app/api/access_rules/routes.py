@@ -1,5 +1,5 @@
 """
-Access rules administration (ACCESS_RULES_PLAN.md): zones and their cameras, grants
+Access rules administration: zones and their cameras, grants
 (who may enter), the zones and hours a visit allows, the watchlist / blocklist and the
 emergency override.
 

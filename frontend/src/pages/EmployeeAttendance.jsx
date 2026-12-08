@@ -65,9 +65,7 @@ function EmployeeAttendance() {
         setAttendanceHistory(items || []);
         setTotalPages(pagination?.pages || 1);
 
-        // Calculate stats (Note: This only calculates based on fetched page if items are paginated. 
-        // Ideally backend should provide stats or we need to fetch all for stats.
-        // For now, keeping existing logic but aware it might be partial data)
+        // Stats cover only the fetched page when the history is paginated
         const currentItems = items || [];
         const totalDays = currentItems.length;
         const presentDays = currentItems.filter(record => record.status === 'present').length;

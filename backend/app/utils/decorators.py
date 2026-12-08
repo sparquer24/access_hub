@@ -65,9 +65,8 @@ def role_required(*roles):
             user_role = _normalize_role(claims.get('role'))
 
             # Always load the user so g.current_user is set: tenant helpers
-            # (scoped_organization_id, get_current_org_id) read it. Previously
-            # it was only set when the role claim was missing, so routes guarded
-            # by this decorator saw "no organization" for every normal login.
+            # (scoped_organization_id, get_current_org_id) read it, and without
+            # it routes guarded here would see "no organization".
             if getattr(g, 'current_user', None) is None:
                 try:
                     user_id = get_jwt_identity()

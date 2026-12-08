@@ -17,7 +17,7 @@ function AttendanceMarking() {
     const [success, setSuccess] = useState('');
 
     // The current stream, for stopping it on unmount: the unmount cleanup only sees the
-    // first render's `stream` state (null), so the camera used to stay on after leaving
+    // first render's `stream` state (null), which would leave the camera on
     const streamRef = useRef(null);
     const leftRef = useRef(false);
 
@@ -103,7 +103,7 @@ function AttendanceMarking() {
             const payload = {
                 employee_id: employeeId,
                 location: location,
-                face_match_confidence: 0.98, // Mocked for now as we don't have face api in frontend
+                face_match_confidence: 0.98, // fixed value: the browser does no face matching
                 liveness_verified: true,
                 device_info: {
                     userAgent: navigator.userAgent

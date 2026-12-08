@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import {
@@ -76,9 +76,24 @@ const toUiAlert = (alert) => {
     severity: SEVERITIES.includes(alert?.severity) ? alert.severity : normalizeType(alertType),
     alertTimeLabel: alertTime ? alertTime.toLocaleString('en-IN') : 'Unknown time',
     status: alert?.alert_status || 'yet_to_handle',
+    isReviewed: alert?.alert_status === 'handled',
+    reviewedBy: alert?.handled_by_name || null,
+    reviewedAtLabel: alert?.handled_at ? new Date(alert.handled_at).toLocaleString('en-IN') : null,
     annotatedImageBase64: alert?.annotated_image_base64 || null
   };
 };
+
+// The panel's toggle: which alerts to list (status= on the alerts API)
+const VIEWS = [
+  { id: 'open', label: 'To review' },
+  { id: 'reviewed', label: 'Reviewed' },
+  { id: 'all', label: 'All' },
+];
+const PAGE_SIZE = 50;
+
+/** "Reviewed by Asha · 8/12/2026, 5:40 pm" */
+const reviewedLine = (alert) => ['Reviewed', alert.reviewedBy && `by ${alert.reviewedBy}`]
+  .filter(Boolean).join(' ') + (alert.reviewedAtLabel ? ` · ${alert.reviewedAtLabel}` : '');
 
 const extractAlerts = (responsePayload) => {
   if (Array.isArray(responsePayload?.data?.alerts)) return responsePayload.data.alerts;
@@ -86,7 +101,10 @@ const extractAlerts = (responsePayload) => {
   return [];
 };
 
-const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLog = true, onCloseSidebar, onAlertCountChange }) => {
+const OrganizationAlerts = ({
+  organizationId, activeTab = 'info', showActivityLog = true, onCloseSidebar, onAlertCountChange,
+  focusAlertId = null, onFocusDone,
+}) => {
   const { success, error: showError } = useToast();
   const [alerts, setAlerts] = useState([]);
   const [logs, setLogs] = useState([]);
@@ -96,6 +114,18 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
   const [previewId, setPreviewId] = useState(null);
   const [handlingAlertIds, setHandlingAlertIds] = useState({});
   const activeHeader = TAB_HEADERS[activeTab] || 'Home';
+  // Opened from a notification: point out that alert, or say it was already reviewed
+  const cardRefs = useRef({});
+  const [highlightId, setHighlightId] = useState(null);
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false);
+  const [wantedId, setWantedId] = useState(null);
+  // To review (default) / Reviewed / All
+  const [view, setView] = useState('open');
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // How many are listed, for "Load more" (a ref, so loading doesn't re-trigger itself)
+  const listedRef = useRef(0);
+  useEffect(() => { listedRef.current = alerts.length; }, [alerts]);
 
   const getAlertIcon = (severity) => {
     if (severity === 'critical') return '!';
@@ -117,27 +147,45 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     return { border: 'border-l-ink-400', iconWrap: 'bg-ink-100 text-ink-700', badge: 'bg-ink-50 text-ink-700 border-ink-200' };
   };
 
-  const loadAlerts = useCallback(async ({ silent = false } = {}) => {
+  // The organization's "to review" count (the Alerts button badge), whatever the view
+  const refreshOpenCount = useCallback(async () => {
+    if (!organizationId || typeof onAlertCountChange !== 'function') return;
+    try {
+      const response = await visitorService.getAlerts(organizationId, { status: 'open', count_only: true });
+      onAlertCountChange(Number(response?.data?.count) || 0);
+    } catch (err) {
+      // the badge catches up on its own poll
+    }
+  }, [organizationId, onAlertCountChange]);
+
+  const loadAlerts = useCallback(async ({ silent = false, more = false } = {}) => {
     if (!organizationId) return;
     try {
-      if (!silent) setLoadingAlerts(true);
+      if (more) setLoadingMore(true);
+      else if (!silent) setLoadingAlerts(true);
       const response = await visitorService.getAlerts(organizationId, {
-        unacknowledged_only: true,
-        limit: 100
+        status: view,
+        limit: PAGE_SIZE,
+        offset: more ? listedRef.current : 0,
       });
-      const rawAlerts = extractAlerts(response);
-      setAlerts(rawAlerts.map(toUiAlert));
-      if (typeof onAlertCountChange === 'function') {
-        onAlertCountChange(Number(response?.data?.total ?? rawAlerts.length) || 0);
+      const rows = extractAlerts(response).map(toUiAlert);
+      const count = Number(response?.data?.total ?? rows.length) || 0;
+      setAlerts((prev) => (more ? [...prev, ...rows.filter((r) => !prev.some((p) => p.id === r.id))] : rows));
+      setTotal(count);
+      if (view === 'open') {
+        if (typeof onAlertCountChange === 'function') onAlertCountChange(count);
+      } else {
+        refreshOpenCount();
       }
     } catch (err) {
       console.error('Failed to fetch alerts:', err);
       showError('Failed to fetch alerts');
-      setAlerts([]);
+      if (!more) setAlerts([]);
     } finally {
-      if (!silent) setLoadingAlerts(false);
+      if (more) setLoadingMore(false);
+      else if (!silent) setLoadingAlerts(false);
     }
-  }, [organizationId, showError, onAlertCountChange]);
+  }, [organizationId, showError, onAlertCountChange, refreshOpenCount, view]);
 
   const loadLogs = useCallback(async () => {
     if (!showActivityLog || !organizationId) return;
@@ -188,6 +236,37 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     };
   }, [organizationId, loadAlerts]);
 
+  useEffect(() => {
+    if (!focusAlertId) return;
+    setWantedId(focusAlertId);
+    setView('open');
+    onFocusDone?.();
+  }, [focusAlertId]);
+
+  useEffect(() => {
+    if (!wantedId || loadingAlerts) return;
+    const found = alerts.find((a) => a.id === wantedId);
+    if (found) {
+      setHighlightId(wantedId);
+      setAlreadyReviewed(false);
+      setWantedId(null);
+      // 'nearest' scrolls the panel's list, not the whole page
+      setTimeout(() => cardRefs.current[found.id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    } else if (view === 'open') {
+      setAlreadyReviewed(true);   // keeps wantedId for "Show it"
+    } else {
+      setAlreadyReviewed(false);
+      setWantedId(null);
+    }
+  }, [wantedId, loadingAlerts, alerts, view]);
+
+  // The highlight fades after a while; the "already reviewed" note stays until dismissed
+  useEffect(() => {
+    if (!highlightId) return undefined;
+    const timer = setTimeout(() => setHighlightId(null), 6000);
+    return () => clearTimeout(timer);
+  }, [highlightId]);
+
   const handleViewImage = (alert) => {
     if (!alert.annotatedImageBase64) return;
     setPreviewId(alert.id);
@@ -199,14 +278,24 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     setHandlingAlertIds((prev) => ({ ...prev, [alertId]: true }));
     try {
       await visitorService.acknowledgeAlert(organizationId, alertId);
-      setAlerts((prev) => {
-        const next = prev.filter((item) => item.id !== alertId);
-        if (typeof onAlertCountChange === 'function' && next.length !== prev.length) {
-          onAlertCountChange(next.length);
-        }
-        return next;
-      });
+      if (view === 'open') {
+        setAlerts((prev) => {
+          const next = prev.filter((item) => item.id !== alertId);
+          if (typeof onAlertCountChange === 'function' && next.length !== prev.length) {
+            onAlertCountChange(Math.max(0, total - 1));
+          }
+          return next;
+        });
+        setTotal((t) => Math.max(0, t - 1));
+      } else {
+        // Reviewed / All: the card stays, now marked as reviewed
+        setAlerts((prev) => prev.map((item) => (item.id === alertId
+          ? { ...item, status: 'handled', isReviewed: true, reviewedBy: 'you', reviewedAtLabel: new Date().toLocaleString('en-IN') }
+          : item)));
+        refreshOpenCount();
+      }
       success('Alert marked as reviewed');
+      if (highlightId === alertId) setHighlightId(null);
     } catch (err) {
       console.error('Failed to mark alert handled:', err);
       showError('Could not save this. Please try again.');
@@ -226,7 +315,11 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
     return (
       <div
         key={alert.id}
-        className={`p-2 rounded-lg border border-ink-100 border-l-4 ${styles.border} bg-white shadow-sm`}
+        ref={(el) => { cardRefs.current[alert.id] = el; }}
+        className={`p-2 rounded-lg border border-ink-100 border-l-4 ${alert.isReviewed ? 'border-l-emerald-400 bg-ink-50/40' : `${styles.border} bg-white`} shadow-sm transition-shadow ${
+          highlightId === alert.id ? 'ring-2 ring-brand-500 ring-offset-1' : ''
+        }`}
+        aria-current={highlightId === alert.id ? 'true' : undefined}
       >
         <div className="flex items-start gap-2">
           {/* Photo of the person the camera saw; click to enlarge */}
@@ -298,15 +391,22 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
                   See photo
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => handleMarkHandled(alert.id)}
-                disabled={Boolean(handlingAlertIds[alert.id])}
-                title="Use this once you have checked the alert and taken any action needed"
-                className="text-[0.7857rem] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
-              >
-                {handlingAlertIds[alert.id] ? 'Saving…' : 'Mark as reviewed'}
-              </button>
+              {alert.isReviewed ? (
+                <span className="inline-flex items-center gap-1 text-[0.7857rem] font-medium text-emerald-700">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {reviewedLine(alert)}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleMarkHandled(alert.id)}
+                  disabled={Boolean(handlingAlertIds[alert.id])}
+                  title="Use this once you have checked the alert and taken any action needed"
+                  className="text-[0.7857rem] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+                >
+                  {handlingAlertIds[alert.id] ? 'Saving…' : 'Mark as reviewed'}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -320,8 +420,11 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
         <div className="bg-white rounded-xl shadow-sm border border-ink-200 overflow-hidden flex flex-col min-h-[18rem] max-h-[calc(100vh-13rem)]">
           <div className="px-3 py-2.5 border-b border-ink-200 flex items-start justify-between gap-2 shrink-0">
             <div>
-              <p className="text-lg font-semibold text-red-800 leading-tight">
-                {alerts.length > 0 ? `${alerts.length} to review` : 'Alerts'}
+              <p className={`text-lg font-semibold leading-tight ${view === 'open' && total > 0 ? 'text-red-800' : 'text-ink-900'}`}>
+                {loadingAlerts ? 'Alerts'
+                  : view === 'open' ? (total > 0 ? `${total} to review` : 'Alerts')
+                  : view === 'reviewed' ? `${total} reviewed`
+                  : `${total} alert${total === 1 ? '' : 's'}`}
               </p>
               <h3 className="text-sm font-medium text-ink-500 leading-tight mt-0.5">
                 Unrecognised or unauthorised people seen by a camera
@@ -338,15 +441,62 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
             )}
           </div>
 
+          {/* Which alerts to list */}
+          <div className="px-3 py-2 border-b border-ink-100 shrink-0">
+            <div role="tablist" aria-label="Which alerts" className="grid grid-cols-3 gap-1 rounded-lg bg-ink-100 p-0.5">
+              {VIEWS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === v.id}
+                  onClick={() => setView(v.id)}
+                  className={`h-7 rounded-md text-xs font-semibold transition ${
+                    view === v.id ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800'
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="p-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
+            {alreadyReviewed && !loadingAlerts && (
+              <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs text-emerald-800">
+                <LuCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="flex-1">That alert has already been reviewed.</span>
+                {wantedId && (
+                  <button type="button" onClick={() => setView('all')}
+                    className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950">
+                    Show it
+                  </button>
+                )}
+                <button type="button" onClick={() => setAlreadyReviewed(false)} aria-label="Dismiss"
+                  className="text-emerald-700 hover:text-emerald-900">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             {loadingAlerts ? (
               <div className="py-8 flex justify-center">
                 <Loader size="small" />
               </div>
             ) : alerts.length > 0 ? (
-              alerts.map(renderAlertCard)
+              <>
+                {alerts.map(renderAlertCard)}
+                {alerts.length < total && (
+                  <button type="button" onClick={() => loadAlerts({ more: true })} disabled={loadingMore}
+                    className="w-full h-8 rounded-lg border border-ink-200 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-60">
+                    {loadingMore ? 'Loading…' : `Load more (${total - alerts.length} more)`}
+                  </button>
+                )}
+              </>
             ) : (
-              <div className="py-8 text-center text-ink-500 text-sm">All clear. Nothing to review right now.</div>
+              <div className="py-8 text-center text-ink-500 text-sm">
+                {view === 'open' ? 'All clear. Nothing to review right now.'
+                  : view === 'reviewed' ? 'No reviewed alerts yet.' : 'No alerts yet.'}
+              </div>
             )}
           </div>
         </div>
@@ -533,11 +683,18 @@ const PhotoViewer = ({ alerts, previewId, onChange, onReview, reviewing }) => {
           </div>
 
           <div className="space-y-2 border-t border-ink-100 px-5 py-4">
-            <button type="button" onClick={review} disabled={busy}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {busy ? 'Saving…' : 'Mark as reviewed'}
-            </button>
+            {alert.isReviewed ? (
+              <p className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 py-3 text-sm font-medium text-emerald-800">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {reviewedLine(alert)}
+              </p>
+            ) : (
+              <button type="button" onClick={review} disabled={busy}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                {busy ? 'Saving…' : 'Mark as reviewed'}
+              </button>
+            )}
             <button type="button" onClick={download}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 hover:bg-ink-50">
               <Download className="h-4 w-4" aria-hidden="true" /> Download photo
@@ -564,7 +721,9 @@ OrganizationAlerts.propTypes = {
   activeTab: PropTypes.string,
   showActivityLog: PropTypes.bool,
   onCloseSidebar: PropTypes.func,
-  onAlertCountChange: PropTypes.func
+  onAlertCountChange: PropTypes.func,
+  focusAlertId: PropTypes.string,
+  onFocusDone: PropTypes.func
 };
 
 export default OrganizationAlerts;

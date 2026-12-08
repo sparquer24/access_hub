@@ -12,6 +12,7 @@ class SocketService {
     this.isConnected = false;
     this.listeners = new Map();
     this.currentOrganizationId = null;
+    this.alertsOrganizationId = null;
   }
 
   /**
@@ -19,8 +20,10 @@ class SocketService {
    * @param {string} organizationId - Organization ID to auto-join
    */
   connect(organizationId = null) {
-    if (this.socket && this.isConnected) {
-      console.log('Socket already connected');
+    if (this.socket) {
+      // One socket per page: socket.io reconnects it by itself. A second io() would orphan
+      // this one (its handlers keep forwarding, so events would arrive twice).
+      if (organizationId) this.ensureOrganization(organizationId);
       return;
     }
 
@@ -37,10 +40,14 @@ class SocketService {
         console.log('WebSocket connected:', this.socket.id);
         this.isConnected = true;
         this.emit('connection_change', { connected: true, socketId: this.socket.id });
-        
-        // Auto-join organization room if provided
-        if (organizationId) {
-          this.joinOrganization(organizationId);
+
+        // (Re)join the rooms: after a reconnect the server has forgotten them
+        const orgId = this.currentOrganizationId || organizationId;
+        if (orgId) {
+          this.joinOrganization(orgId);
+        }
+        if (this.alertsOrganizationId) {
+          this.socket.emit('subscribe_alerts', { organization_id: this.alertsOrganizationId });
         }
       });
 
@@ -59,6 +66,16 @@ class SocketService {
       this.socket.on('new_alert', (data) => {
         console.log('New alert received:', data);
         this.emit('new_alert', data);
+      });
+
+      // Bell notifications (new alert, camera offline, late arrival, ...)
+      this.socket.on('new_notification', (data) => {
+        this.emit('new_notification', data);
+      });
+
+      // An alert was reviewed, so its bell notifications were marked read
+      this.socket.on('notifications_read', (data) => {
+        this.emit('notifications_read', data);
       });
 
       this.socket.on('alert_handled', (data) => {
@@ -109,6 +126,7 @@ class SocketService {
       this.socket = null;
       this.isConnected = false;
       this.currentOrganizationId = null;
+      this.alertsOrganizationId = null;
     }
   }
 
@@ -117,12 +135,12 @@ class SocketService {
    * @param {string} organizationId - Organization ID
    */
   joinOrganization(organizationId) {
+    // Remembered, so the room is joined on connect / rejoined after a reconnect
+    this.currentOrganizationId = organizationId;
     if (!this.socket || !this.isConnected) {
-      console.warn('Socket not connected, cannot join organization');
       return;
     }
 
-    this.currentOrganizationId = organizationId;
     this.socket.emit('join_organization', { organization_id: organizationId });
     console.log('Joining organization:', organizationId);
   }
@@ -147,8 +165,9 @@ class SocketService {
    * @param {string} organizationId - Organization ID
    */
   subscribeToAlerts(organizationId) {
+    // Remembered, so the subscription is made on connect / renewed after a reconnect
+    this.alertsOrganizationId = organizationId;
     if (!this.socket || !this.isConnected) {
-      console.warn('Socket not connected, cannot subscribe to alerts');
       return;
     }
 
@@ -224,13 +243,16 @@ class SocketService {
   ensureOrganization(organizationId) {
     if (!organizationId) return;
     if (!this.socket) {
+      this.currentOrganizationId = organizationId;
       this.connect(organizationId);
       return;
     }
-    if (this.isConnected) {
-      if (this.currentOrganizationId !== organizationId) this.joinOrganization(organizationId);
-    } else {
-      this.socket.once('connect', () => this.joinOrganization(organizationId));
+    if (this.currentOrganizationId && this.currentOrganizationId !== organizationId) {
+      // A super admin switching organizations: stop receiving the previous one's events
+      this.leaveOrganization(this.currentOrganizationId);
+    }
+    if (this.currentOrganizationId !== organizationId || !this.isConnected) {
+      this.joinOrganization(organizationId);  // joins now, or on connect
     }
   }
 

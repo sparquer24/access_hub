@@ -21,8 +21,6 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    # Add shutdown logic here if needed
-    # logger.info("Shutting down...")
 
 app = FastAPI(lifespan=lifespan)
 

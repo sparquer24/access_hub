@@ -4,7 +4,7 @@ Revision ID: add_access_rules
 Revises: add_event_management
 Create Date: 2026-12-07
 
-See ACCESS_RULES_PLAN.md. Nothing changes for an organization until it creates
+Nothing changes for an organization until it creates
 zones: cameras without a zone keep the old visitor floor rules.
 """
 from alembic import op

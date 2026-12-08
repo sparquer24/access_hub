@@ -186,13 +186,10 @@ function Profile() {
 
   const handleSave = async () => {
     try {
-      // For now, just update local state - API endpoint for profile update may need to be implemented
+      // TODO: only local state changes; save through the API once the backend has a profile update endpoint
       setProfile({ ...profile, ...editForm });
       setIsEditing(false);
       alert('Profile updated successfully!');
-      
-      // TODO: Implement actual API call when backend endpoint is ready
-      // const response = await profileAPI.updateProfile(editForm);
     } catch (error) {
       console.error('Error updating profile:', error);
       alert('Error updating profile');

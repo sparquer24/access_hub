@@ -128,7 +128,7 @@ export const socket = io(`${API_BASE_URL}/stats`, {
 });
 
 // =======================
-// 🔹 Auth APIs
+// Auth APIs
 // =======================
 // Use the new v2 auth endpoints which return JWTs. Legacy `/api/login`
 // authenticates against `UserDetails` (legacy model) and will fail if
@@ -147,7 +147,7 @@ export const authAPI = {
 };
 
 // =======================
-// 🔹 CSRF API (Legacy Support)
+// CSRF API (Legacy Support)
 // =======================
 // JWT-based auth doesn't need CSRF tokens, but we keep this for backward compatibility
 // with existing code that calls csrfAPI.fetchToken()
@@ -156,7 +156,7 @@ export const csrfAPI = {
 };
 
 // =======================
-// 🔹 Users APIs (Admin)
+// Users APIs (Admin)
 // =======================
 export const usersAPI = {
   // create new user
@@ -173,7 +173,7 @@ export const usersAPI = {
 };
 
 // =======================
-// 🔹 Optional legacy endpoints
+// Unused: routes of the old standalone registration app, not served by this backend
 // =======================
 export const mainAPI = {
   home: (aadharData) => api.post("/home", aadharData),

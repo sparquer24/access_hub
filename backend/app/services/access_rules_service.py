@@ -1,5 +1,5 @@
 """
-Access rules engine (ACCESS_RULES_PLAN.md).
+Access rules engine.
 
 For every camera sighting it answers: is this person allowed here, now? And if not,
 which alert, with which severity? FloorLogService calls it and stays the only writer

@@ -111,10 +111,9 @@ export const visitorService = {
   },
 
   /**
-   * Check in a visitor (Legacy API)
+   * Search an organization's visitors
    * @param {string} organizationId - Organization ID
-   * @param {string} visitorId - Visitor ID
-   * @param {Object} checkInData - Check-in information
+   * @param {Object} searchParams - Query parameters (e.g. query, limit)
    * @returns {Promise}
    */
   searchVisitors: async (organizationId, searchParams) => {
@@ -168,10 +167,8 @@ export const visitorService = {
   },
 
   /**
-   * Record physical movement (entry/exit)
+   * Visitors currently checked in
    * @param {string} organizationId - Organization ID
-   * @param {string} visitorId - Visitor ID
-   * @param {Object} movementData - Movement information
    * @returns {Promise}
    */
   getActiveVisitors: async (organizationId) => {

@@ -1,4 +1,3 @@
-# wsgi.py
 import os
 from app import create_app
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
@@ -15,7 +14,7 @@ app = create_app()
 DEBUG = os.getenv('FLASK_DEBUG', 'false').lower() in ('1', 'true', 'yes')
 
 if __name__ == '__main__':
-    # Run with SocketIO if available
+    # Socket.IO server; falls back to the plain Flask development server
     import traceback
     try:
         print("Attempting to start server with SocketIO...")

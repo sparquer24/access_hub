@@ -1,8 +1,6 @@
 """
-Camera-down alerts.
-
-A camera that stops sending frames used to fail silently: stream errors went only to
-its camera log. A background sweep (every CAMERA_HEALTH_SWEEP_SECONDS) looks at every
+Camera-down alerts, so a camera that stops sending frames is noticed outside its
+camera log. A background sweep (every CAMERA_HEALTH_SWEEP_SECONDS) looks at every
 active, configured camera with the same effective status the web app shows
 (CameraRuntimeService.describe, so a dead camera manager counts too) and:
 

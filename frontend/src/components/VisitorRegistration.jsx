@@ -90,7 +90,7 @@ const VisitorRegistration = () => {
       
       // Get locations for visitor registration
       try {
-        // Get organization ID from user context/auth - using localStorage for now
+        // Organization of the signed-in user (from localStorage)
         const user = JSON.parse(localStorage.getItem('user') || '{}');
         const orgId = user.organization_id || user.organizationId || 'default-org-id';
         

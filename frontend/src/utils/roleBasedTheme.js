@@ -1,10 +1,9 @@
 /**
  * Role-Based Theme Utility for AccessHub
  *
- * Every role shares one product identity (lavender / navy / pink) — roles used to get their
- * own palettes (indigo / teal / blue / green), which made the app feel like
- * several products. The API is unchanged so existing callers keep working;
- * role differences now come from navigation and content, not color.
+ * Every role shares one product identity (lavender / navy / pink); role
+ * differences come from navigation and content, not color. The role-keyed API
+ * is kept so existing callers keep working.
  */
 
 const BRAND_COLORS = {

@@ -8,7 +8,7 @@ const TONES = {
   info: { Icon: Info, icon: 'text-brand-600 bg-brand-50', bar: 'bg-brand-500' },
 };
 
-const Toast = ({ id, message, type, duration, removeToast }) => {
+const Toast = ({ id, message, type, duration, action, removeToast }) => {
   useEffect(() => {
     const timer = setTimeout(() => removeToast(id), duration);
     return () => clearTimeout(timer);
@@ -26,7 +26,21 @@ const Toast = ({ id, message, type, duration, removeToast }) => {
       <span className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center ${tone.icon}`}>
         <Icon className="w-[1.2857rem] h-[1.2857rem]" />
       </span>
-      <p className="text-sm font-medium text-fg leading-snug pt-1.5">{message}</p>
+      <div className="min-w-0 pt-1.5">
+        <p className="text-sm font-medium text-fg leading-snug">{message}</p>
+        {action?.label && (
+          <button
+            type="button"
+            className="mt-2 ah-btn ah-btn-sm ah-btn-primary"
+            onClick={() => {
+              removeToast(id);
+              action.onClick?.();
+            }}
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
       <button
         type="button"
         className="absolute top-2.5 right-2.5 w-7 h-7 inline-flex items-center justify-center rounded-lg text-fg-subtle hover:text-fg hover:bg-ink-100 transition-colors"

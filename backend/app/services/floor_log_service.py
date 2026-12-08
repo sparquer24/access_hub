@@ -11,7 +11,7 @@ Every movement on an organization's premises goes through here, whoever saw it:
             ──► unknown   ──► floor log + alert
     reception / kiosk / pre-registration check-in & check-out ──► floor log
 
-The access rules (services/access_rules_service.py, ACCESS_RULES_PLAN.md) add zones,
+The access rules (services/access_rules_service.py) add zones,
 grants, visit zones and hours, the watchlist and the emergency override. A camera
 without a zone keeps the rules below unchanged.
 

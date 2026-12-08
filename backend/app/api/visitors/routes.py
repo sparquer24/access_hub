@@ -806,6 +806,12 @@ def get_alerts(org_id):
 
         filters['limit'] = max(1, min(int(request.args.get('limit', 50)), 200))
         filters['offset'] = max(0, int(request.args.get('offset', 0)))
+        # status=open | reviewed | all (the Alerts panel's toggle); unacknowledged_only=true still means open
+        status = (request.args.get('status') or '').lower()
+        if status == 'open':
+            filters['unacknowledged_only'] = True
+        elif status == 'reviewed':
+            filters['reviewed_only'] = True
         if request.args.get('camera_id'):
             filters['camera_id'] = request.args.get('camera_id')
         # Sightings of authorized visitors that older code stored as alert rows are not alerts
@@ -856,6 +862,14 @@ def get_alerts(org_id):
             # Alert times are UTC; the "Z" makes browsers show them in local time
             return value.isoformat() + 'Z' if value else None
 
+        # Who reviewed each alert, for the "Reviewed by" line
+        reviewer_ids = {a.handled_by for a in alerts if a.handled_by}
+        reviewer_names = {}
+        if reviewer_ids:
+            from ...models import User
+            for u in User.query.filter(User.id.in_(reviewer_ids)).all():
+                reviewer_names[u.id] = (getattr(u, 'full_name', None) or u.username or u.email)
+
         alert_data = []
         for alert in alerts:
             visitor = visitors.get(alert.visitor_id)
@@ -890,6 +904,7 @@ def get_alerts(org_id):
                 'has_annotated_image': alert.id in with_image,
                 'alert_status': alert.alert_status,
                 'handled_by': alert.handled_by,
+                'handled_by_name': reviewer_names.get(alert.handled_by),
                 'handled_at': iso_utc(alert.handled_at),
             }
             if include_images:

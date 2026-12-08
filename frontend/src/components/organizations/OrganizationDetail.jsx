@@ -58,6 +58,8 @@ const OrganizationDetail = ({
   const [organization, setOrganization] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAlertSidebarOpen, setIsAlertSidebarOpen] = useState(false);
+  // Alert to point out in the panel (opened from a notification)
+  const [focusAlertId, setFocusAlertId] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const scrollRef = useRef(null);
@@ -95,6 +97,21 @@ const OrganizationDetail = ({
     const intervalId = setInterval(refreshAlertCount, 30000);
     return () => clearInterval(intervalId);
   }, [refreshAlertCount, alertsOn]);
+
+  // ?alerts=open[&alert=<id>] (from a desktop alert, the bell or its pop-up) opens the
+  // Alerts panel on that alert, once the organization has loaded and has alerts; the
+  // parameters are then dropped from the URL
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('alerts') !== 'open' || !alertsOn) return;
+    setIsAlertSidebarOpen(true);
+    setFocusAlertId(params.get('alert') || null);
+    refreshAlertCount();
+    params.delete('alerts');
+    params.delete('alert');
+    const rest = params.toString();
+    navigate(`${location.pathname}${rest ? `?${rest}` : ''}`, { replace: true });
+  }, [location.search, location.pathname, alertsOn, navigate, refreshAlertCount]);
 
   const handleAlertCountChange = useCallback((count) => {
     setAlertCount(count);
@@ -671,8 +688,13 @@ const OrganizationDetail = ({
             organizationId={id}
             activeTab={activeTab}
             showActivityLog={false}
-            onCloseSidebar={() => setIsAlertSidebarOpen(false)}
+            onCloseSidebar={() => {
+              setIsAlertSidebarOpen(false);
+              setFocusAlertId(null);
+            }}
             onAlertCountChange={handleAlertCountChange}
+            focusAlertId={focusAlertId}
+            onFocusDone={() => setFocusAlertId(null)}
           />
         </aside>
       )}

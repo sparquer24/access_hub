@@ -1,5 +1,5 @@
 """
-Access rules engine (ACCESS_RULES_PLAN.md): zones, grants, visit zones and hours,
+Access rules engine: zones, grants, visit zones and hours,
 watchlist, former employees, emergency override, and the admin API.
 Camera events go through /api/internal/presence/event like the recognizer's.
 """

@@ -18,8 +18,8 @@ import numpy as np
 MIN_EYE_DISTANCE = 40
 # Laplacian variance of the 112x112 aligned face; below this it is blurred
 MIN_SHARPNESS = 30
-# Cameras only use faces turned up to MAX_YAW_RATIO (0.40, about 35 degrees) and never
-# beyond; an enrolled view turned much further than that is never compared with anything
+# Cameras use faces turned up to the recognizer's MAX_YAW_RATIO (0.60 by default); an
+# enrolled view turned further than that is never compared with anything
 MAX_YAW = 0.6
 # Pitch (nose between eye line 0 and mouth 1, ~0.5 straight) beyond these is too far
 MIN_PITCH, MAX_PITCH = 0.15, 0.85

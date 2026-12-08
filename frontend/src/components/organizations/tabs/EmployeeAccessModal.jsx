@@ -1,7 +1,6 @@
 /**
  * Sign-in access for one employee: username, email, role, enabled, and a
- * one-time temporary password. Employees created in the app used to get a
- * random password nobody saw, so they could never sign in.
+ * one-time temporary password, so an employee created in the app can sign in.
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Switch } from 'antd';

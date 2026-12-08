@@ -26,6 +26,7 @@ from .alerts import Alert
 from .floor_log import FloorLog
 from .holiday import Holiday
 from .notification import Notification
+from .push_subscription import PushSubscription
 from .event import (
     EventCategory, Event, EventRegistrationType, EventRegistration,
     EventParticipant, EventCheckin, EventBranding,
@@ -59,6 +60,7 @@ __all__ = [
     "FloorLog",
     "Holiday",
     "Notification",
+    "PushSubscription",
     "EventCategory",
     "Event",
     "EventRegistrationType",

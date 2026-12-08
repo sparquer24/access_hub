@@ -8,12 +8,6 @@ const RegisterVisitorPopup = ({ visible, onClose }) => {
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
-  // const handleSubmit = (values) => {
-  //   console.log("Form Data:", values);
-  //   message.success("Visitor registered successfully!");
-  //   onClose();
-  // };
-
   const validatePhoneNumber = (_, value) => {
     if (value && !/^\d{10}$/.test(value)) {
       return Promise.reject(new Error("Please enter a valid 10-digit phone number"));
@@ -44,8 +38,7 @@ const RegisterVisitorPopup = ({ visible, onClose }) => {
     },
   });
 
-  // ✅ This is where we call the backend
-  const handleSubmit = async (values) => {
+    const handleSubmit = async (values) => {
     try {
       setSubmitting(true);
 

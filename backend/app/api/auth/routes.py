@@ -241,10 +241,8 @@ def register():
               type: string
               example: "Registration failed: Database error"
     """
-    # Not self-service sign-up. This route used to be open, so anyone could
-    # create an account with any role, super_admin included. Super admins may
-    # create any account; org admins only inside their own organization and
-    # never a super admin.
+    # Not self-service sign-up: super admins may create any account; org admins
+    # only inside their own organization and never a super admin.
     from ...models import User, Role
 
     caller = User.query.filter_by(id=get_jwt_identity(), is_active=True).first()

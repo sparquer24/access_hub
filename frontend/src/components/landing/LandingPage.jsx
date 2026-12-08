@@ -15,8 +15,8 @@ import Reveal from './Reveal';
 import PublicEventCard from '../events/PublicEventCard';
 import { publicEventsService } from '../../services/eventsService';
 
-// Fixed product facts. The old band pulled live counts from an
-// authenticated endpoint, so anonymous visitors only ever saw zeros.
+// Fixed product facts: live counts need an authenticated endpoint, which anonymous
+// visitors can't call.
 const ProofPoint = ({ icon: Icon, value, label }) => (
   <div className="bg-white px-6 py-5 flex items-start gap-3.5">
     <span className="shrink-0 w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">

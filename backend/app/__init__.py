@@ -401,9 +401,6 @@ def create_app():
     app.register_blueprint(manager_v2_bp)
     app.register_blueprint(manager_legacy_bp)
     
-    # from .api.employee.routes import bp as employee_v2_bp
-    # app.register_blueprint(employee_v2_bp)
-    
     from .api.audit.routes import bp as audit_v2_bp
     app.register_blueprint(audit_v2_bp)
     

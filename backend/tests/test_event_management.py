@@ -1,7 +1,6 @@
 """
-Event Management API tests (SQLite). Row locks are ignored by SQLite, so the
-parallel-capacity test lives in tests/event_capacity_concurrency.py and runs
-against PostgreSQL.
+Event Management API tests (SQLite). SQLite ignores row locks, so concurrent
+registrations against the capacity limit are not covered here.
 """
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo

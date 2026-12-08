@@ -53,8 +53,7 @@ const EmployeeAttendanceCalendar = ({
             } else if (currentEmployee && currentEmployee.id === selectedEmployee) {
                 setEmployeeDetails(currentEmployee);
             }
-            // If we don't have details in props, we might need to fetch them, 
-            // but for now we'll assume they are provided or we just show "Employee"
+            // Nothing is fetched here: without details in props the name is not shown
         }
     }, [selectedEmployee, employees, currentEmployee]);
 
@@ -287,57 +286,6 @@ const EmployeeAttendanceCalendar = ({
                 <div className="flex flex-col lg:flex-row gap-4">
                     {/* Left Column: Stats (1/3 width) */}
                     <div className="w-full lg:w-1/3 space-y-4">
-
-                        {/* AI Analysis Card - Professional Redesign (Teal/Cyan Theme)
-                        <div className="bg-gradient-to-br from-brand-900 to-ink-900 rounded-xl p-5 shadow-xl text-white relative overflow-hidden border border-brand-500/30 group">
-                            {/* Abstract Background Shapes }
-                            <div className="absolute -top-10 -right-10 w-32 h-32 bg-brand-500/20 rounded-full blur-3xl group-hover:bg-brand-500/30 transition-colors duration-700"></div>
-                            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-brand-500/20 rounded-full blur-3xl group-hover:bg-brand-500/30 transition-colors duration-700"></div>
-
-                            <div className="flex items-center gap-3 mb-4 relative z-10 border-b border-white/10 pb-3">
-                                <div className="p-2 bg-brand-500/20 rounded-lg shadow-inner ring-1 ring-brand-500/40">
-                                    <Brain className="w-5 h-5 text-brand-300" />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-base tracking-tight text-white">AI Attendance Insights</h4>
-                                    <p className="text-[0.7857rem] text-brand-300 font-medium uppercase tracking-wider">Live Pattern Analysis</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-4 relative z-10">
-                                <div className="bg-white/5 rounded-lg p-3 border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="flex items-start gap-2">
-                                        <Sparkles className="w-3.5 h-3.5 text-brand-300 mt-0.5" />
-                                        <div>
-                                            <p className="text-[0.7857rem] text-brand-200 uppercase font-bold tracking-wider mb-1">Observation</p>
-                                            <p className="text-xs leading-relaxed text-ink-200 font-light">
-                                                {stats.present > 15 ?
-                                                    "Excellent consistency detected. Employee demonstrates high reliability." :
-                                                    stats.late > 3 ?
-                                                        "Recurring late arrival pattern detected on Monday mornings." :
-                                                        "Standard attendance pattern with normal variance."
-                                                }
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex justify-between items-center text-xs">
-                                        <span className="text-brand-200 font-medium">Punctuality Score</span>
-                                        <span className="font-bold text-white bg-brand-600/40 px-2 py-0.5 rounded text-[0.7857rem] border border-brand-500/30">
-                                            {stats.present > 0 ? Math.round(((stats.present - stats.late) / stats.present) * 100) : 0}%
-                                        </span>
-                                    </div>
-                                    <div className="w-full bg-ink-700/50 rounded-full h-1.5 overflow-hidden">
-                                        <div
-                                            className="bg-brand-600 h-full rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(244,114,182,0.3)]"
-                                            style={{ width: `${stats.present > 0 ? Math.round(((stats.present - stats.late) / stats.present) * 100) : 0}%` }}
-                                        ></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> */}
 
                         <div className="bg-white rounded-lg border border-ink-200 p-4 shadow-sm">
                             <h4 className="font-bold text-ink-800 text-sm mb-3 uppercase tracking-wider border-b border-ink-100 pb-2">

@@ -118,7 +118,6 @@ def create_user():
     """
     data = request.get_json() or {}
 
-    # 🔧 Remove "role" from required fields
     required = ["full_name", "login_id", "password", "confirm_password"]
     missing = [k for k in required if not data.get(k)]
     if missing:
@@ -129,10 +128,9 @@ def create_user():
     if len(data["password"]) < 6:
         return jsonify({"message": "Password must be at least 6 characters"}), 400
 
-    # 🧩 Force role to "User" for all new accounts created by Admin
+    # Accounts created here always get the User role; the client cannot choose it
     role = "User"
 
-    # Continue the rest of the code unchanged
     if UserDetails.query.filter_by(login_id=data["login_id"]).first():
         return jsonify({"message": "User Name (login_id) already exists"}), 409
     email = data.get("email")
@@ -217,7 +215,7 @@ def create_user():
 # (Optional) List users for the Existing Users table
 @bp.get("/api/users")
 @jwt_required()
-@role_required("super_admin")  # legacy routes were unauthenticated
+@role_required("super_admin")
 def list_users():
     """
     List all users (Admin only)
@@ -298,7 +296,7 @@ def list_users():
 
 @bp.put("/api/users/<int:user_id>")
 @jwt_required()
-@role_required("super_admin")  # legacy routes were unauthenticated
+@role_required("super_admin")
 def update_user(user_id):
     """
     Update user details (Admin only)
@@ -368,7 +366,7 @@ def update_user(user_id):
 
 @bp.patch("/api/users/<int:user_id>/password")
 @jwt_required()
-@role_required("super_admin")  # legacy routes were unauthenticated
+@role_required("super_admin")
 def change_password(user_id):
     """
     Change user password (Admin only)

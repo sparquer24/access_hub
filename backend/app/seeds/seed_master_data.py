@@ -21,6 +21,27 @@ from app.models import (
     Location, Camera, LeaveRequest, OrganizationVisitor, VisitorHistoryDetails
 )
 import uuid
+import secrets
+from functools import lru_cache
+
+
+@lru_cache(maxsize=None)
+def _seed_password(env_var):
+    """Seed login password from the environment, or a random one printed once."""
+    value = os.environ.get(env_var, "").strip()
+    if value:
+        return value
+    value = secrets.token_urlsafe(12)
+    print(f"  [INFO] {env_var} not set; generated password: {value}")
+    return value
+
+
+def _super_admin_password():
+    return _seed_password("SEED_SUPERADMIN_PASSWORD")
+
+
+def _org_user_password():
+    return _seed_password("SEED_USER_PASSWORD")
 
 
 def create_roles():
@@ -362,7 +383,7 @@ def create_super_admin_user(roles):
     super_admin_user = User(
         email=super_admin_data["email"],
         username=super_admin_data["username"],
-        password_hash=bcrypt.generate_password_hash("SuperAdmin@123").decode('utf-8'),
+        password_hash=bcrypt.generate_password_hash(_super_admin_password()).decode('utf-8'),
         role_id=super_admin_role.id,
         organization_id=super_admin_data["organization_id"],
         is_active=True
@@ -372,7 +393,7 @@ def create_super_admin_user(roles):
     
     print(f"  [SUCCESS] Created super admin user: {super_admin_data['email']}")
     print(f"    - Username: {super_admin_data['username']}")
-    print(f"    - Password: SuperAdmin@123")
+    print("    - Password: (SEED_SUPERADMIN_PASSWORD)")
     print(f"    - Full Name: {super_admin_data['full_name']}")
     
     return super_admin_user
@@ -569,7 +590,7 @@ def create_users_and_employees(organizations, departments, roles, shifts):
                 user = User(
                     email=email,
                     username=username,
-                    password_hash=bcrypt.generate_password_hash("Test@123").decode('utf-8'),
+                    password_hash=bcrypt.generate_password_hash(_org_user_password()).decode('utf-8'),
                     role_id=role.id,
                     organization_id=org.id,
                     is_active=True
@@ -1094,7 +1115,7 @@ def seed_all_master_data():
         print("-"*60)
         print("  Email: superadmin@accesshub.com")
         print("  Username: superadmin")
-        print("  Password: SuperAdmin@123")
+        print("  Password: SEED_SUPERADMIN_PASSWORD (or the generated one printed above)")
         print("  Role: Super Administrator (Full System Access)")
         print("\nOrganizations: India IT Park (IIT), nikki (NIKKI_HYD)")
         print("\nTest User Credentials (same users in each org, domain indiaitpark.com / nikki.com):")
@@ -1103,7 +1124,7 @@ def seed_all_master_data():
         print("  • rajesh.kumar@<domain> (Team Lead)")
         print("  • arjun.reddy@, kavya.iyer@, ananya.das@, suresh.babu@,")
         print("    meera.joshi@, ramesh.iyer@<domain> (Employees)")
-        print("  • Password: Test@123 (for all organization users)")
+        print("  • Password: SEED_USER_PASSWORD (or the generated one printed above)")
         print("\nLocations Setup:")
         print("  • Main Gate (Entry & Exit)")
         print("  • Tower A Entry")

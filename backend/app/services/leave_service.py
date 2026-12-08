@@ -47,13 +47,8 @@ class LeaveService:
             )
         ]
         
-        # New logic for half-day compatibility
-        # If incoming is half-day, and existing is half-day, they MIGHT coexist (logic to be defined)
-        # For now, we follow the requirement to just STORE duration_type.
-        # But to prevent blocking, we should ideally check it.
-        # However, without specific 'morning/afternoon' details, 
-        # two 'half_day' requests on same day are ambiguous.
-        # So we KEEP strict overlap for now, but the field is now stored.
+        # Any overlap is a conflict, half days included: duration_type is stored but has
+        # no morning/afternoon detail, so two half days on the same date can't be told apart.
         
         overlapping = LeaveRequest.query.filter(and_(*domain_filters)).first()
         

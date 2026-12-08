@@ -455,6 +455,8 @@ class VisitorService:
                 AlertModel.alert_status == '',
                 AlertModel.alert_status != 'handled',
             ))
+        if filters.get('reviewed_only'):
+            query = query.filter(AlertModel.alert_status == 'handled')
         if filters.get('alert_type'):
             query = query.filter(AlertModel.alert_type == filters['alert_type'])
         if filters.get('camera_id'):
@@ -504,6 +506,14 @@ class VisitorService:
                 emit_alert_handled(alert)
             except Exception:
                 current_app.logger.exception("Failed to emit alert_handled websocket event")
+
+            # Reviewed: its bell notifications are done too (bell count matches the Alerts panel)
+            try:
+                from .notification_service import NotificationService
+                NotificationService.mark_alert_notifications_read(organization_id, alert.id)
+            except Exception:
+                db.session.rollback()
+                current_app.logger.exception("Failed to clear the alert's notifications")
 
             return alert
         except ValueError:

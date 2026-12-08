@@ -6,27 +6,18 @@ import os
 
 
 def _build_db_url() -> str:
-    """
-    Build database URL from environment variables.
-    This function is used by database.py to get the synchronous database URL
-    before the Flask app initializes completely.
-    """
-    # Try to get DATABASE_URL from environment
+    """Database URL for database.py, which needs it before the Flask app exists."""
     db_url = os.environ.get('DATABASE_URL')
     if db_url and db_url.strip():
         return db_url
-    
-    # If not set, try to load from settings  (loaded after this function is defined)
+
     try:
         from app.config import settings
         return settings.db_url
     except (ImportError, AttributeError):
         pass
-    
-    # Final fallback: return a URL pointing to localhost for local development
-    # This prevents "could not translate host name 'postgres'" errors when
-    # running locally without Docker
-    return 'postgresql+psycopg2://postgres:pg1234@127.0.0.1:5432/access_hub'
+
+    raise RuntimeError("DATABASE_URL is not set (see .env.example)")
 
 
 class Settings(BaseSettings):
@@ -139,9 +130,7 @@ class Config:
     # Upload
     UPLOAD_FOLDER = settings.upload_folder
     
-    # Model path for YOLO detector
-    # MODEL_PATH = settings.model_path
-    # Default to the model shipped in app/detector, resolved relative to this file so it works in Docker and locally
+    # YOLO detector model; defaults to the one shipped in app/detector
     MODEL_PATH = settings.model_path or os.environ.get("MODEL_PATH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "detector", "face_detector.pt")
     # Redis (optional)
     REDIS_URL = settings.redis_url

@@ -25,16 +25,25 @@ def _configured_origins():
     return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
 
 
+def _server_name_pattern():
+    """The public address nginx serves (SERVER_NAME), http or https, any port."""
+    name = os.getenv("SERVER_NAME", "").strip().lower()
+    if not name or name == "_":
+        return None
+    return rf"^https?://{re.escape(name)}(:\d+)?$"
+
+
 def allowed_origins():
     """
-    Origins for flask-cors: local/LAN hosts on any port, plus any listed in
-    CORS_ORIGINS="https://app.example.com,https://admin.example.com".
+    Origins for flask-cors: local/LAN hosts and SERVER_NAME on any port, plus any
+    listed in CORS_ORIGINS="https://app.example.com,https://admin.example.com".
     CORS_ORIGINS="*" allows every website (not recommended with credentials).
     """
     configured = _configured_origins()
     if "*" in configured:
         return "*"
-    return configured + [LOCAL_ORIGIN_PATTERN]
+    server = _server_name_pattern()
+    return configured + [LOCAL_ORIGIN_PATTERN] + ([server] if server else [])
 
 
 def is_origin_allowed(origin):
@@ -45,7 +54,10 @@ def is_origin_allowed(origin):
     if "*" in configured:
         return True
     origin = origin.rstrip("/")
-    return origin in configured or bool(_LOCAL_ORIGIN_RE.match(origin))
+    if origin in configured or _LOCAL_ORIGIN_RE.match(origin):
+        return True
+    server = _server_name_pattern()
+    return bool(server and re.match(server, origin, re.IGNORECASE))
 
 
 def weak_secrets():

@@ -11,7 +11,7 @@ import api from './api';
 import { organizationsService } from './organizationsService';
 
 // =======================
-// 🔹 Authentication APIs
+// Authentication APIs
 // =======================
 export const authAPI = {
   login: (payload) => api.post('/api/v2/auth/login', payload),
@@ -24,7 +24,7 @@ export const authAPI = {
 };
 
 // =======================
-// 🔹 Users APIs
+// Users APIs
 // =======================
 export const usersAPI = {
   // List all users (with optional filters)
@@ -56,7 +56,7 @@ export const usersAPI = {
 };
 
 // =======================
-// 🔹 Roles & Permissions APIs
+// Roles & Permissions APIs
 // =======================
 export const rolesAPI = {
   // List all roles
@@ -90,7 +90,7 @@ export const permissionsAPI = {
 };
 
 // =======================
-// 🔹 Applications APIs (Visitor Applications)
+// Applications APIs (Visitor Applications)
 // =======================
 export const applicationsAPI = {
   // List applications with filters
@@ -126,7 +126,7 @@ export const applicationsAPI = {
 };
 
 // =======================
-// 🔹 QR Code APIs
+// QR Code APIs
 // =======================
 export const qrAPI = {
   // Generate QR code for application
@@ -149,7 +149,7 @@ export const qrAPI = {
 };
 
 // =======================
-// 🔹 Biometrics APIs
+// Biometrics APIs
 // =======================
 export const biometricsAPI = {
   // Upload biometric data (fingerprint, face, etc.)
@@ -178,7 +178,7 @@ export const biometricsAPI = {
 };
 
 // =======================
-// 🔹 CCTV & Camera APIs
+// CCTV & Camera APIs
 // =======================
 export const cctvAPI = {
   // List all cameras
@@ -207,7 +207,7 @@ export const cctvAPI = {
 };
 
 // =======================
-// 🔹 Check-In/Check-Out APIs
+// Check-In/Check-Out APIs
 // =======================
 export const checkInOutAPI = {
   // Visitor check-in
@@ -233,13 +233,13 @@ export const checkInOutAPI = {
 };
 
 // =======================
-// 🔹 Organizations APIs (v2)
+// Organizations APIs (v2)
 // =======================
 // Use the dedicated organizationsService for v2 endpoints
 export const organizationsAPI = organizationsService;
 
 // =======================
-// 🔹 Departments APIs
+// Departments APIs
 // =======================
 export const departmentsAPI = {
   // List all departments
@@ -262,7 +262,7 @@ export const departmentsAPI = {
 };
 
 // =======================
-// 🔹 Visitors APIs (Legacy & New)
+// Visitors APIs (Legacy & New)
 // =======================
 export const visitorsAPI = {
   // Search/suggest visitors by query
@@ -318,7 +318,7 @@ export const visitorsAPI = {
 };
 
 // =======================
-// 🔹 Analytics & Statistics APIs
+// Analytics & Statistics APIs
 // =======================
 export const analyticsAPI = {
   // Dashboard overview stats
@@ -350,7 +350,7 @@ export const analyticsAPI = {
 };
 
 // =======================
-// 🔹 Audit Logs APIs
+// Audit Logs APIs
 // =======================
 export const auditAPI = {
   // List audit logs with filters
@@ -372,7 +372,7 @@ export const auditAPI = {
 };
 
 // =======================
-// 🔹 Notifications APIs
+// Notifications APIs
 // =======================
 export const notificationsAPI = {
   // List user notifications
@@ -398,7 +398,7 @@ export const notificationsAPI = {
 };
 
 // =======================
-// 🔹 Settings APIs
+// Settings APIs
 // =======================
 export const settingsAPI = {
   // Get system settings
@@ -421,7 +421,7 @@ export const settingsAPI = {
 };
 
 // =======================
-// 🔹 File Upload APIs
+// File Upload APIs
 // =======================
 export const uploadAPI = {
   // Upload single file
@@ -456,7 +456,7 @@ export const uploadAPI = {
 };
 
 // =======================
-// 🔹 Meta/Reference Data APIs
+// Meta/Reference Data APIs
 // =======================
 export const metaAPI = {
   // Get floors
@@ -482,7 +482,7 @@ export const metaAPI = {
 };
 
 // =======================
-// 🔹 Reports APIs
+// Reports APIs
 // =======================
 export const reportsAPI = {
   // Generate visitor report
@@ -511,14 +511,14 @@ export const reportsAPI = {
 };
 
 // =======================
-// 🔹 Health Check API
+// Health Check API
 // =======================
 export const healthAPI = {
   check: () => api.get('/api/health'),
 };
 
 // =======================
-// 🔹 Attendance APIs (v2)
+// Attendance APIs (v2)
 // =======================
 export const attendanceAPI = {
   // Check-in

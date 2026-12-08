@@ -304,10 +304,25 @@ const RegistrationForm = ({
       </fieldset>
 
       {publicForm && (
-        // Honeypot: hidden from people, filled by bots
+        // Honeypot: hidden from people, filled by bots. The id, name and label avoid words like
+        // "website"/"email", and autocomplete uses an unknown token, because browsers ignore
+        // autocomplete="off" and autofill used to put the visitor's email here, which blocked
+        // real registrations. The payload key stays `website` (the backend checks it).
         <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
-          <label htmlFor="website">Website</label>
-          <input id="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          <label htmlFor="ah-hp-field">Leave this empty</label>
+          <input
+            id="ah-hp-field"
+            name="ah_hp_field"
+            type="text"
+            tabIndex={-1}
+            autoComplete="ah-hp-ignore"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
         </div>
       )}
 

@@ -1,5 +1,5 @@
 """
-Access rules (see ACCESS_RULES_PLAN.md and services/access_rules_service.py):
+Access rules (see services/access_rules_service.py):
 zones with a policy and open hours, grants (who may enter a zone, optionally only
 for a while), the zones a visit allows, and the watchlist / blocklist.
 """

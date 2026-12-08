@@ -15,7 +15,7 @@ const ExistingUsersTable = () => {
   const [passwordForm] = Form.useForm();
   const navigate = useNavigate();
 
-  // ✅ Fetch users from Flask on load
+  // Fetch users from Flask on load
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -30,7 +30,7 @@ const ExistingUsersTable = () => {
     fetchUsers();
   }, []);
 
-  // ✅ Handle Edit button click (user name)
+  // Handle Edit button click (user name)
   const handleEditUser = (record) => {
     setSelectedUser(record);
     form.setFieldsValue({
@@ -45,13 +45,13 @@ const ExistingUsersTable = () => {
     setIsEditModalVisible(true);
   };
 
-  // ✅ Handle Password Reset click
+  // Handle Password Reset click
   const handleChangePassword = (record) => {
     setSelectedUser(record);
     setIsPasswordModalVisible(true);
   };
 
-  // ✅ Submit updated details
+  // Submit updated details
   const handleEditSubmit = async (values) => {
     try {
       await csrfAPI.fetchToken();
@@ -67,7 +67,7 @@ const ExistingUsersTable = () => {
     }
   };
 
-  // ✅ Submit new password
+  // Submit new password
   const handlePasswordSubmit = async (values) => {
     if (values.new_password !== values.confirm_password) {
       message.error("Passwords do not match");
@@ -175,7 +175,7 @@ const ExistingUsersTable = () => {
           </Form>
         </Modal>
 
-        {/* 🔒 Password Modal */}
+        {/* Password Modal */}
         <Modal
           title="Reset Password"
           open={isPasswordModalVisible}

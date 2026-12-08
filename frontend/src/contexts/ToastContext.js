@@ -14,19 +14,20 @@ export const useToast = () => {
 export const ToastProvider = ({ children }) => {
     const [toasts, setToasts] = useState([]);
 
-    const addToast = useCallback((message, type = 'info', duration = 3000) => {
-        const id = Date.now();
-        setToasts((prevToasts) => [...prevToasts, { id, message, type, duration }]);
+    // options.action: { label, onClick } shows a button on the toast (e.g. "Review")
+    const addToast = useCallback((message, type = 'info', duration = 3000, options = {}) => {
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        setToasts((prevToasts) => [...prevToasts, { id, message, type, duration, action: options.action }]);
     }, []);
 
     const removeToast = useCallback((id) => {
         setToasts((prevToasts) => prevToasts.filter((toast) => toast.id !== id));
     }, []);
 
-    const success = useCallback((message, duration) => addToast(message, 'success', duration), [addToast]);
-    const error = useCallback((message, duration) => addToast(message, 'error', duration), [addToast]);
-    const warning = useCallback((message, duration) => addToast(message, 'warning', duration), [addToast]);
-    const info = useCallback((message, duration) => addToast(message, 'info', duration), [addToast]);
+    const success = useCallback((message, duration, options) => addToast(message, 'success', duration, options), [addToast]);
+    const error = useCallback((message, duration, options) => addToast(message, 'error', duration, options), [addToast]);
+    const warning = useCallback((message, duration, options) => addToast(message, 'warning', duration, options), [addToast]);
+    const info = useCallback((message, duration, options) => addToast(message, 'info', duration, options), [addToast]);
 
     return (
         <ToastContext.Provider value={{ addToast, removeToast, success, error, warning, info }}>

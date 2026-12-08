@@ -257,9 +257,6 @@ def upgrade_organization_subscription(org_id: str):
     try:
         db.session.commit()
         
-        # Log the change (you can add audit logging here)
-        # audit_log = AuditLog(...)
-        
         return jsonify({
             "success": True,
             "data": {
