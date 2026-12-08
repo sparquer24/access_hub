@@ -12,9 +12,9 @@ export const DateTile = ({ value, size = 'md' }) => {
   const big = size === 'lg';
   return (
     <span className={`flex shrink-0 flex-col items-center justify-center rounded-2xl bg-brand-50 text-center ring-1 ring-inset ring-brand-100 ${big ? 'h-20 w-20' : 'h-16 w-16'}`}>
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">{month}</span>
+      <span className="text-[0.7857rem] font-semibold uppercase tracking-wider text-brand-700">{month}</span>
       <span className={`font-display font-bold leading-none text-fg ${big ? 'text-3xl' : 'text-2xl'}`}>{day}</span>
-      <span className="text-[11px] font-medium text-fg-subtle">{weekday}</span>
+      <span className="text-[0.7857rem] font-medium text-fg-subtle">{weekday}</span>
     </span>
   );
 };
@@ -41,9 +41,9 @@ const PublicEventCard = ({ event }) => {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold text-brand-700">{event.category_name || 'Event'}</span>
-            {badge && <span className={`ah-badge h-5 px-2 text-[11px] ${badge.className}`}>{badge.text}</span>}
+            {badge && <span className={`ah-badge h-5 px-2 text-[0.7857rem] ${badge.className}`}>{badge.text}</span>}
           </div>
-          <h3 className="mt-1 line-clamp-2 font-display text-[17px] font-bold leading-snug text-fg group-hover:text-brand-700">{event.title}</h3>
+          <h3 className="mt-1 line-clamp-2 font-display text-[1.2143rem] font-bold leading-snug text-fg group-hover:text-brand-700">{event.title}</h3>
         </div>
       </div>
       <ul className="mt-4 space-y-1.5 text-sm text-fg-muted">

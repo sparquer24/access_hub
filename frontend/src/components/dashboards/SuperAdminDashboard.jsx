@@ -220,7 +220,7 @@ const SuperAdminDashboard = () => {
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-md w-full ah-panel p-8 text-center">
           <div className="mx-auto mb-5 w-12 h-12 rounded-2xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 flex items-center justify-center">
-            <AlertCircle size={24} />
+            <AlertCircle size={18} />
           </div>
           <h2 className="font-display text-xl font-bold text-fg mb-2">Couldn't load the dashboard</h2>
           <p className="text-sm text-fg-muted mb-6">{error}</p>
@@ -228,7 +228,7 @@ const SuperAdminDashboard = () => {
             onClick={() => fetchDashboardStats()}
             className="ah-btn ah-btn-primary ah-btn-md w-full"
           >
-            <TrendingUp size={18} />
+            <TrendingUp size={13.5} />
             Retry
           </button>
         </div>
@@ -322,10 +322,10 @@ const SuperAdminDashboard = () => {
                   <div className="flex items-center justify-between mb-3">
                     <span className="ah-kpi-label">{tile.label}</span>
                     {tile.value >= tile.threshold
-                      ? <CheckCircle size={16} className="text-green-600" />
-                      : <AlertTriangle size={16} className="text-amber-600" />}
+                      ? <CheckCircle size={12} className="text-green-600" />
+                      : <AlertTriangle size={12} className="text-amber-600" />}
                   </div>
-                  <p className={`font-display text-[28px] leading-none font-bold tabular ${getStatusColor(tile.value, tile.threshold)}`}>
+                  <p className={`font-display text-[2rem] leading-none font-bold tabular ${getStatusColor(tile.value, tile.threshold)}`}>
                     {tile.value}%
                   </p>
                   <p className="text-xs text-fg-subtle mt-2">{tile.note}</p>
@@ -335,10 +335,10 @@ const SuperAdminDashboard = () => {
                 <div className="flex items-center justify-between mb-3">
                   <span className="ah-kpi-label">Anomaly rate</span>
                   {analyticsMetrics.anomalyRate < 5
-                    ? <CheckCircle size={16} className="text-green-600" />
-                    : <AlertTriangle size={16} className={analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600'} />}
+                    ? <CheckCircle size={12} className="text-green-600" />
+                    : <AlertTriangle size={12} className={analyticsMetrics.anomalyRate < 15 ? 'text-amber-600' : 'text-red-600'} />}
                 </div>
-                <p className={`font-display text-[28px] leading-none font-bold tabular ${anomalyTone}`}>
+                <p className={`font-display text-[2rem] leading-none font-bold tabular ${anomalyTone}`}>
                   {analyticsMetrics.anomalyRate}%
                 </p>
                 <p className="text-xs text-fg-subtle mt-2">{stats.presence_events?.anomalies || 0} detected</p>
@@ -360,7 +360,7 @@ const SuperAdminDashboard = () => {
                   <XAxis dataKey="name" stroke={CHART_COLORS.muted} tickLine={false} axisLine={false} />
                   <YAxis stroke={CHART_COLORS.muted} tickLine={false} axisLine={false} />
                   <Tooltip cursor={{ fill: 'rgba(219, 39, 119, 0.06)' }} contentStyle={chartTooltipStyle} />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  <Legend iconType="circle" iconSize={10.5} wrapperStyle={{ fontSize: 9 }} />
                   <Bar dataKey="value" fill={CHART_COLORS.navy} name="Total" radius={[6, 6, 0, 0]} />
                   <Bar dataKey="active" fill={CHART_COLORS.pink} name="Active" radius={[6, 6, 0, 0]} />
                 </BarChart>
@@ -379,8 +379,8 @@ const SuperAdminDashboard = () => {
                     data={getHealthMetrics()}
                     cx="50%"
                     cy="50%"
-                    innerRadius={58}
-                    outerRadius={86}
+                    innerRadius={44}
+                    outerRadius={65}
                     paddingAngle={2}
                     dataKey="value"
                     stroke="none"
@@ -390,7 +390,7 @@ const SuperAdminDashboard = () => {
                     ))}
                   </Pie>
                   <Tooltip contentStyle={chartTooltipStyle} />
-                  <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  <Legend verticalAlign="bottom" height={27} iconType="circle" iconSize={10.5} wrapperStyle={{ fontSize: 9 }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -424,13 +424,13 @@ const SuperAdminDashboard = () => {
               >
                 <div className="flex items-center justify-between mb-4">
                   <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${live ? 'bg-brand-50 text-brand-600' : 'bg-ink-100 text-ink-500'}`}>
-                    <Icon size={20} strokeWidth={1.75} />
+                    <Icon size={15} strokeWidth={1.75} />
                   </span>
                   <span className={`ah-badge ${live ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-ink-50 text-fg-subtle ring-line'}`}>
-                    {live ? 'Live' : (<><Lock size={11} /> Coming soon</>)}
+                    {live ? 'Live' : (<><Lock size={8.25} /> Coming soon</>)}
                   </span>
                 </div>
-                <h3 className={`text-[15px] font-semibold ${live ? 'text-fg' : 'text-fg-muted'}`}>{title}</h3>
+                <h3 className={`text-[1.0714rem] font-semibold ${live ? 'text-fg' : 'text-fg-muted'}`}>{title}</h3>
                 <p className="text-sm text-fg-subtle mt-1 leading-relaxed">{description}</p>
                 {stat && <p className="text-xs font-medium text-fg-muted mt-4 pt-4 border-t border-line">{stat}</p>}
               </div>

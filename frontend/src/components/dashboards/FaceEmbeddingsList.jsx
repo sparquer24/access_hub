@@ -131,14 +131,14 @@ const FaceEmbeddingsList = () => {
                     <div className="text-3xl">
                       <Target className="w-8 h-8 text-ink-300" />
                     </div>
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${qualityConfig.bgColor} ${qualityConfig.textColor}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${qualityConfig.bgColor} ${qualityConfig.textColor}`}>
                       ● {qualityConfig.label}
                     </span>
                   </div>
                   <h3 className="font-display text-lg font-bold text-ink-900 mb-3">{emb.personName}</h3>
                   <div className="space-y-2 mb-4 text-sm text-ink-600">
                     <div className="flex items-center gap-2">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[0.7857rem] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
                         {statusConfig.label}
                       </span>
                     </div>

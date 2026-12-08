@@ -50,11 +50,11 @@ const StatCard = ({
     >
       <div className="flex items-start justify-between mb-5">
         <span className={`w-11 h-11 rounded-xl ring-1 ring-inset flex items-center justify-center ${tone}`}>
-          {IconComponent ? renderIcon(IconComponent, { size: 22, strokeWidth: 1.75 }) : <span className="w-2 h-2 rounded-full bg-current" />}
+          {IconComponent ? renderIcon(IconComponent, { size: 16.5, strokeWidth: 1.75 }) : <span className="w-2 h-2 rounded-full bg-current" />}
         </span>
         {(interactive || SecondaryIconComponent) && (
           <span className="text-fg-subtle transition-all duration-200 group-hover:text-brand-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-            {renderIcon(SecondaryIconComponent || ArrowUpRight, { size: 18 })}
+            {renderIcon(SecondaryIconComponent || ArrowUpRight, { size: 13.5 })}
           </span>
         )}
       </div>

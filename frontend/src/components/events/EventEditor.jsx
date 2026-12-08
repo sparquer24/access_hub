@@ -1,16 +1,20 @@
 /**
  * Create / edit an event: details, dates, registration types (each with its
- * own capacity and approval rule), which form fields to ask for, and whether
- * the event is listed publicly.
+ * own capacity, approval rule, pass category and access areas), which form
+ * fields to ask for, the pass design (banner, entry instructions, support
+ * contacts) and whether the event is listed publicly.
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, message } from 'antd';
 import {
-  AlertCircle, ArrowLeft, Building2, CalendarDays, Eye, EyeOff, FileText, Layers, Plus, Settings2, Trash2, User, Users,
+  AlertCircle, ArrowLeft, Building2, CalendarDays, Eye, EyeOff, FileText, ImagePlus, Layers, Plus, Settings2, Ticket,
+  Trash2, User, Users,
 } from 'lucide-react';
-import { eventsService, apiFieldErrors, apiMessage } from '../../services/eventsService';
+import { eventsService, apiFieldErrors, apiMessage, assetUrl } from '../../services/eventsService';
 import { getTimezoneOptionsWith, getBrowserTimezone } from '../../utils/timezones';
 import { FORM_FIELDS, KIND } from './eventUtils';
+import { defaultCategory, PASS_CATEGORIES, readImageFile } from './passDesign';
+import PassPreviewModal from './PassPreviewModal';
 
 const KIND_ICON = { INDIVIDUAL: User, GROUP: Users, COMPANY: Building2 };
 
@@ -33,7 +37,11 @@ const newType = (kind = 'INDIVIDUAL') => ({
   requires_approval: kind !== 'INDIVIDUAL',
   is_active: true,
   description: '',
+  pass_category: defaultCategory(kind),
+  access_text: '',
 });
+
+const EMPTY_PASS_SETTINGS = { entry_instructions: '', support_email: '', support_phone: '', support_website: '' };
 
 const DEFAULT_FIELDS = {
   email: { enabled: true, required: false },
@@ -48,7 +56,7 @@ const Section = ({ icon: Icon, title, hint, children }) => (
   <section className="ah-card">
     <header className="flex items-start gap-3 border-b border-line px-4 py-3.5 sm:px-5 sm:py-4 lg:px-6">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+        <Icon className="h-[1.2857rem] w-[1.2857rem]" aria-hidden="true" />
       </span>
       <div className="min-w-0">
         <h3 className="font-semibold text-fg">{title}</h3>
@@ -79,6 +87,10 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
   const [catModal, setCatModal] = useState(false);
   const [newCat, setNewCat] = useState('');
   const [status, setStatus] = useState('DRAFT');
+  const [banner, setBanner] = useState(null); // saved banner URL, or a new data URL
+  const [bannerChanged, setBannerChanged] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewCategory, setPreviewCategory] = useState('');
   const [form, setForm] = useState({
     title: '',
     category_id: '',
@@ -92,6 +104,7 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
     visibility: 'PUBLIC',
     allow_attendee_cancellation: true,
     form_fields: DEFAULT_FIELDS,
+    pass_settings: EMPTY_PASS_SETTINGS,
     registration_types: [newType('INDIVIDUAL')],
   });
 
@@ -123,8 +136,13 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
           visibility: e.visibility,
           allow_attendee_cancellation: e.allow_attendee_cancellation,
           form_fields: e.form_fields,
-          registration_types: e.registration_types.map((t) => ({ ...t, key: t.id, capacity: t.capacity ?? '', description: t.description || '' })),
+          pass_settings: { ...EMPTY_PASS_SETTINGS, ...(e.pass_settings || {}) },
+          registration_types: e.registration_types.map((t) => ({
+            ...t, key: t.id, capacity: t.capacity ?? '', description: t.description || '',
+            pass_category: t.pass_category || defaultCategory(t.kind), access_text: (t.access_areas || []).join(', '),
+          })),
         });
+        setBanner(e.banner_url ? assetUrl(e.banner_url) : null);
       } catch (err) {
         message.error(apiMessage(err, 'Could not load the event'));
         onCancel();
@@ -147,6 +165,8 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
       registration_types: f.registration_types.map((t, i) => (i === index ? {
         ...t, kind,
         name: Object.values(KIND).some((k) => k.label === t.name) ? fresh.name : t.name,
+        // follow the kind unless the organiser chose a category themselves
+        pass_category: t.pass_category === defaultCategory(t.kind) ? fresh.pass_category : t.pass_category,
         min_participants: fresh.min_participants,
         max_participants_per_registration: fresh.max_participants_per_registration,
       } : t)),
@@ -159,11 +179,30 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
       return { ...f, form_fields: { ...f.form_fields, [key]: next } };
     });
 
+  const setPass = (key, value) => {
+    setForm((f) => ({ ...f, pass_settings: { ...f.pass_settings, [key]: value } }));
+    if (errors[`pass_settings.${key}`]) setErrors((e) => ({ ...e, [`pass_settings.${key}`]: undefined }));
+  };
+  const pickBanner = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setBanner(await readImageFile(file, 'banner'));
+      setBannerChanged(true);
+      setErrors((x) => ({ ...x, banner_image: undefined }));
+    } catch (err) {
+      setErrors((x) => ({ ...x, banner_image: err.message }));
+    }
+  };
+
   const payload = () => ({
     ...form,
+    ...(bannerChanged ? { banner_image: banner } : {}),
     category_id: form.category_id || null,
-    registration_types: form.registration_types.map(({ key, ...t }) => ({
+    registration_types: form.registration_types.map(({ key, access_text: accessText, ...t }) => ({
       ...t,
+      access_areas: (accessText || '').split(',').map((a) => a.trim()).filter(Boolean),
       capacity: t.capacity === '' || t.capacity === null ? null : Number(t.capacity),
       min_participants: Number(t.min_participants) || 1,
       max_participants_per_registration: Number(t.max_participants_per_registration) || 1,
@@ -178,6 +217,7 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
         ? (await eventsService.update(orgId, eventId, payload())).data
         : (await eventsService.create(orgId, payload())).data;
       if (publish) saved = (await eventsService.setStatus(orgId, saved.id, 'publish')).data;
+      setBannerChanged(false);
       message.success(publish ? 'Event published' : 'Event saved');
       onSaved(saved);
     } catch (err) {
@@ -359,6 +399,25 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
                   </div>
                 </div>
 
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+                  <div>
+                    <label className="ah-label" htmlFor={`t${i}-cat`}>Pass category</label>
+                    <select id={`t${i}-cat`} className="ah-input" value={t.pass_category} onChange={(e) => setType(i, 'pass_category', e.target.value)}
+                      aria-invalid={typeErr(i, 'pass_category') ? 'true' : 'false'}>
+                      {Object.entries(PASS_CATEGORIES).map(([key, c]) => <option key={key} value={key}>{c.label} · {c.hint}</option>)}
+                    </select>
+                    <Err text={typeErr(i, 'pass_category')} />
+                  </div>
+                  <div>
+                    <label className="ah-label" htmlFor={`t${i}-areas`}>Access areas <span className="text-xs font-normal text-fg-subtle">Optional, comma-separated</span></label>
+                    <input id={`t${i}-areas`} className="ah-input" value={t.access_text} maxLength={400}
+                      onChange={(e) => setType(i, 'access_text', e.target.value)} placeholder="e.g. Main hall, VIP lounge, Networking dinner"
+                      aria-invalid={typeErr(i, 'access_areas') ? 'true' : 'false'} />
+                    <Err text={typeErr(i, 'access_areas')} />
+                    {!typeErr(i, 'access_areas') && <p className="ah-help">Printed on the pass. Empty: “{PASS_CATEGORIES[t.pass_category]?.access || 'General admission'}”.</p>}
+                  </div>
+                </div>
+
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="min-w-0 flex-1">
                     <label className="ah-label" htmlFor={`t${i}-desc`}>Short note <span className="text-xs font-normal text-fg-subtle">Optional</span></label>
@@ -411,6 +470,51 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
         <p className="ah-help mt-3">Each person needs a phone number or an email so the organiser can reach them.</p>
       </Section>
 
+      <Section icon={Ticket} title="Pass design" hint="What attendees see on their pass and its PDF, beside your organisation’s logo and colours (set under Pass branding).">
+        <div className="space-y-5">
+          <div>
+            <span className="ah-label">Banner <span className="text-xs font-normal text-fg-subtle">Optional</span></span>
+            {banner && <img src={banner} alt="Event banner" className="mb-2 h-32 w-full rounded-xl border border-line object-cover sm:h-40" />}
+            <div className="flex flex-wrap gap-2">
+              <label className="ah-btn ah-btn-md ah-btn-secondary cursor-pointer">
+                <ImagePlus className="h-4 w-4" aria-hidden="true" /> {banner ? 'Replace banner' : 'Upload banner'}
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={pickBanner} />
+              </label>
+              {banner && (
+                <button type="button" className="ah-btn ah-btn-md ah-btn-ghost text-red-600" onClick={() => { setBanner(null); setBannerChanged(true); }}>
+                  <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
+                </button>
+              )}
+            </div>
+            <p className="ah-help">A wide image, about 3:1 (e.g. 1800 × 600). It is cropped to fit.</p>
+            <Err text={errors.banner_image} />
+          </div>
+          <div>
+            <label htmlFor="ev-instr" className="ah-label">Entry instructions <span className="text-xs font-normal text-fg-subtle">Optional, one per line</span></label>
+            <textarea id="ev-instr" className="ah-input h-auto min-h-[5rem] resize-y py-2.5" rows={3} maxLength={800}
+              value={form.pass_settings.entry_instructions} onChange={(e) => setPass('entry_instructions', e.target.value)}
+              placeholder={'e.g. Gates open at 8:30 AM. Use the Hall 3 entrance.\nBring a photo ID.'} />
+            <Err text={errors['pass_settings.entry_instructions']} />
+            <p className="ah-help">Shown first. AccessHub adds the standard lines (show the QR, check-in opens 2 hours before).</p>
+          </div>
+          <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-fg-muted">
+              {isEdit ? 'See a sample pass with this design (last saved version).' : 'Save the event to preview its pass.'}
+            </p>
+            <div className="flex gap-2">
+              <select className="ah-input h-9 w-auto text-sm" value={previewCategory} onChange={(e) => setPreviewCategory(e.target.value)}
+                aria-label="Preview as" disabled={!isEdit}>
+                <option value="">Preview as…</option>
+                {Object.entries(PASS_CATEGORIES).map(([key, c]) => <option key={key} value={key}>{c.label}</option>)}
+              </select>
+              <button type="button" className="ah-btn ah-btn-sm ah-btn-secondary" disabled={!isEdit} onClick={() => setPreviewOpen(true)}>
+                <Eye className="h-4 w-4" aria-hidden="true" /> Preview pass
+              </button>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       <Section icon={Eye} title="Who can find it">
         <div role="radiogroup" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {[
@@ -446,6 +550,12 @@ const EventEditor = ({ orgId, organization, eventId, onSaved, onCancel }) => {
           <button type="button" onClick={() => save(true)} className="ah-btn ah-btn-md ah-btn-primary flex-1 sm:flex-none" disabled={saving}>Save and publish</button>
         )}
       </div>
+
+      {isEdit && (
+        <PassPreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} title="Sample pass"
+          note="Sample details · its QR is not valid"
+          load={(format) => eventsService.passPreviewPdf(orgId, eventId, { format, category: previewCategory || undefined })} />
+      )}
 
       <Modal title="Event types" open={catModal} onCancel={() => setCatModal(false)} footer={null}>
         <p className="mb-3 text-sm text-fg-muted">Used to label your events, e.g. Conference or Workshop.</p>

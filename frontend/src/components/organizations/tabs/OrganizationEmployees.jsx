@@ -980,7 +980,7 @@ const OrganizationEmployees = ({
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] bg-white/50 rounded-xl border border-ink-100 shadow-inner">
+      <div className="flex flex-col items-center justify-center min-h-[28.5714rem] bg-white/50 rounded-xl border border-ink-100 shadow-inner">
         <Loader size="large" text="Fetching employee records..." />
       </div>
     );
@@ -1011,7 +1011,7 @@ const OrganizationEmployees = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
-                <Users className="w-[18px] h-[18px] text-brand-700" />
+                <Users className="w-[1.2857rem] h-[1.2857rem] text-brand-700" />
               </span>
               <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">
                 Employees
@@ -1167,7 +1167,7 @@ const OrganizationEmployees = ({
                   placeholder="Select Department"
                   value={recordsDepartmentFilter}
                   onSelect={setRecordsDepartmentFilter}
-                  className="min-w-[150px]"
+                  className="min-w-[10.7143rem]"
                   size="small"
                 >
                   <Select.Option value="all">All Departments</Select.Option>
@@ -1338,7 +1338,7 @@ const OrganizationEmployees = ({
               />
             </div>
             <div className="flex items-center justify-start md:justify-end">
-              <div className="min-w-[240px]">
+              <div className="min-w-[17.1429rem]">
                 <Select
                   value={filterStatus}
                   onChange={setFilterStatus}
@@ -1412,7 +1412,7 @@ const OrganizationEmployees = ({
                           <button
                             type="button"
                             onClick={() => handleToggleStatus(employee)}
-                            className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 ${
+                            className={`shrink-0 px-2.5 py-0.5 rounded-full text-[0.7857rem] font-semibold inline-flex items-center gap-1 ${
                               employee.is_active ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
                             }`}
                           >
@@ -1627,7 +1627,7 @@ const OrganizationEmployees = ({
               form.resetFields();
             }}
             footer={null}
-            width={980}
+            width={735}
           >
             <Form
               form={form}
@@ -1638,7 +1638,7 @@ const OrganizationEmployees = ({
             >
               <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
                 <div className="rounded-xl border border-ink-200 p-5">
-                  <h3 className="text-[15px] font-semibold text-fg mb-4">Employee details</h3>
+                  <h3 className="text-[1.0714rem] font-semibold text-fg mb-4">Employee details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Form.Item
                       name="full_name"
@@ -1753,7 +1753,7 @@ const OrganizationEmployees = ({
                 </div>
 
                 <div className="rounded-xl border border-ink-200 p-5 h-fit">
-                  <h3 className="text-[15px] font-semibold text-fg mb-1">Photo</h3>
+                  <h3 className="text-[1.0714rem] font-semibold text-fg mb-1">Photo</h3>
                   <p className="text-xs text-ink-500 mb-4">Use a clear photo of the person looking straight at the camera. The cameras use it to recognise them for attendance.</p>
 
                   <div className="space-y-4">
@@ -1866,7 +1866,7 @@ const OrganizationEmployees = ({
                               {ANGLE_STEPS.filter((s) => faceAngles[s.key]).map((s) => (
                                 <figure key={s.key} className="text-center">
                                   <img src={toDataUrl(faceAngles[s.key].image)} alt={s.title} className="mx-auto h-16 aspect-[7/9] rounded object-cover" />
-                                  <figcaption className="mt-1 text-[11px] text-ink-500">{s.title}</figcaption>
+                                  <figcaption className="mt-1 text-[0.7857rem] text-ink-500">{s.title}</figcaption>
                                 </figure>
                               ))}
                             </div>

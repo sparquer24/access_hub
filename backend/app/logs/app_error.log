@@ -16514,3 +16514,1958 @@ Traceback (most recent call last):
   File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
     cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
 sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:46,375] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:50,386] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:52,388] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:54,389] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:56,390] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:12:58,442] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:00,507] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:14,342] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:16,345] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:18,364] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:20,365] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:22,366] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:24,367] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:26,381] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:28,434] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:30,483] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:34,523] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:36,608] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:38,661] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:40,884] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:43,001] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:45,044] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:47,091] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:49,094] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:51,096] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:55,105] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:57,107] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:13:59,131] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:01,200] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:03,555] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:05,709] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:07,765] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:09,798] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:11,865] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:13,897] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:32,698] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:14:58,337] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:15:00,339] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:22,910] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000001E2DC77C310> returned NULL without setting an exception
+[2026-12-08 10:23:24,914] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:28,969] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:33,000] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:35,001] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:39,007] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:23:41,008] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:13,911] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:15,913] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:20,037] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:22,090] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:24,233] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:26,644] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:28,759] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:38,886] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:40,888] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:44,961] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:47,013] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:49,014] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:51,015] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:53,016] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:55,018] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:57,019] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:27:59,020] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:28:01,029] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:11,857] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:13,879] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:15,881] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:17,885] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:19,886] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:21,894] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:23,896] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:27,921] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:29,926] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:31,927] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:33,928] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:35,929] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:37,935] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:39,937] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:41,951] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:43,984] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:45,984] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:47,987] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:49,987] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:32:51,989] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:37:57,606] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000001F4E1610040> returned NULL without setting an exception
+[2026-12-08 10:37:59,608] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:03,812] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:05,814] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:07,842] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:09,844] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:11,847] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:13,886] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:20,177] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:22,181] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:24,184] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:26,343] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:28,344] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:30,348] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:32,386] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:36,475] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:38,477] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:40,479] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:42,480] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:44,521] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:46,606] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:48,633] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:50,680] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:52,730] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:54,815] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:56,831] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:38:58,833] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:00,834] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:02,836] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:04,840] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:06,841] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:08,844] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:10,848] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:12,849] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:14,851] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:16,853] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:18,878] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:20,880] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:39:22,888] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:47:35,560] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:47:37,562] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:47:41,817] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 10:47:43,844] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:12,241] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:14,245] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:16,604] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:18,662] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:20,663] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:22,668] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:24,674] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:26,677] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:28,682] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:30,684] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:57,109] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:04:59,114] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:01,467] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:03,530] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:05,532] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:07,534] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:13,680] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:05:15,712] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:17,591] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:19,595] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:21,598] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:23,606] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:25,640] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:27,655] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:29,693] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:31,723] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:33,734] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:36,086] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:38,117] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:40,181] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:08:42,183] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:06,626] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:08,658] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:10,721] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:13,136] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:15,172] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:17,183] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:19,216] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:21,220] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:23,224] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:29,318] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:31,351] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:33,389] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:35,459] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:37,612] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:39,631] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:41,640] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:43,642] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:45,645] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:47,649] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:49,650] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:51,676] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:55,812] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:09:58,203] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:02,380] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:06,434] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:08,437] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:10,439] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:12,442] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:14,475] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:16,708] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:18,724] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:20,753] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:22,816] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:24,859] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:26,882] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:28,898] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:30,902] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:32,923] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:34,928] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:36,968] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:39,016] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:41,019] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:43,021] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:45,068] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:47,116] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:49,118] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:51,119] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:53,136] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:55,184] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:57,186] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:10:59,209] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:01,211] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:03,212] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:05,250] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:07,305] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:09,306] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:11,308] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:13,310] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:15,326] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:17,356] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:19,358] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:21,360] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:23,361] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:25,363] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:27,364] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:29,366] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:11:59,804] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:12:05,889] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:22:49,772] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:02,458] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:04,462] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:06,475] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:08,481] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:10,677] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:12,718] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:14,747] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:18,822] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:20,844] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:23,067] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:25,070] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:27,078] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:31,184] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:33,188] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:35,189] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:37,205] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:39,268] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:41,270] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:43,472] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:24:45,575] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:47,079] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:49,103] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:51,151] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:53,169] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:55,170] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:25:59,258] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:01,305] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:03,334] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:05,383] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:07,386] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:09,488] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:11,490] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:13,497] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:15,501] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:17,505] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:19,544] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:25,706] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:27,708] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:26:49,524] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:27:44,730] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "c:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:03,168] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:05,170] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:09,218] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:11,250] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:15,346] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:17,421] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:19,458] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:21,494] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:23,559] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:25,632] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:27,672] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:29,769] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:31,800] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:35,869] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:39,959] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:44,071] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:28:46,074] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:13,335] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:15,375] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:19,432] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:21,442] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:23,492] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:25,585] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:27,603] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:29,611] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:31,617] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:33,663] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:35,716] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:37,796] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:39,814] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:41,819] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:43,833] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:45,836] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:47,911] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:50,000] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:52,400] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:54,455] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:56,496] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:30:58,536] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:31:00,568] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:42,925] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+SystemError: <sqlite3.Connection object at 0x000002474BB4AF20> returned NULL without setting an exception
+[2026-12-08 11:33:44,930] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:46,937] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:48,994] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:51,091] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:53,154] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:55,234] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:57,298] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:33:59,329] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:01,386] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:05,423] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:07,796] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:09,845] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:11,941] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:13,994] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:16,068] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:18,152] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:20,248] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:22,310] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:24,312] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:26,336] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:28,758] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:30,788] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:32,836] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:34,841] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:38,909] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:41,004] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:43,007] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:45,054] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:47,116] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:49,155] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:51,205] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:53,210] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:55,239] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:34:59,344] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:01,384] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:03,431] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:05,435] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:07,639] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:09,683] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:15,815] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:17,819] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:19,842] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:21,871] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:23,891] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:25,932] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:27,946] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:29,975] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:32,261] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:34,273] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:36,280] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:38,308] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:42,345] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:44,346] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:46,350] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:48,354] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:50,371] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:52,373] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:54,376] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:56,377] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:35:58,378] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:00,407] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:02,460] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:04,462] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:06,464] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:08,466] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:10,468] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:12,482] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 11:36:14,550] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "C:\Users\durga\Desktop\office\access_hub_full_software\access_hub\backend\app\events\db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:03,786] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:05,796] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:09,849] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:11,869] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:13,922] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:15,971] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:00:17,982] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:23,115] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:25,123] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:27,167] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:29,217] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:31,267] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:33,279] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:35,290] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:37,341] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error
+[2026-12-08 07:06:39,351] ERROR in db_realtime: Realtime DB listener failed, retrying in 2 seconds
+Traceback (most recent call last):
+  File "/src/app/events/db_realtime.py", line 309, in _listen_forever
+    cursor.execute(f"LISTEN {ALERTS_CHANNEL};")
+sqlite3.OperationalError: near "LISTEN": syntax error

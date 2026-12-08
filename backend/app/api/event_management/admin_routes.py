@@ -12,11 +12,15 @@ from flask import Blueprint, jsonify, make_response, request
 from flask_jwt_extended import jwt_required
 
 from ...middlewares.rbac_middleware import require_permission
+from ...models.event import ACTIVE_STATUSES, CONFIRMED, PENDING, EventRegistration
+from ...services import event_branding_service as branding_svc
 from ...services import event_checkin_service as checkin_svc
 from ...services import event_registration_service as reg_svc
 from ...services import event_service as svc
+from ...services.event_pass import render_passes, sample_pass_view, views_for_registrations
 from ...utils.event_helpers import slugify
 from ...utils.exceptions import APIException
+from .pass_files import MAX_PASSES_PER_FILE, flag, pass_format, pdf_name, pdf_response
 from ...utils.helpers import assert_org_access, get_current_user
 
 bp = Blueprint('event_management', __name__)
@@ -221,6 +225,76 @@ def registration_action(organization_id, event_id, registration_id, action):
     if token:
         data['pass_token'] = token
     return _ok(data)
+
+
+# --- Pass branding and PDFs ---------------------------------------------------
+
+@bp.route('/<organization_id>/event-branding', methods=['GET'])
+@jwt_required()
+@require_permission('events:manage')
+def get_event_branding(organization_id):
+    assert_org_access(organization_id)
+    return _ok(branding_svc.branding_to_dict(organization_id, include_logo=False))
+
+
+@bp.route('/<organization_id>/event-branding', methods=['PUT'])
+@jwt_required()
+@require_permission('events:manage')
+def update_event_branding(organization_id):
+    assert_org_access(organization_id)
+    branding = branding_svc.update_branding(organization_id, _body())
+    return _ok(branding_svc.branding_to_dict(organization_id, branding), message='Pass branding saved')
+
+
+@bp.route('/<organization_id>/events/<event_id>/registrations/<registration_id>/pass.pdf', methods=['GET'])
+@jwt_required()
+@require_permission('events:manage')
+def registration_pass_pdf(organization_id, event_id, registration_id):
+    """?format=a4|ticket, ?inline=1, ?per_attendee=1 (one personal pass per person)."""
+    event = _event(organization_id, event_id)
+    registration = reg_svc.get_registration(event, registration_id)
+    fmt = pass_format()
+    data = render_passes(views_for_registrations([registration], per_attendee=flag('per_attendee')), fmt=fmt)
+    return pdf_response(data, pdf_name(f'pass-{registration.registration_number}', fmt))
+
+
+@bp.route('/<organization_id>/events/<event_id>/passes.pdf', methods=['GET'])
+@jwt_required()
+@require_permission('events:manage')
+def event_passes_pdf(organization_id, event_id):
+    """Every pass of an event in one PDF, for printing at the desk.
+    ?status=CONFIRMED (default) | PENDING | ACTIVE, ?type_id=, ?per_attendee=1, ?format=."""
+    event = _event(organization_id, event_id)
+    status = (request.args.get('status') or CONFIRMED).upper()
+    statuses = {'CONFIRMED': (CONFIRMED,), 'PENDING': (PENDING,), 'ACTIVE': ACTIVE_STATUSES}.get(status, (CONFIRMED,))
+    query = EventRegistration.query.filter(EventRegistration.event_id == event.id,
+                                           EventRegistration.status.in_(statuses))
+    if request.args.get('type_id'):
+        query = query.filter(EventRegistration.registration_type_id == request.args['type_id'])
+    registrations = query.order_by(EventRegistration.created_at.asc()).all()
+    if not registrations:
+        raise APIException('There are no passes to print for this selection yet.', 404)
+    per_attendee = flag('per_attendee')
+    count = sum((r.participant_count if per_attendee and r.participant_count > 1 else 1) for r in registrations)
+    if count > MAX_PASSES_PER_FILE:
+        raise APIException(f'That is {count} passes; one file holds up to {MAX_PASSES_PER_FILE}. '
+                           'Filter by registration type to split them.', 400)
+    fmt = pass_format()
+    data = render_passes(views_for_registrations(registrations, per_attendee=per_attendee), fmt=fmt,
+                         title=f'Event passes · {event.title}')
+    return pdf_response(data, pdf_name(f'{slugify(event.title, 50)}-passes', fmt))
+
+
+@bp.route('/<organization_id>/events/<event_id>/pass-preview.pdf', methods=['GET'])
+@jwt_required()
+@require_permission('events:manage')
+def event_pass_preview(organization_id, event_id):
+    """A sample pass with this event's design: ?category=GENERAL|VIP|SPEAKER|STAFF|GROUP, ?group=1."""
+    event = _event(organization_id, event_id)
+    fmt = pass_format()
+    view = sample_pass_view(event, category=request.args.get('category'), group=flag('group'))
+    data = render_passes([view], fmt=fmt, title=f'Sample pass · {event.title}')
+    return pdf_response(data, pdf_name(f'{slugify(event.title, 50)}-sample-pass', fmt))
 
 
 # --- Reports -----------------------------------------------------------------

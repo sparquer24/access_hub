@@ -29,6 +29,6 @@ export const chartTooltipStyle = {
   border: `1px solid ${CHART_COLORS.grid}`,
   boxShadow: '0 12px 32px -12px rgba(25, 25, 112, 0.25)',
   padding: '8px 12px',
-  fontSize: 12,
+  fontSize: 9,
   color: CHART_COLORS.navy,
 };

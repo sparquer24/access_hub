@@ -20,7 +20,7 @@ from ...schemas.organization import (
     OrganizationListSchema
 )
 from ...services.organization_service import OrganizationService
-from ...middlewares.rbac_middleware import require_permission
+from ...middlewares.rbac_middleware import require_permission, require_role
 from ...utils.org_time import org_today
 
 bp = Blueprint('organizations_api', __name__, url_prefix='/api/v2/organizations')
@@ -73,6 +73,16 @@ def create_organization():
             working_hours:
               type: object
               example: {"start": "09:00", "end": "18:00", "days": [1,2,3,4,5]}
+            admin:
+              type: object
+              description: >
+                The organization's first admin login, saved together with the
+                organization (nothing is saved if either fails). Leave out
+                password to get a temporary one back once, in admin_account.
+              properties:
+                username: {type: string, example: "acme.admin"}
+                email: {type: string, example: "admin@acme.com"}
+                password: {type: string, description: "8+ characters"}
     responses:
       201:
         description: Organization created successfully
@@ -87,13 +97,34 @@ def create_organization():
       409:
         description: Organization with this code/name already exists
     """
+    from ...extensions import db
+
     data = request.validated_data
-    organization = OrganizationService.create_organization(data)
-    
-    schema = OrganizationSchema()
+    admin = data.pop('admin', None)
+
+    if not admin:
+        organization = OrganizationService.create_organization(data)
+        return success_response(
+            data=OrganizationSchema().dump(organization),
+            message='Organization created successfully',
+            status_code=201
+        )
+
+    # Organization and its admin login in one transaction: both or neither
+    try:
+        organization = OrganizationService.create_organization(data, commit=False)
+        user, temporary_password, action, before = _save_admin_login(organization.id, {**admin, 'id': None})
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    _audit_admin_change(organization.id, user, action, before, admin, temporary_password)
+    result = OrganizationSchema().dump(organization)
+    result['admin_account'] = _admin_summary(user, temporary_password)
     return success_response(
-        data=schema.dump(organization),
-        message='Organization created successfully',
+        data=result,
+        message='Organization and admin login created',
         status_code=201
     )
 
@@ -246,6 +277,19 @@ def update_organization(org_id):
               type: object
             is_active:
               type: boolean
+            admin:
+              type: object
+              description: >
+                Admin login, saved together with the organization (nothing is
+                saved if either fails). With id, changes that admin; without id,
+                adds a new admin. A generated temporary password comes back once
+                in admin_account.
+              properties:
+                id: {type: string, description: "An org_admin account of this organization"}
+                username: {type: string}
+                email: {type: string}
+                password: {type: string, description: "8+ characters"}
+                generate_password: {type: boolean}
     responses:
       200:
         description: Organization updated successfully
@@ -258,14 +302,32 @@ def update_organization(org_id):
       403:
         $ref: '#/responses/ForbiddenError'
     """
+    from ...extensions import db
+
     data = request.validated_data
-    organization = OrganizationService.update_organization(org_id, data)
-    
-    schema = OrganizationSchema()
-    return success_response(
-        data=schema.dump(organization),
-        message='Organization updated successfully'
-    )
+    admin = data.pop('admin', None)
+
+    if not admin:
+        organization = OrganizationService.update_organization(org_id, data)
+        return success_response(
+            data=OrganizationSchema().dump(organization),
+            message='Organization updated successfully'
+        )
+
+    from ...utils.helpers import assert_org_access
+    assert_org_access(org_id)
+    try:
+        organization = OrganizationService.update_organization(org_id, data, commit=False)
+        user, temporary_password, action, before = _save_admin_login(org_id, admin)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    _audit_admin_change(org_id, user, action, before, admin, temporary_password)
+    result = OrganizationSchema().dump(organization)
+    result['admin_account'] = _admin_summary(user, temporary_password)
+    return success_response(data=result, message='Organization updated successfully')
 
 
 @bp.route('/<string:org_id>', methods=['DELETE'])
@@ -1131,3 +1193,200 @@ def get_onsite_roster(org_id):
         return error_response(str(e), 404)
     except Exception as e:
         return error_response(str(e), 500)
+
+
+# --- Sign-in accounts ---------------------------------------------------------
+# Every login of an organization, with or without an employee record. This is
+# where a super admin creates a new organization's first admin login, and where
+# admins set usernames, passwords, roles and block or restore sign-in.
+# Org admins may manage their own organization only (assert_org_access).
+
+def _account_org(org_id):
+    from ...utils.helpers import assert_org_access
+    assert_org_access(org_id)
+    return OrganizationService.get_organization(org_id)
+
+
+def _audit_account(action, org_id, user_id, old_values, new_values):
+    """Record who changed which login. Never fails the request: the change is already saved."""
+    import logging
+    from ...extensions import db
+    from ...models import AuditLog
+    caller = get_current_user() or {}
+    try:
+        db.session.add(AuditLog(
+            user_id=caller.get('id'), organization_id=org_id, action=action,
+            entity_type='User', entity_id=user_id,
+            old_values=old_values, new_values=new_values,
+            ip_address=request.remote_addr,
+            user_agent=request.user_agent.string if request.user_agent else None,
+        ))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        logging.getLogger(__name__).exception('Could not write audit entry for account %s', user_id)
+
+
+@bp.route('/<string:org_id>/accounts', methods=['GET'])
+@jwt_required()
+@require_role('super_admin', 'org_admin')
+def list_organization_accounts(org_id):
+    """
+    List the organization's sign-in accounts
+    ---
+    tags:
+      - Organizations
+    security:
+      - Bearer: []
+    responses:
+      200:
+        description: Accounts (no passwords), admins first
+    """
+    from ...services.account_service import AccountService, account_summary
+    _account_org(org_id)
+    users = AccountService.list_accounts(org_id)
+    return success_response(data={'items': [account_summary(u) for u in users]})
+
+
+@bp.route('/<string:org_id>/accounts', methods=['POST'])
+@jwt_required()
+@require_role('super_admin', 'org_admin')
+def create_organization_account(org_id):
+    """
+    Create a sign-in account in the organization
+    ---
+    tags:
+      - Organizations
+    security:
+      - Bearer: []
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required: [username, email, role]
+          properties:
+            username: {type: string}
+            email: {type: string}
+            role: {type: string, enum: [org_admin, manager, team_lead, security, employee]}
+            password: {type: string, description: "8+ characters; leave out to generate a temporary one"}
+            login_enabled: {type: boolean, default: true}
+    responses:
+      201:
+        description: Account created; temporary_password is included once when generated
+    """
+    from ...services.account_service import AccountService, account_summary
+    _account_org(org_id)
+    data = request.get_json(silent=True) or {}
+    user, temporary_password = AccountService.create_account(org_id, data)
+    _audit_account('create', org_id, user.id, None, {
+        'username': user.username, 'email': user.email,
+        'role': user.role.name if user.role else None,
+        'login_enabled': bool(user.is_active),
+    })
+    return success_response(
+        data=account_summary(user, temporary_password),
+        message='Sign-in account created',
+        status_code=201,
+    )
+
+
+@bp.route('/<string:org_id>/accounts/<string:user_id>', methods=['PUT'])
+@jwt_required()
+@require_role('super_admin', 'org_admin')
+def update_organization_account(org_id, user_id):
+    """
+    Change a sign-in account: username, email, role, password, enabled
+    ---
+    tags:
+      - Organizations
+    security:
+      - Bearer: []
+    parameters:
+      - in: body
+        name: body
+        schema:
+          type: object
+          properties:
+            username: {type: string}
+            email: {type: string}
+            role: {type: string, enum: [org_admin, manager, team_lead, security, employee]}
+            password: {type: string, description: "8+ characters"}
+            generate_password: {type: boolean, description: "Return a new temporary password once"}
+            login_enabled: {type: boolean}
+    responses:
+      200:
+        description: Account updated; temporary_password is included only when generated
+    """
+    from ...services.account_service import AccountService, account_summary
+    _account_org(org_id)
+    user = AccountService.get_account(org_id, user_id)
+    before = account_summary(user)
+    data = request.get_json(silent=True) or {}
+    caller = get_current_user() or {}
+    temporary_password = AccountService.update_account(user, data, acting_user_id=caller.get('id'))
+    after = account_summary(user)
+    changed = {k: after[k] for k in ('username', 'email', 'role', 'login_enabled') if before[k] != after[k]}
+    if temporary_password or data.get('password'):
+        changed['password'] = 'reset'
+    if changed:
+        _audit_account('update', org_id, user.id, {k: before[k] for k in changed if k in before}, changed)
+    return success_response(
+        data=account_summary(user, temporary_password),
+        message='Sign-in account updated',
+    )
+
+
+
+# --- Admin login saved with the organization form (create and edit) -------------
+
+def _save_admin_login(org_id, admin):
+    """
+    Add or change the organization's admin login without committing; the caller
+    commits it together with the organization. With admin['id'], change that
+    org_admin's username, email or password; without, add a new org_admin.
+    Errors name the form field at fault (admin_username, admin_email, ...).
+    Returns (user, temporary_password, action, values_before).
+    """
+    from ...services.account_service import AccountService, account_summary
+    from ...utils.exceptions import APIException, ValidationError
+
+    try:
+        if admin.get('id'):
+            user = AccountService.get_account(org_id, admin['id'])
+            if not user.role or user.role.name.lower() != 'org_admin':
+                raise ValidationError('That account is not an admin of this organization', payload={'field': 'id'})
+            before = account_summary(user)
+            changes = {k: admin[k] for k in ('username', 'email', 'password', 'generate_password') if admin.get(k)}
+            caller = get_current_user() or {}
+            temporary_password = AccountService.update_account(
+                user, changes, acting_user_id=caller.get('id'), commit=False)
+            return user, temporary_password, 'update', before
+        user, temporary_password = AccountService.create_account(
+            org_id,
+            {'username': admin.get('username'), 'email': admin.get('email'), 'password': admin.get('password'),
+             'role': 'org_admin', 'login_enabled': True},
+            commit=False)
+        return user, temporary_password, 'create', None
+    except APIException as e:
+        field = (e.payload or {}).get('field')
+        raise APIException(e.message, e.status_code,
+                           {'errors': {f'admin_{field}': e.message}} if field else None)
+
+
+def _admin_summary(user, temporary_password):
+    from ...services.account_service import account_summary
+    return account_summary(user, temporary_password)
+
+
+def _audit_admin_change(org_id, user, action, before, admin, temporary_password):
+    after = {'username': user.username, 'email': user.email, 'role': 'org_admin', 'login_enabled': bool(user.is_active)}
+    if action == 'create':
+        _audit_account('create', org_id, user.id, None, after)
+        return
+    changed = {k: after[k] for k in ('username', 'email') if before.get(k) != after[k]}
+    if temporary_password or admin.get('password'):
+        changed['password'] = 'reset'
+    if changed:
+        _audit_account('update', org_id, user.id, {k: before[k] for k in changed if k in before}, changed)

@@ -3,7 +3,7 @@ import { VideoOff, Loader2, Ban } from 'lucide-react';
 import { camerasService } from '../../../services/organizationsService';
 
 const SIZES = {
-  sm: 'w-32 h-[72px]',
+  sm: 'w-32 h-[5.1429rem]',
   lg: 'w-full aspect-video',
 };
 
@@ -86,7 +86,7 @@ const CameraPreview = ({ cameraId, previewTs, connection, size = 'sm', onClick }
             draggable={false}
           />
           {!live && (
-            <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[0.7143rem] font-semibold text-white">
               Last frame
             </span>
           )}
@@ -94,7 +94,7 @@ const CameraPreview = ({ cameraId, previewTs, connection, size = 'sm', onClick }
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-ink-300">
           <Icon className={`h-4 w-4 ${placeholder.spin ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <span className="text-[10px] font-medium">{placeholder.text}</span>
+          <span className="text-[0.7143rem] font-medium">{placeholder.text}</span>
         </div>
       )}
     </div>

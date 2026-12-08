@@ -25,7 +25,7 @@ const OrganizationEvents = ({ organization, orgId, segments = [], go }) => {
 
   let content;
   if (!first) {
-    content = <EventList orgId={orgId} onOpen={(id) => go(id)} onNew={() => go('new')} onCheckIn={(id) => go(`${id}/check-in`)} />;
+    content = <EventList orgId={orgId} organizationName={organization?.name} onOpen={(id) => go(id)} onNew={() => go('new')} onCheckIn={(id) => go(`${id}/check-in`)} />;
   } else if (first === 'new') {
     content = <EventEditor orgId={orgId} organization={organization} onSaved={(e) => go(e.id, { replace: true })} onCancel={() => go('')} />;
   } else if (second === 'edit') {

@@ -362,7 +362,7 @@ const OrganizationLPR = ({
                 id: "logs",
                 label: (
                   <>
-                    <span className="mr-1.5 text-base"><Menu size={18} /></span>
+                    <span className="mr-1.5 text-base"><Menu size={13.5} /></span>
                     Vehicle Log
                   </>
                 ),
@@ -371,7 +371,7 @@ const OrganizationLPR = ({
                 id: "overview",
                 label: (
                   <>
-                    <span className="mr-1.5 text-base"><LayoutDashboard size={18} /></span>
+                    <span className="mr-1.5 text-base"><LayoutDashboard size={13.5} /></span>
                     Summary
                   </>
                 ),
@@ -380,7 +380,7 @@ const OrganizationLPR = ({
                 id: "manualEntry",
                 label: (
                   <>
-                    <span className="mr-1.5 text-base"><PencilLine size={18} /></span>
+                    <span className="mr-1.5 text-base"><PencilLine size={13.5} /></span>
                     Add Vehicle by Hand
                   </>
                 ),
@@ -429,9 +429,9 @@ const OrganizationLPR = ({
           {/* LPR Overview Charts */}
           <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 px-2 md:px-0">
             {/* Bar Chart for Entries, Alerts, VIPs */}
-            <div className="bg-white rounded-xl border border-ink-100 shadow p-4 min-h-[320px] flex flex-col justify-between w-full">
+            <div className="bg-white rounded-xl border border-ink-100 shadow p-4 min-h-[22.8571rem] flex flex-col justify-between w-full">
               <h3 className="text-base font-bold mb-2 text-ink-700">LPR Activity Summary</h3>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height={188}>
                 <BarChart
                   data={[{
                     name: 'Today',
@@ -444,7 +444,7 @@ const OrganizationLPR = ({
                   <XAxis dataKey="name" />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Legend />
+                  <Legend iconSize={10.5} />
                   <Bar dataKey="Entries" fill="#0ea5e9" />
                   <Bar dataKey="Alerts" fill="#ef4444" />
                   <Bar dataKey="VIPs" fill="#22c55e" />
@@ -453,9 +453,9 @@ const OrganizationLPR = ({
             </div>
 
             {/* Pie Chart for Camera Status (if stats.active_cameras is like "3/5") */}
-            <div className="bg-white rounded-xl border border-ink-100 shadow p-4 min-h-[320px] flex flex-col justify-between w-full">
+            <div className="bg-white rounded-xl border border-ink-100 shadow p-4 min-h-[22.8571rem] flex flex-col justify-between w-full">
               <h3 className="text-base font-bold mb-2 text-ink-700">Camera Status</h3>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height={188}>
                 <PieChart>
                   {(() => {
                     let active = 0, total = 0;
@@ -474,7 +474,7 @@ const OrganizationLPR = ({
                         nameKey="name"
                         cx="50%"
                         cy="50%"
-                        outerRadius={70}
+                        outerRadius={53}
                         label
                       >
                         {data.map((entry, idx) => (
@@ -484,7 +484,7 @@ const OrganizationLPR = ({
                     );
                   })()}
                   <Tooltip />
-                  <Legend />
+                  <Legend iconSize={10.5} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -504,7 +504,7 @@ const OrganizationLPR = ({
                       onClick={() =>
                         showInfo("Opening Entry Boom Barrier...")
                       }
-                      className="text-[11px] bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-200 font-bold uppercase transition-colors"
+                      className="text-[0.7857rem] bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-200 font-bold uppercase transition-colors"
                     >
                       Open Entry Gate
                     </button>
@@ -512,7 +512,7 @@ const OrganizationLPR = ({
                       onClick={() =>
                         showInfo("Opening Exit Boom Barrier...")
                       }
-                      className="text-[11px] bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-200 font-bold uppercase transition-colors"
+                      className="text-[0.7857rem] bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-200 font-bold uppercase transition-colors"
                     >
                       Open Exit Gate
                     </button>
@@ -672,7 +672,7 @@ const OrganizationLPR = ({
                               {Math.floor(row.duration_minutes / 60)}h{" "}
                               {row.duration_minutes % 60}m
                               {row.is_overstay && (
-                                <span className="block text-[11px] uppercase text-red-500">
+                                <span className="block text-[0.7857rem] uppercase text-red-500">
                                   Overstay
                                 </span>
                               )}
@@ -1276,28 +1276,28 @@ const OrganizationLPR = ({
               </div>
 
               <div className="bg-ink-100 rounded-lg p-3 text-center">
-                <p className="text-[11px] text-ink-500 uppercase font-bold mb-1">
+                <p className="text-[0.7857rem] text-ink-500 uppercase font-bold mb-1">
                   Security Status
                 </p>
                 <div className="flex justify-center gap-2">
                   {printedPassEntry.checklist_status?.puc_valid && (
-                    <span className="bg-white border border-ink-200 px-1 rounded text-[11px]">
+                    <span className="bg-white border border-ink-200 px-1 rounded text-[0.7857rem]">
                       PUC
                     </span>
                   )}
                   {printedPassEntry.checklist_status?.insurance_valid && (
-                    <span className="bg-white border border-ink-200 px-1 rounded text-[11px]">
+                    <span className="bg-white border border-ink-200 px-1 rounded text-[0.7857rem]">
                       INS
                     </span>
                   )}
-                  <span className="bg-green-500 text-white px-2 rounded text-[11px] font-bold">
+                  <span className="bg-green-500 text-white px-2 rounded text-[0.7857rem] font-bold">
                     CLEARED
                   </span>
                 </div>
               </div>
 
               <div className="mt-6 text-center">
-                <p className="text-[11px] text-ink-500">
+                <p className="text-[0.7857rem] text-ink-500">
                   Please display on dashboard
                 </p>
               </div>

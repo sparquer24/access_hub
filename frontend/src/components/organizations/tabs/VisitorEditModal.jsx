@@ -32,9 +32,15 @@ const EMPTY_FORM = {
   to_date: '',
 };
 
+// The API sends dates either as ISO ("2026-11-13") or as an HTTP date
+// ("Fri, 13 Nov 2026 00:00:00 GMT"); <input type="date"> and the backend need YYYY-MM-DD.
 const toDateInput = (value) => {
   if (!value || typeof value !== 'string') return '';
-  return value.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '';
+  // HTTP dates are midnight GMT: read the UTC parts so the day does not shift
+  return parsed.toISOString().slice(0, 10);
 };
 
 /**
@@ -243,7 +249,7 @@ const VisitorEditModal = ({ open, organizationId, visitor, onClose, onSaved }) =
       onCancel={handleClose}
       afterClose={stopAllCameras}
       footer={null}
-      width={940}
+      width={705}
       destroyOnClose
       title={
         <div className="flex flex-wrap items-center gap-3 pr-6">
@@ -420,7 +426,7 @@ const VisitorEditModal = ({ open, organizationId, visitor, onClose, onSaved }) =
               <h4 className="text-sm font-bold text-ink-800">Visitor Photo &amp; Face Angles</h4>
 
               <div className="flex flex-wrap gap-2">
-                <label className="flex-1 min-w-[140px] cursor-pointer px-4 py-2.5 bg-white border border-ink-300 text-ink-800 rounded-lg hover:bg-ink-50 transition-all text-xs font-semibold flex items-center justify-center gap-2">
+                <label className="flex-1 min-w-[10rem] cursor-pointer px-4 py-2.5 bg-white border border-ink-300 text-ink-800 rounded-lg hover:bg-ink-50 transition-all text-xs font-semibold flex items-center justify-center gap-2">
                   <Upload className="w-4 h-4" />
                   Upload Photo
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
@@ -432,7 +438,7 @@ const VisitorEditModal = ({ open, organizationId, visitor, onClose, onSaved }) =
                       setShowAngleCapture(false);
                       setShowWebcam(true);
                     }}
-                    className="flex-1 min-w-[140px] px-4 py-2.5 bg-brand-600 text-white rounded-lg hover:brightness-95 transition-all text-xs font-semibold flex items-center justify-center gap-2"
+                    className="flex-1 min-w-[10rem] px-4 py-2.5 bg-brand-600 text-white rounded-lg hover:brightness-95 transition-all text-xs font-semibold flex items-center justify-center gap-2"
                   >
                     <Camera className="w-4 h-4" />
                     Take New Photo
@@ -523,7 +529,7 @@ const VisitorEditModal = ({ open, organizationId, visitor, onClose, onSaved }) =
                                 alt={s.title}
                                 className="mx-auto h-16 aspect-[7/9] rounded object-cover border border-ink-200"
                               />
-                              <figcaption className="mt-1 text-[11px] text-ink-500">{s.title}</figcaption>
+                              <figcaption className="mt-1 text-[0.7857rem] text-ink-500">{s.title}</figcaption>
                             </figure>
                           ))}
                         </div>

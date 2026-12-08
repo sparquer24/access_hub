@@ -58,17 +58,19 @@
 }
 
 /* Compact UI density: every Tailwind spacing/typography utility is rem-based,
-   so shrinking the root font-size scales the whole app uniformly. */
+   so shrinking the root font-size scales the whole app uniformly.
+   65.625% = 10.5px: the former 14px design as it looked at 75% browser zoom.
+   Ant Design sizes (App.js) and breakpoints (tailwind.config.js) follow the same 0.75x. */
 html {
-  font-size: 87.5%;
+  font-size: 65.625%;
 }
 
 /* Widen the shared container classes so pages fill wide viewports.
    Unlayered so it wins over the generated utility of the same name. */
-.max-w-7xl { max-width: 1600px; }
-.max-w-6xl { max-width: 1440px; }
-.max-w-5xl { max-width: 1280px; }
-.max-w-4xl { max-width: 1120px; }
+.max-w-7xl { max-width: 1200px; }
+.max-w-6xl { max-width: 1080px; }
+.max-w-5xl { max-width: 960px; }
+.max-w-4xl { max-width: 840px; }
 
 /* 2. Base ------------------------------------------------------------------ */
 @layer base {
@@ -110,7 +112,7 @@ html {
     accent-color: rgb(var(--ah-brand));
   }
 
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
     background: rgb(var(--ah-fg-subtle) / 0.28);
@@ -148,10 +150,10 @@ html {
     @apply flex items-center justify-between gap-3 px-5 py-4 border-b border-line;
   }
   .ah-section-title {
-    @apply flex items-center gap-2.5 text-[15px] font-semibold text-fg tracking-tight;
+    @apply flex items-center gap-2.5 text-[1.0714rem] font-semibold text-fg tracking-tight;
   }
   .ah-section-title > svg:first-child {
-    @apply w-[18px] h-[18px] shrink-0 text-brand-600;
+    @apply w-[1.2857rem] h-[1.2857rem] shrink-0 text-brand-600;
   }
 
   /* KPI tile label */
@@ -161,7 +163,7 @@ html {
 
   /* Read-only field: small caps label + lavender value box */
   .ah-field-label {
-    @apply flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1.5;
+    @apply flex items-center gap-1.5 text-[0.7857rem] font-semibold uppercase tracking-wider text-fg-subtle mb-1.5;
   }
   .ah-field {
     @apply px-3.5 py-2.5 rounded-xl bg-surface-muted border border-line text-sm text-fg;
@@ -172,7 +174,7 @@ html {
     @apply inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink-100 p-1 no-scrollbar;
   }
   .ah-segment {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-[13px] font-semibold transition-all duration-150;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-[0.9286rem] font-semibold transition-all duration-150;
   }
   .ah-segment-active {
     @apply bg-surface text-fg shadow-sm;
@@ -191,7 +193,7 @@ html {
 
   /* Eyebrow label above section headings */
   .ah-eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600;
+    @apply inline-flex items-center gap-2 text-[0.7857rem] font-semibold uppercase tracking-[0.14em] text-brand-600;
   }
 
   /* Buttons */
@@ -231,7 +233,7 @@ html {
 
   /* Form fields */
   .ah-label {
-    @apply block text-[13px] font-semibold text-fg mb-1.5;
+    @apply block text-[0.9286rem] font-semibold text-fg mb-1.5;
   }
   .ah-input {
     @apply w-full h-11 px-3.5 rounded-xl bg-surface text-fg text-sm border border-line-strong shadow-xs
@@ -405,7 +407,7 @@ html {
 
 /* 5. Ant Design (light refinements; tokens live in App.js) ----------------- */
 .ant-table-wrapper .ant-table-thead > tr > th {
-  font-size: 12px;
+  font-size: 0.8571rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -421,10 +423,10 @@ html {
   background: rgb(var(--ah-surface-muted)) !important;
   color: rgb(var(--ah-fg-muted)) !important;
   border-bottom: 1px solid rgb(var(--ah-line)) !important;
-  padding: 12px 16px !important;
+  padding: 0.8571rem 1.1429rem !important;
 }
 .attendance-logs-table .ant-table-tbody > tr > td {
-  padding: 12px 16px !important;
+  padding: 0.8571rem 1.1429rem !important;
   border-bottom: 1px solid rgb(var(--ah-line)) !important;
   background: transparent;
 }
@@ -432,18 +434,18 @@ html {
 .attendance-logs-table .ant-table-tbody > tr:last-child > td { border-bottom: none !important; }
 .attendance-logs-table .ant-pagination {
   margin: 0 !important;
-  padding: 12px 16px !important;
+  padding: 0.8571rem 1.1429rem !important;
   border-top: 1px solid rgb(var(--ah-line));
   background: rgb(var(--ah-surface));
 }
 
 .camera-filter-ant-select .ant-select-selector {
-  height: 40px !important;
+  height: 2.8571rem !important;
   border-radius: var(--ah-radius-md) !important;
   border-color: rgb(var(--ah-line-strong)) !important;
   background-color: rgb(var(--ah-surface)) !important;
   box-shadow: theme('boxShadow.xs') !important;
-  padding-left: 32px !important;
+  padding-left: 2.2857rem !important;
   transition: all 0.2s ease-out !important;
 }
 .camera-filter-ant-select.ant-select:not(.ant-select-disabled):hover .ant-select-selector {
@@ -457,12 +459,12 @@ html {
   color: rgb(var(--ah-fg)) !important;
   font-weight: 600 !important;
   font-size: 0.875rem !important;
-  line-height: 38px !important;
+  line-height: 2.7143rem !important;
 }
 .camera-filter-ant-dropdown {
   border: 1px solid rgb(var(--ah-line)) !important;
   border-radius: var(--ah-radius-md) !important;
-  padding: 6px !important;
+  padding: 0.4286rem !important;
   box-shadow: theme('boxShadow.lg') !important;
 }
 .camera-filter-ant-dropdown .ant-select-item {
@@ -482,7 +484,7 @@ html {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
-.ah-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.ah-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .ah-scroll::-webkit-scrollbar-track { background: transparent; }
 .ah-scroll::-webkit-scrollbar-thumb {
   background-color: rgb(var(--ah-line-strong));
@@ -494,7 +496,7 @@ html {
 
 /* Sticky table headings (see useStickyTableHead): they pin just under the page's sub header */
 .ah-scroll { --ah-sticky-top: 3.4rem; }
-@media (min-width: 1024px) { .ah-scroll { --ah-sticky-top: 4.6rem; } }
+@media (min-width: 768px) { .ah-scroll { --ah-sticky-top: 4.6rem; } }
 .ah-sticky-head { overflow: visible; }
 .ah-sticky-head thead { position: static !important; }
 /* position needs !important: Ant Design's `.ant-table-wrapper .ant-table-thead > tr > th`
@@ -636,26 +638,26 @@ html {
 }
 
 /* Mobile-friendly Ant Design Modals, Drawers, Tables & DatePickers */
-@media (max-width: 639px) {
+@media (max-width: 479px) {
   .ant-modal {
-    max-width: calc(100vw - 16px) !important;
-    margin: 8px auto !important;
+    max-width: calc(100vw - 1.1429rem) !important;
+    margin: 0.5714rem auto !important;
   }
   .ant-modal .ant-modal-content {
-    padding: 16px !important;
+    padding: 1.1429rem !important;
   }
   .ant-drawer .ant-drawer-content-wrapper {
     max-width: 100vw !important;
   }
   .ant-drawer .ant-drawer-header,
   .ant-drawer .ant-drawer-body {
-    padding: 16px !important;
+    padding: 1.1429rem !important;
   }
   .ant-table-wrapper {
     max-width: 100%;
     overflow-x: auto;
   }
   .ant-picker-dropdown {
-    max-width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 1.1429rem) !important;
   }
 }

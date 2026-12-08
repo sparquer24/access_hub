@@ -65,7 +65,8 @@ const EventPass = () => {
               {pass.status === 'CANCELLED' && 'This registration has been cancelled.'}
             </p>
           </div>
-          <PassCard pass={pass} link={window.location.href} />
+          <PassCard pass={pass} link={window.location.href}
+            pdf={(format, o = {}) => publicEventsService.passPdf(token, { format, per_attendee: o.perAttendee ? 1 : undefined })} />
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {pass.event?.slug && (
               <Link to={`/e/${pass.event.slug}`} className="text-sm font-semibold text-brand-700 hover:underline">About this event</Link>

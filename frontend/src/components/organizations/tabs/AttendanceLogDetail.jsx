@@ -104,7 +104,7 @@ const AttendanceLogDetail = ({ record, open, onClose, onDeleted }) => {
         <Modal
             open={open}
             onCancel={onClose}
-            width={760}
+            width={570}
             title={
                 <div className="pr-8">
                     <div className="font-display text-lg font-bold text-fg">{employee.full_name || 'Attendance log'}</div>
@@ -155,7 +155,7 @@ const AttendanceLogDetail = ({ record, open, onClose, onDeleted }) => {
                                     <li key={e.id} className="flex items-center gap-3 px-3 py-2">
                                         <div className="w-12 h-12 rounded-lg overflow-hidden bg-ink-50 shrink-0 flex items-center justify-center">
                                             {e.image ? (
-                                                <Image src={e.image} alt="Capture" width={48} height={48} style={{ objectFit: 'cover' }} />
+                                                <Image src={e.image} alt="Capture" width={36} height={36} style={{ objectFit: 'cover' }} />
                                             ) : (
                                                 <CameraIcon className="w-4 h-4 text-ink-500" aria-hidden="true" />
                                             )}

@@ -126,7 +126,7 @@ const DemoSection = () => {
 
             {current.steps && (
               <ol className="relative space-y-5">
-                <span className="absolute left-[15px] top-3 bottom-3 w-px bg-ink-200" aria-hidden="true" />
+                <span className="absolute left-[1.0714rem] top-3 bottom-3 w-px bg-ink-200" aria-hidden="true" />
                 {current.steps.map((step, index) => (
                   <li key={step} className="relative flex items-center gap-4">
                     <span className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${

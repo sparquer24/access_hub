@@ -362,18 +362,18 @@ const LandingPage = () => {
       <section className="relative -mt-16 pt-16 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute inset-0 bg-dot-grid bg-dot [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black_30%,transparent_75%)]" />
-          <div className="absolute -top-40 right-[-10%] w-[42rem] h-[42rem] rounded-full bg-brand-500/[0.08] blur-[120px]" />
-          <div className="absolute top-40 left-[-15%] w-[38rem] h-[38rem] rounded-full bg-iris-500/[0.07] blur-[120px]" />
+          <div className="absolute -top-40 right-[-10%] w-[42rem] h-[42rem] rounded-full bg-brand-500/[0.08] blur-[8.5714rem]" />
+          <div className="absolute top-40 left-[-15%] w-[38rem] h-[38rem] rounded-full bg-iris-500/[0.07] blur-[8.5714rem]" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20">
           <div className="max-w-3xl mx-auto text-center">
             <div className="animate-fadeInUp inline-flex items-center gap-2 h-8 pl-1.5 pr-3.5 rounded-full bg-white border border-ink-200 shadow-sm text-xs font-semibold text-ink-700">
-              <span className="inline-flex items-center h-5 px-2 rounded-full bg-aurora text-white text-[11px] uppercase tracking-wider">AI</span>
+              <span className="inline-flex items-center h-5 px-2 rounded-full bg-aurora text-white text-[0.7857rem] uppercase tracking-wider">AI</span>
               Attendance · Visitors · Vehicles · Events
             </div>
 
-            <h1 className="animate-fadeInUp [animation-delay:80ms] mt-7 font-display text-[40px] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-ink-900">
+            <h1 className="animate-fadeInUp [animation-delay:80ms] mt-7 font-display text-[2.8571rem] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-ink-900">
               People and vehicles.
               <br />
               <span className="text-aurora">Accounted for.</span>
@@ -448,7 +448,7 @@ const LandingPage = () => {
                       <span className="w-6 h-6 shrink-0 rounded-full border border-ink-200 bg-ink-50 text-xs font-bold text-ink-900 flex items-center justify-center">
                         {n + 1}
                       </span>
-                      <span className="text-[15px] text-ink-700 leading-snug">{step}</span>
+                      <span className="text-[1.0714rem] text-ink-700 leading-snug">{step}</span>
                     </li>
                   ))}
                 </ol>
@@ -502,7 +502,7 @@ const LandingPage = () => {
                 <h3 className={`relative font-display font-bold tracking-tight text-ink-900 ${featured ? 'text-xl sm:text-2xl' : 'text-lg'}`}>
                   {title}
                 </h3>
-                <p className="relative mt-2 text-[15px] text-ink-600 leading-relaxed">{description}</p>
+                <p className="relative mt-2 text-[1.0714rem] text-ink-600 leading-relaxed">{description}</p>
                 {details && (
                   <ul className="relative mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {details.map((detail) => (
@@ -547,7 +547,7 @@ const LandingPage = () => {
                   {eyebrow}
                 </p>
                 <h3 className={`mt-2 font-display text-2xl font-bold tracking-tight ${i === 1 ? 'text-white' : 'text-ink-900'}`}>{title}</h3>
-                <p className={`mt-2 text-[15px] leading-relaxed ${i === 1 ? 'text-white/75' : 'text-ink-600'}`}>{description}</p>
+                <p className={`mt-2 text-[1.0714rem] leading-relaxed ${i === 1 ? 'text-white/75' : 'text-ink-600'}`}>{description}</p>
                 <ul className={`mt-6 pt-6 border-t space-y-3 ${i === 1 ? 'border-white/15' : 'border-ink-100'}`}>
                   {points.map((point) => (
                     <li key={point} className={`flex items-start gap-3 text-sm ${i === 1 ? 'text-white/90' : 'text-ink-700'}`}>
@@ -588,7 +588,7 @@ const LandingPage = () => {
                   </span>
                   <div>
                     <h3 className="font-display text-xl font-bold tracking-tight text-ink-900">{industry}</h3>
-                    <p className="mt-1.5 text-[15px] text-ink-600 leading-relaxed">{description}</p>
+                    <p className="mt-1.5 text-[1.0714rem] text-ink-600 leading-relaxed">{description}</p>
                   </div>
                 </div>
                 <ul className="mt-6 pt-6 border-t border-ink-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -614,7 +614,7 @@ const LandingPage = () => {
             {TESTIMONIALS.map((t, i) => (
               <Reveal as="figure" key={t.author} delay={i * 80} className="flex flex-col rounded-2xl border border-ink-200 bg-white p-7">
                 <Quote className="w-7 h-7 text-brand-200 mb-4" />
-                <blockquote className="flex-1 text-[15px] text-ink-700 leading-relaxed">“{t.quote}”</blockquote>
+                <blockquote className="flex-1 text-[1.0714rem] text-ink-700 leading-relaxed">“{t.quote}”</blockquote>
                 <figcaption className="mt-6 pt-5 border-t border-ink-100 flex items-center gap-3">
                   <span className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 text-sm font-bold flex items-center justify-center">
                     {t.author.split(' ').filter((w) => !w.endsWith('.')).map((w) => w[0]).join('').slice(0, 2)}
@@ -652,7 +652,7 @@ const LandingPage = () => {
                     <Plus className="w-4 h-4" />
                   </span>
                 </summary>
-                <p className="mt-3 pr-12 text-[15px] text-ink-600 leading-relaxed">{faq.answer}</p>
+                <p className="mt-3 pr-12 text-[1.0714rem] text-ink-600 leading-relaxed">{faq.answer}</p>
               </details>
             ))}
           </div>

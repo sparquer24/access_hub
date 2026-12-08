@@ -244,7 +244,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
-              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-semibold ${styles.iconWrap}`}>
+              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[0.6429rem] font-semibold ${styles.iconWrap}`}>
                 {getAlertIcon(alert.severity)}
               </span>
             </button>
@@ -254,7 +254,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
               title="No photo for this alert"
             >
               <UserRound className="w-6 h-6" aria-hidden="true" />
-              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-semibold ${styles.iconWrap}`}>
+              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[0.6429rem] font-semibold ${styles.iconWrap}`}>
                 {getAlertIcon(alert.severity)}
               </span>
             </div>
@@ -262,7 +262,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="text-xs font-semibold text-ink-800 truncate capitalize">{alert.typeLabel}</p>
-              <span className={`text-[11px] px-1.5 py-0.5 rounded-full border font-semibold ${styles.badge}`}>
+              <span className={`text-[0.7857rem] px-1.5 py-0.5 rounded-full border font-semibold ${styles.badge}`}>
                 {alert.severity}
               </span>
             </div>
@@ -270,20 +270,20 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
               {alert.visitorName || alert.visitorId}
             </p>
             {alert.reasonLabel && (
-              <p className="text-[11px] text-red-700 break-words">{alert.reasonLabel}</p>
+              <p className="text-[0.7857rem] text-red-700 break-words">{alert.reasonLabel}</p>
             )}
-            <p className="text-[11px] text-ink-500 truncate">
+            <p className="text-[0.7857rem] text-ink-500 truncate">
               {alert.alertTimeLabel}
               {alert.sightings > 1 ? ` · seen ${alert.sightings}×` : ''}
             </p>
             {alert.where && (
-              <p className="text-[11px] text-ink-700 font-medium flex items-start gap-1 break-words">
+              <p className="text-[0.7857rem] text-ink-700 font-medium flex items-start gap-1 break-words">
                 <MapPin className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{alert.where}</span>
               </p>
             )}
             {alert.cameraName && (
-              <p className="text-[11px] text-ink-500 flex items-start gap-1 break-words">
+              <p className="text-[0.7857rem] text-ink-500 flex items-start gap-1 break-words">
                 <CameraIcon className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{alert.cameraName}</span>
               </p>
@@ -293,7 +293,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
                 <button
                   type="button"
                   onClick={() => handleViewImage(alert)}
-                  className="text-[11px] px-2 py-1 rounded border border-ink-200 text-ink-700 hover:bg-ink-50"
+                  className="text-[0.7857rem] px-2 py-1 rounded border border-ink-200 text-ink-700 hover:bg-ink-50"
                 >
                   See photo
                 </button>
@@ -303,7 +303,7 @@ const OrganizationAlerts = ({ organizationId, activeTab = 'info', showActivityLo
                 onClick={() => handleMarkHandled(alert.id)}
                 disabled={Boolean(handlingAlertIds[alert.id])}
                 title="Use this once you have checked the alert and taken any action needed"
-                className="text-[11px] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+                className="text-[0.7857rem] px-2 py-1 rounded border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
               >
                 {handlingAlertIds[alert.id] ? 'Saving…' : 'Mark as reviewed'}
               </button>
@@ -416,7 +416,7 @@ const Detail = ({ icon: Icon, label, children }) => (
       <Icon className="h-4 w-4" aria-hidden="true" />
     </span>
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-400">{label}</p>
+      <p className="text-[0.7857rem] font-semibold uppercase tracking-wider text-ink-400">{label}</p>
       <p className="break-words text-sm font-medium text-ink-800">{children}</p>
     </div>
   </div>
@@ -507,7 +507,7 @@ const PhotoViewer = ({ alerts, previewId, onChange, onReview, reviewing }) => {
         <div className="flex w-full flex-col overflow-y-auto lg:w-80 lg:shrink-0">
           <div className="flex items-start justify-between gap-3 border-b border-ink-100 px-5 py-4">
             <div className="min-w-0">
-              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7857rem] font-semibold capitalize ${
                 critical ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
                 {alert.severity}
               </span>
@@ -542,7 +542,7 @@ const PhotoViewer = ({ alerts, previewId, onChange, onReview, reviewing }) => {
               className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 hover:bg-ink-50">
               <Download className="h-4 w-4" aria-hidden="true" /> Download photo
             </button>
-            <p className="hidden text-center text-[11px] text-ink-400 lg:block">← → to move between alerts · Esc to close</p>
+            <p className="hidden text-center text-[0.7857rem] text-ink-400 lg:block">← → to move between alerts · Esc to close</p>
           </div>
         </div>
       </div>

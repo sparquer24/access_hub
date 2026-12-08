@@ -262,7 +262,7 @@ const FaceAngleCapture = ({ straightPhoto, value = {}, onChange, onDone }) => {
                 aria-selected={selected}
                 onClick={() => { setCurrent(s.key); setMessage(null); }}
                 title={done ? `${s.title}: done. Click to take it again.` : s.instruction}
-                className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-[11px] font-semibold transition ${
+                className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-[0.7857rem] font-semibold transition ${
                   selected ? 'border-brand-500 ring-2 ring-brand-200 text-brand-700' : done ? 'border-green-300 text-green-700' : 'border-ink-200 text-ink-500'
                 }`}
               >
@@ -295,7 +295,7 @@ const FaceAngleCapture = ({ straightPhoto, value = {}, onChange, onDone }) => {
       </div>
 
       {/* Portrait like the saved photo (passport framing); the camera frame is cropped to its centre */}
-      <div className="relative mx-auto aspect-[7/9] w-full max-w-[320px] overflow-hidden rounded-lg bg-ink-900">
+      <div className="relative mx-auto aspect-[7/9] w-full max-w-[22.8571rem] overflow-hidden rounded-lg bg-ink-900">
         <video
           ref={videoRef}
           playsInline

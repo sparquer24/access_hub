@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { message } from 'antd';
+import { message, Modal } from 'antd';
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   Clock,
   GraduationCap,
   Home,
+  KeyRound,
   Layers,
   Mail,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import FeatureConfiguration, {
   planForModuleCount,
 } from './FeatureConfiguration';
 import { getTimezoneOptionsWith, getBrowserTimezone } from '../../utils/timezones';
+import { CredentialsView } from './tabs/OrganizationAccounts';
 
 const STEPS = [
   {
@@ -62,6 +64,17 @@ const STEPS = [
     description: 'Pick a plan and turn on the modules this organization needs.',
     icon: Layers,
     fields: ['subscription_plan', 'enabled_features'],
+  },
+  {
+    // Every organization needs someone who can sign in to run it. Create: required.
+    // Edit: change an existing admin's login, or add one if there is none.
+    id: 'admin',
+    title: 'Admin login',
+    hint: 'Who runs it',
+    heading: 'Organization admin login',
+    description: 'The username and password its administrator signs in with. Other logins are under Sign-in Accounts.',
+    icon: KeyRound,
+    fields: ['admin_username', 'admin_email', 'admin_password'],
   },
 ];
 
@@ -104,6 +117,14 @@ const DEFAULT_FEATURES = {
 // Fields without their own input, whose server errors show at the top of the step
 const UNRENDERED_FIELDS = ['organization_type', 'working_hours', 'subscription_plan', 'enabled_features'];
 
+const USERNAME_RE = /^[a-z0-9._-]{3,64}$/;
+
+// e.g. code "ACME-HQ" -> "acme.hq.admin"
+const suggestAdminUsername = (code) => {
+  const base = (code || '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 58);
+  return base ? `${base}.admin` : '';
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const sameDays = (a = [], b = []) => a.length === b.length && b.every((d) => a.includes(d));
@@ -138,7 +159,7 @@ const normalizeWebsite = (value) => {
   return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 };
 
-const validate = (data) => {
+const validate = (data, isEditMode) => {
   const errors = {};
   const name = data.name.trim();
   const code = data.code.trim();
@@ -164,11 +185,23 @@ const validate = (data) => {
       errors.website = 'Enter a full address, like example.com';
     }
   }
+  const adminTyped = Boolean((data.admin_username || '').trim() || (data.admin_email || '').trim());
+  if (!isEditMode || data.admin_target !== 'new' || adminTyped) {
+    const username = (data.admin_username || '').trim().toLowerCase();
+    if (!username) errors.admin_username = 'Enter a username for the admin';
+    else if (!USERNAME_RE.test(username)) errors.admin_username = '3–64 characters: letters, digits, dot, dash or underscore';
+    const adminEmail = (data.admin_email || '').trim();
+    if (!adminEmail) errors.admin_email = 'Enter the admin’s email';
+    else if (!EMAIL_RE.test(adminEmail)) errors.admin_email = 'This doesn’t look like an email address';
+    if (data.admin_password_mode === 'set' && (data.admin_password || '').length < 8) {
+      errors.admin_password = 'Use at least 8 characters';
+    }
+  }
   return errors;
 };
 
-const stepOfField = (field) => {
-  const index = STEPS.findIndex((s) => s.fields.includes(field));
+const stepOfField = (field, steps) => {
+  const index = steps.findIndex((s) => s.fields.includes(field));
   return index === -1 ? 0 : index;
 };
 
@@ -177,15 +210,19 @@ const OrganizationForm = () => {
   const location = useLocation();
   const { id: orgId } = useParams();
   const isEditMode = Boolean(orgId);
+  const steps = useMemo(() => STEPS.filter((st) => !st.createOnly || !isEditMode), [isEditMode]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(isEditMode);
   const [step, setStep] = useState(0);
-  const [furthestStep, setFurthestStep] = useState(isEditMode ? STEPS.length - 1 : 0);
+  const [furthestStep, setFurthestStep] = useState(isEditMode ? steps.length - 1 : 0);
   const [touched, setTouched] = useState({});
   const [serverErrors, setServerErrors] = useState({});
   const [codeEdited, setCodeEdited] = useState(isEditMode);
   const [saved, setSaved] = useState({ name: '', code: '' });
+  const [createdAdmin, setCreatedAdmin] = useState(null); // { orgId, username, password }, shown once
+  const [adminAccounts, setAdminAccounts] = useState([]); // edit: the organization's org_admin logins
+  const [adminLoadFailed, setAdminLoadFailed] = useState(false);
   const scrollRef = useRef(null);
   const railRef = useRef(null);
   const formRef = useRef(null);
@@ -203,6 +240,11 @@ const OrganizationForm = () => {
     settings: {},
     enabled_features: { ...DEFAULT_FEATURES },
     subscription_plan: 'free',
+    admin_target: 'new', // 'new' or the id of an existing admin login (edit)
+    admin_username: '',
+    admin_email: '',
+    admin_password_mode: 'generate',
+    admin_password: '',
   });
 
   const getNavigationPaths = useCallback(() => {
@@ -221,6 +263,16 @@ const OrganizationForm = () => {
         if (response.success) {
           const org = response.data;
           const features = { ...DEFAULT_FEATURES, ...(org.enabled_features || {}) };
+          let admins = [];
+          try {
+            const accounts = await organizationsService.listAccounts(orgId);
+            admins = (accounts.data?.items || []).filter((a) => a.role === 'org_admin');
+          } catch (err) {
+            console.error('Error loading admin logins:', err);
+            setAdminLoadFailed(true);
+          }
+          setAdminAccounts(admins);
+          const firstAdmin = admins[0];
           setSaved({ name: org.name || '', code: org.code || '' });
           setFormData({
             name: org.name || '',
@@ -235,6 +287,11 @@ const OrganizationForm = () => {
             settings: org.settings || {},
             enabled_features: features,
             subscription_plan: org.subscription_plan || detectPlanFromFeatures(features),
+            admin_target: firstAdmin ? firstAdmin.id : 'new',
+            admin_username: firstAdmin ? firstAdmin.username : '',
+            admin_email: firstAdmin ? firstAdmin.email : '',
+            admin_password_mode: firstAdmin ? 'keep' : 'generate',
+            admin_password: '',
           });
         }
       } catch (error) {
@@ -263,9 +320,9 @@ const OrganizationForm = () => {
     }
   }, [step]);
 
-  const liveErrors = useMemo(() => validate(formData), [formData]);
+  const liveErrors = useMemo(() => validate(formData, isEditMode), [formData, isEditMode]);
   const errorFor = (field) => serverErrors[field] || (touched[field] ? liveErrors[field] : undefined);
-  const stepHasErrors = (index) => STEPS[index].fields.some((f) => errorFor(f));
+  const stepHasErrors = (index) => steps[index].fields.some((f) => errorFor(f));
 
   const setField = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -284,6 +341,35 @@ const OrganizationForm = () => {
   const toggleDay = (day) => {
     const days = formData.working_hours?.days || [];
     setWorkingHours({ days: (days.includes(day) ? days.filter((d) => d !== day) : [...days, day]).sort((a, b) => a - b) });
+  };
+
+  const selectAdminTarget = (target) => {
+    const account = adminAccounts.find((a) => a.id === target);
+    setFormData((prev) => ({
+      ...prev,
+      admin_target: target,
+      admin_username: account ? account.username : '',
+      admin_email: account ? account.email : '',
+      admin_password_mode: account ? 'keep' : 'generate',
+      admin_password: '',
+    }));
+    setServerErrors((prev) => ({ ...prev, admin_username: undefined, admin_email: undefined, admin_password: undefined, admin_id: undefined }));
+  };
+
+  /** The admin part of the request, or null when nothing about the admin changes. */
+  const buildAdminPayload = () => {
+    const username = formData.admin_username.trim().toLowerCase();
+    const email = formData.admin_email.trim();
+    const mode = formData.admin_password_mode;
+    const password = mode === 'set' ? { password: formData.admin_password } : {};
+    const existing = adminAccounts.find((a) => a.id === formData.admin_target);
+    if (existing) {
+      const changed = username !== existing.username || email !== existing.email || mode !== 'keep';
+      if (!changed) return null;
+      return { id: existing.id, username, email, ...password, ...(mode === 'generate' ? { generate_password: true } : {}) };
+    }
+    if (isEditMode && !username && !email) return null; // no admin yet, and none added
+    return { username, email, ...password };
   };
 
   const handlePlanChange = (planId) => {
@@ -306,10 +392,10 @@ const OrganizationForm = () => {
 
   /** Marks every field in steps [from, to) as touched; returns the first step with an error, or -1. */
   const checkSteps = (from, to) => {
-    const fields = STEPS.slice(from, to).flatMap((s) => s.fields);
+    const fields = steps.slice(from, to).flatMap((s) => s.fields);
     setTouched((prev) => fields.reduce((acc, f) => ({ ...acc, [f]: true }), prev));
     for (let i = from; i < to; i += 1) {
-      if (STEPS[i].fields.some((f) => liveErrors[f] || serverErrors[f])) return i;
+      if (steps[i].fields.some((f) => liveErrors[f] || serverErrors[f])) return i;
     }
     return -1;
   };
@@ -322,6 +408,13 @@ const OrganizationForm = () => {
         return;
       }
     }
+    if (!isEditMode && steps[target]?.id === 'admin') {
+      setFormData((prev) => ({
+        ...prev,
+        admin_username: prev.admin_username || suggestAdminUsername(prev.code),
+        admin_email: prev.admin_email || (prev.contact_email || '').trim(),
+      }));
+    }
     setStep(target);
     setFurthestStep((prev) => Math.max(prev, target));
   };
@@ -331,8 +424,15 @@ const OrganizationForm = () => {
       const t = (v || '').trim();
       return t === '' ? null : t;
     };
+    const {
+      admin_target: adminTarget, admin_username: adminUsername, admin_email: adminEmail,
+      admin_password_mode: adminPasswordMode, admin_password: adminPassword,
+      ...orgData
+    } = formData;
+    const admin = buildAdminPayload();
     return {
-      ...formData,
+      ...orgData,
+      ...(admin ? { admin } : {}),
       name: formData.name.trim(),
       code: formData.code.trim(),
       address: blankToNull(formData.address),
@@ -358,10 +458,10 @@ const OrganizationForm = () => {
     if (!fieldErrors.code && codeTaken) fieldErrors.code = 'Another organization already uses this code';
     if (!fieldErrors.name && /with name '/i.test(msg)) fieldErrors.name = 'Another organization already has this name';
 
-    const known = Object.keys(fieldErrors).filter((f) => STEPS.some((s) => s.fields.includes(f)));
+    const known = Object.keys(fieldErrors).filter((f) => steps.some((s) => s.fields.includes(f)));
     if (known.length) {
       setServerErrors((prev) => ({ ...prev, ...fieldErrors }));
-      setStep(Math.min(...known.map(stepOfField)));
+      setStep(Math.min(...known.map((f) => stepOfField(f, steps))));
       return 'Please fix the highlighted fields';
     }
     return msg && msg !== 'Validation failed' ? msg : null;
@@ -369,11 +469,11 @@ const OrganizationForm = () => {
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
-    if (!isEditMode && step < STEPS.length - 1) {
+    if (!isEditMode && step < steps.length - 1) {
       goToStep(step + 1);
       return;
     }
-    const bad = checkSteps(0, STEPS.length);
+    const bad = checkSteps(0, steps.length);
     if (bad !== -1) {
       setStep(bad);
       message.error('Please fix the highlighted fields');
@@ -386,15 +486,27 @@ const OrganizationForm = () => {
       if (isEditMode) {
         const response = await organizationsService.update(orgId, buildPayload());
         if (response.success) {
-          message.success('Organization updated');
-          navigate(detailPath(orgId));
+          const admin = response.data?.admin_account;
+          if (admin?.temporary_password) {
+            message.success('Organization and admin login saved');
+            setCreatedAdmin({ orgId, username: admin.username, password: admin.temporary_password });
+          } else {
+            message.success('Organization updated');
+            navigate(detailPath(orgId));
+          }
         }
       } else {
         const response = await organizationsService.create(buildPayload());
         if (response.success) {
-          message.success('Organization created');
           const newOrgId = response.data?.id;
-          navigate(newOrgId ? detailPath(newOrgId) : listPath);
+          const admin = response.data?.admin_account;
+          if (admin?.temporary_password) {
+            message.success('Organization and admin login created');
+            setCreatedAdmin({ orgId: newOrgId, username: admin.username, password: admin.temporary_password });
+          } else {
+            message.success('Organization created');
+            navigate(newOrgId ? detailPath(newOrgId) : listPath);
+          }
         }
       }
     } catch (error) {
@@ -452,8 +564,8 @@ const OrganizationForm = () => {
     );
   }
 
-  const current = STEPS[step];
-  const isLast = step === STEPS.length - 1;
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
   const typeOptions = ORG_TYPES.some((t) => t.value === formData.organization_type)
     ? ORG_TYPES
     : [...ORG_TYPES, {
@@ -464,6 +576,10 @@ const OrganizationForm = () => {
   const plan = getPlan(formData.subscription_plan);
   const activeModules = Object.keys(MODULES).filter((k) => formData.enabled_features[k]);
   const hoursText = hoursSummary(formData.working_hours);
+
+  // Edit, no admin chosen: adding one is optional unless something is typed
+  const adminRequired = !isEditMode || formData.admin_target !== 'new'
+    || Boolean(formData.admin_username.trim() || formData.admin_email.trim());
 
   const summary = [
     { label: 'Name', value: formData.name.trim() },
@@ -477,6 +593,7 @@ const OrganizationForm = () => {
       label: 'Plan',
       value: `${plan.name} · ${activeModules.length} module${activeModules.length === 1 ? '' : 's'}`,
     },
+    { label: 'Admin', value: formData.admin_username.trim().toLowerCase() },
   ];
 
   return (
@@ -498,7 +615,7 @@ const OrganizationForm = () => {
           <p className="mt-1 text-fg-muted">
             {isEditMode
               ? 'Jump to any section, then save your changes.'
-              : 'Four short steps. Only the name and code are required — you can change everything later.'}
+              : 'Five short steps. The name, code and admin login are required — you can change everything else later.'}
           </p>
         </div>
 
@@ -507,7 +624,7 @@ const OrganizationForm = () => {
           <aside className="min-w-0 space-y-4 lg:sticky lg:top-6">
             <nav aria-label="Form steps">
               <ol ref={railRef} className="ah-card relative flex gap-1 overflow-x-auto p-2 no-scrollbar lg:flex-col">
-                {STEPS.map((s, index) => {
+                {steps.map((s, index) => {
                   const active = index === step;
                   const hasError = stepHasErrors(index);
                   const done = index !== step && index <= furthestStep && !hasError && (isEditMode || index < furthestStep);
@@ -573,7 +690,7 @@ const OrganizationForm = () => {
                 <p className="mt-0.5 text-sm text-fg-muted">{current.description}</p>
               </div>
               <span className="hidden shrink-0 text-xs font-medium text-fg-subtle sm:block">
-                Step {step + 1} of {STEPS.length}
+                Step {step + 1} of {steps.length}
               </span>
             </header>
 
@@ -820,6 +937,127 @@ const OrganizationForm = () => {
                   onModuleToggle={handleModuleToggle}
                 />
               )}
+
+              {current.id === 'admin' && (
+                <div className="space-y-6">
+                  {isEditMode && adminLoadFailed && (
+                    <p className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      Couldn’t load this organization’s admin logins. Leave this step empty to save the other changes, or manage logins under Sign-in Accounts.
+                    </p>
+                  )}
+                  {isEditMode && !adminLoadFailed && adminAccounts.length === 0 && (
+                    <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      This organization has no admin login yet, so nobody can sign in to run it. Fill in the details below to add one.
+                    </p>
+                  )}
+                  {isEditMode && adminAccounts.length > 0 && (
+                    <div className="max-w-md">
+                      <label htmlFor="admin_target" className="ah-label">Admin login</label>
+                      <select id="admin_target" className="ah-input" value={formData.admin_target} onChange={(e) => selectAdminTarget(e.target.value)}>
+                        {adminAccounts.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.employee?.full_name ? `${a.employee.full_name} (${a.username})` : a.username}{a.login_enabled ? '' : ' · blocked'}
+                          </option>
+                        ))}
+                        <option value="new">+ Add another admin login</option>
+                      </select>
+                      <p className="ah-help">
+                        {formData.admin_target === 'new'
+                          ? 'A new login with the Organization admin role. Leave the fields empty to skip.'
+                          : 'Change this admin’s username, email or password. Leave as they are to keep them.'}
+                      </p>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    {renderField({
+                      field: 'admin_username',
+                      label: 'Admin username',
+                      required: adminRequired,
+                      help: 'Letters, digits, dot, dash or underscore. They can also sign in with the email.',
+                      children: (
+                        <input
+                          type="text"
+                          className="ah-input font-mono"
+                          value={formData.admin_username}
+                          onChange={(e) => setField('admin_username', e.target.value)}
+                          onBlur={() => touch('admin_username')}
+                          placeholder="acme.admin"
+                          maxLength={64}
+                          autoComplete="off"
+                        />
+                      ),
+                    })}
+                    {renderField({
+                      field: 'admin_email',
+                      label: 'Admin email',
+                      required: adminRequired,
+                      children: (
+                        <input
+                          type="email"
+                          className="ah-input"
+                          value={formData.admin_email}
+                          onChange={(e) => setField('admin_email', e.target.value)}
+                          onBlur={() => touch('admin_email')}
+                          placeholder="admin@organization.com"
+                          maxLength={120}
+                          autoComplete="off"
+                        />
+                      ),
+                    })}
+                  </div>
+                  <fieldset>
+                    <legend className="ah-label">Password</legend>
+                    <div className="ah-segmented" role="radiogroup" aria-label="Admin password">
+                      {[
+                        ...(formData.admin_target !== 'new' ? [{ value: 'keep', label: 'Keep current password' }] : []),
+                        { value: 'generate', label: 'Create a temporary password' },
+                        { value: 'set', label: formData.admin_target !== 'new' ? 'Set a new password' : 'Set a password now' },
+                      ].map((o) => (
+                        <button
+                          key={o.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={formData.admin_password_mode === o.value}
+                          className={`ah-segment ${formData.admin_password_mode === o.value ? 'ah-segment-active' : 'ah-segment-idle'}`}
+                          onClick={() => { setField('admin_password_mode', o.value); setField('admin_password', ''); }}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                    {formData.admin_password_mode === 'keep' ? (
+                      <p className="ah-help">The admin keeps signing in with their current password.</p>
+                    ) : formData.admin_password_mode === 'set' ? (
+                      <div className="mt-3 max-w-sm">
+                        {renderField({
+                          field: 'admin_password',
+                          label: 'Admin password',
+                          required: true,
+                          children: (
+                            <input
+                              type="password"
+                              className="ah-input"
+                              value={formData.admin_password}
+                              onChange={(e) => setField('admin_password', e.target.value)}
+                              onBlur={() => touch('admin_password')}
+                              placeholder="At least 8 characters"
+                              autoComplete="new-password"
+                            />
+                          ),
+                        })}
+                      </div>
+                    ) : (
+                      <p className="ah-help">A 12-character password is shown once after saving, for you to pass on.</p>
+                    )}
+                  </fieldset>
+                  <p className="ah-callout flex items-center gap-2 text-sm">
+                    <KeyRound className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                    This login gets the Organization admin role: full access to this organization only.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Actions */}
@@ -864,6 +1102,27 @@ const OrganizationForm = () => {
           </form>
         </div>
       </div>
+
+      <Modal
+        open={Boolean(createdAdmin)}
+        closable={false}
+        maskClosable={false}
+        keyboard={false}
+        footer={null}
+        title={<span className="inline-flex items-center gap-2"><KeyRound className="w-4 h-4 text-brand-600" /> Admin login for {formData.name.trim()}</span>}
+      >
+        {createdAdmin && (
+          <CredentialsView
+            username={createdAdmin.username}
+            password={createdAdmin.password}
+            name="the organization's admin"
+            onDone={() => {
+              const { listPath, detailPath } = getNavigationPaths();
+              navigate(createdAdmin.orgId ? detailPath(createdAdmin.orgId) : listPath);
+            }}
+          />
+        )}
+      </Modal>
     </div>
   );
 };

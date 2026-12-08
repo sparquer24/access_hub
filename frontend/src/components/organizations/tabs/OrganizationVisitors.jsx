@@ -56,7 +56,7 @@ const OrganizationVisitors = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
-                <Users className="w-[18px] h-[18px] text-brand-700" />
+                <Users className="w-[1.2857rem] h-[1.2857rem] text-brand-700" />
               </span>
               <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-fg">
                 Visitors

@@ -133,7 +133,7 @@ const FeatureConfiguration = ({ subscriptionPlan, enabledFeatures = {}, onPlanCh
       {/* Plan */}
       <section aria-labelledby="plan-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-          <h3 id="plan-heading" className="text-[15px] font-semibold text-fg">Plan</h3>
+          <h3 id="plan-heading" className="text-[1.0714rem] font-semibold text-fg">Plan</h3>
           <p className="text-xs text-fg-subtle">The plan only limits how many modules can be on. Change it anytime.</p>
         </div>
         <div role="radiogroup" aria-labelledby="plan-heading" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -174,7 +174,7 @@ const FeatureConfiguration = ({ subscriptionPlan, enabledFeatures = {}, onPlanCh
       <section aria-labelledby="modules-heading">
         <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
           <div>
-            <h3 id="modules-heading" className="text-[15px] font-semibold text-fg">Modules</h3>
+            <h3 id="modules-heading" className="text-[1.0714rem] font-semibold text-fg">Modules</h3>
             <p className="text-xs text-fg-subtle mt-0.5">Each module works on its own. Turn on any combination.</p>
           </div>
           <span
@@ -244,7 +244,7 @@ const FeatureConfiguration = ({ subscriptionPlan, enabledFeatures = {}, onPlanCh
 
       {/* Included */}
       <section aria-labelledby="included-heading">
-        <h3 id="included-heading" className="text-[15px] font-semibold text-fg mb-3">Included with every plan</h3>
+        <h3 id="included-heading" className="text-[1.0714rem] font-semibold text-fg mb-3">Included with every plan</h3>
         <ul className="flex flex-wrap gap-2">
           {INCLUDED_KEYS.map((key) => {
             const Icon = INCLUDED[key].icon;

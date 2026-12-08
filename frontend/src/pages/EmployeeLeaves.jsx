@@ -172,7 +172,7 @@ const EmployeeLeaves = () => {
         </Button>
       </div>
 
-      <Row gutter={16} className="mb-6">
+      <Row gutter={12} className="mb-6">
         <Col xs={24} sm={12} md={6}>
           <Card bordered={false} className="shadow-sm bg-brand-50 border border-brand-200">
             <Statistic
@@ -200,12 +200,12 @@ const EmployeeLeaves = () => {
           <Input
             placeholder="Search..."
             prefix={<SearchOutlined />}
-            style={{ width: 200 }}
+            style={{ width: 150 }}
             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           />
           <Select
             defaultValue="all"
-            style={{ width: 150 }}
+            style={{ width: 113 }}
             onChange={(value) => setFilters({ ...filters, status: value })}
           >
             <Option value="all">All Status</Option>

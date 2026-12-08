@@ -4,19 +4,22 @@
  * participants, and hand out the pass (download or link).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Drawer, Modal, message } from 'antd';
+import { Drawer, Dropdown, Modal, message } from 'antd';
 import {
-  AlertTriangle, Ban, Check, ChevronLeft, ChevronRight, Copy, Pencil, QrCode, RefreshCw, Search, UserPlus, X,
+  AlertTriangle, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Pencil, Printer, QrCode, RefreshCw, Search,
+  UserPlus, X,
 } from 'lucide-react';
 import { eventsService, apiFieldErrors, apiMessage, passUrl } from '../../services/eventsService';
 import RegistrationForm from './RegistrationForm';
 import PassCard from './PassCard';
+import { usePassDownload } from './PassPreviewModal';
 import { Badge, copyText, fmtUtc, KIND, REG_STATUS } from './eventUtils';
 
 const PER_PAGE = 25;
 
-/** The pass as the attendee sees it, built from the organiser's registration detail. */
-const toPass = (reg, event) => ({
+/** The pass as the attendee sees it: the server sends it with the registration
+ * detail; the fallback builds it for an older backend. */
+const toPass = (reg, event) => reg.pass || ({
   registration_number: reg.registration_number,
   status: reg.status,
   qr: reg.qr,
@@ -43,7 +46,7 @@ const submitWithPrompts = async (send, body, setErrors) => {
     if (data.error_code === 'DUPLICATE_WARNING') {
       const go = await new Promise((resolve) => Modal.confirm({
         title: 'These people may already be registered',
-        width: 520,
+        width: 390,
         content: (
           <ul className="mt-2 space-y-1.5 text-sm">
             {data.duplicates.map((d, i) => (
@@ -146,7 +149,7 @@ const RegistrationDrawer = ({ orgId, event, registrationId, onClose, onChanged }
   const active = reg && ['PENDING', 'CONFIRMED'].includes(reg.status);
 
   return (
-    <Drawer open onClose={onClose} width={Math.min(640, window.innerWidth)} title={reg ? `Registration ${reg.registration_number}` : 'Registration'}>
+    <Drawer open onClose={onClose} width={Math.min(480, window.innerWidth)} title={reg ? `Registration ${reg.registration_number}` : 'Registration'}>
       {!reg && <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="ah-skeleton h-24" />)}</div>}
       {reg && editing && (
         <RegistrationForm event={event} errors={errors} submitting={saving} submitLabel="Save changes" lockType allowFullTypes
@@ -251,7 +254,8 @@ const RegistrationDrawer = ({ orgId, event, registrationId, onClose, onChanged }
                 <p className="mt-1 break-all font-mono text-xs">{passUrl(token)}</p>
               </div>
             )}
-            <PassCard pass={toPass(reg, event)} link={token ? passUrl(token) : null} compact />
+            <PassCard pass={toPass(reg, event)} link={token ? passUrl(token) : null} compact
+              pdf={(format, o = {}) => eventsService.passPdf(orgId, event.id, reg.id, { format, per_attendee: o.perAttendee ? 1 : undefined })} />
             {active && (
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="ah-btn ah-btn-sm ah-btn-secondary"
@@ -321,6 +325,23 @@ const EventRegistrations = ({ orgId, event, onChanged }) => {
   };
 
   const canAdd = event.status !== 'CANCELLED' && event.state !== 'ended';
+  const { busy: printing, download } = usePassDownload();
+  const typeName = event.registration_types.find((t) => t.id === filters.type_id)?.name;
+  const printPasses = ({ key }) => {
+    const [format, each] = key.split(':');
+    const params = { format, per_attendee: each ? 1 : undefined, type_id: filters.type_id || undefined };
+    download(key, () => eventsService.passesPdf(orgId, event.id, params), `passes-${format}.pdf`);
+  };
+  const printMenu = {
+    onClick: printPasses,
+    items: [
+      { type: 'group', label: `Confirmed passes${typeName ? ` · ${typeName}` : ''}`, children: [
+        { key: 'a4', label: 'A4 pages, one per registration' },
+        { key: 'ticket', label: 'Tickets, one per registration' },
+        { key: 'ticket:each', label: 'Tickets, one per person (own QR each)' },
+      ] },
+    ],
+  };
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
@@ -331,11 +352,19 @@ const EventRegistrations = ({ orgId, event, onChanged }) => {
           <input className="ah-input pl-9" placeholder="Name, company, phone, number…" value={filters.search}
             onChange={(e) => setFilter('search', e.target.value)} aria-label="Search registrations" />
         </div>
-        {canAdd && (
-          <button type="button" className="ah-btn ah-btn-md ah-btn-primary w-full sm:w-auto" onClick={() => { setAddErrors({}); setAdding(true); }}>
-            <UserPlus className="h-4 w-4" aria-hidden="true" /> Add registration
-          </button>
-        )}
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Dropdown menu={printMenu} trigger={['click']} disabled={Boolean(printing)}>
+            <button type="button" className="ah-btn ah-btn-md ah-btn-secondary w-full sm:w-auto">
+              <Printer className="h-4 w-4" aria-hidden="true" /> {printing ? 'Preparing…' : 'Print passes'}
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </Dropdown>
+          {canAdd && (
+            <button type="button" className="ah-btn ah-btn-md ah-btn-primary w-full sm:w-auto" onClick={() => { setAddErrors({}); setAdding(true); }}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" /> Add registration
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -398,7 +427,7 @@ const EventRegistrations = ({ orgId, event, onChanged }) => {
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto rounded-xl border border-line md:block">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[51.4286rem] text-sm">
           <thead className="bg-surface-muted text-left text-xs font-semibold uppercase tracking-wide text-fg-subtle">
             <tr>
               <th className="px-3 py-2.5">Number</th>
@@ -454,13 +483,13 @@ const EventRegistrations = ({ orgId, event, onChanged }) => {
         </div>
       )}
 
-      <Modal title="Add registration" open={adding} onCancel={() => setAdding(false)} footer={null} width={760} destroyOnHidden>
+      <Modal title="Add registration" open={adding} onCancel={() => setAdding(false)} footer={null} width={570} destroyOnHidden>
         <p className="mb-4 text-sm text-fg-muted">Registrations you add are confirmed straight away. A full type can still be chosen; you’ll be asked to confirm.</p>
         <RegistrationForm event={event} errors={addErrors} submitting={saving} submitLabel="Save registration" allowFullTypes
           onSubmit={add} onCancel={() => setAdding(false)} />
       </Modal>
 
-      <Modal title="Registration saved" open={Boolean(created)} onCancel={() => setCreated(null)} width={620}
+      <Modal title="Registration saved" open={Boolean(created)} onCancel={() => setCreated(null)} width={465}
         footer={<button type="button" className="ah-btn ah-btn-md ah-btn-secondary" onClick={() => setCreated(null)}>Done</button>}>
         {created && (
           <div className="space-y-3">
@@ -471,7 +500,8 @@ const EventRegistrations = ({ orgId, event, onChanged }) => {
                 <Copy className="h-4 w-4" aria-hidden="true" /> Copy
               </button>
             </div>
-            <PassCard pass={toPass(created, event)} link={passUrl(created.pass_token)} compact />
+            <PassCard pass={toPass(created, event)} link={passUrl(created.pass_token)} compact
+              pdf={(format, o = {}) => eventsService.passPdf(orgId, event.id, created.id, { format, per_attendee: o.perAttendee ? 1 : undefined })} />
           </div>
         )}
       </Modal>

@@ -198,7 +198,7 @@ const FloorLogs = ({
               >
                 {tab.label}
                 {typeof tab.count === 'number' && (
-                  <span className="ml-1.5 text-[11px] font-semibold text-ink-500">{tab.count}</span>
+                  <span className="ml-1.5 text-[0.7857rem] font-semibold text-ink-500">{tab.count}</span>
                 )}
               </button>
             ))}
@@ -325,7 +325,7 @@ const FloorLogs = ({
                       <tr key={log.id} className={`transition-colors ${unauthorized ? 'bg-red-50/40 hover:bg-red-50/70' : 'hover:bg-ink-50/70'}`}>
                         <td className="px-4 py-3 text-ink-500 tabular-nums">{(page - 1) * pageSize + index + 1}</td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2.5 min-w-[180px]">
+                          <div className="flex items-center gap-2.5 min-w-[12.8571rem]">
                             <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${type.badge}`}>
                               <TypeIcon className="w-4 h-4" />
                             </span>
@@ -348,7 +348,7 @@ const FloorLogs = ({
                             </span>
                           )}
                           {log.reason_label && (
-                            <p className="text-[11px] text-ink-500 mt-1 whitespace-nowrap">
+                            <p className="text-[0.7857rem] text-ink-500 mt-1 whitespace-nowrap">
                               {log.reason_label}
                               {log.alert_id && (log.alert_status === 'handled' ? ' · alert reviewed' : ' · needs review')}
                             </p>
@@ -359,11 +359,11 @@ const FloorLogs = ({
                             <MoveIcon className="w-4 h-4" /> {move.label}
                           </span>
                           {log.source !== 'camera' && (
-                            <p className="text-[11px] text-ink-500 mt-0.5">{SOURCE_LABELS[log.source] || log.source}</p>
+                            <p className="text-[0.7857rem] text-ink-500 mt-0.5">{SOURCE_LABELS[log.source] || log.source}</p>
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="min-w-[150px] max-w-[260px]">
+                          <div className="min-w-[10.7143rem] max-w-[18.5714rem]">
                             <p className="flex items-start gap-1.5 text-ink-800 font-medium break-words">
                               <MapPin className="w-3.5 h-3.5 text-ink-400 shrink-0 mt-1" />
                               <span>{log.location_name || log.camera_name || '—'}</span>
@@ -381,7 +381,7 @@ const FloorLogs = ({
                         <td className="px-4 py-3 whitespace-nowrap">
                           <p className="text-ink-800 tabular-nums">{formatTime(log.first_seen_at)}</p>
                           {log.sighting_count > 1 && (
-                            <p className="text-[11px] text-ink-500">
+                            <p className="text-[0.7857rem] text-ink-500">
                               until {formatClock(log.last_seen_at)} · {log.sighting_count} sightings
                             </p>
                           )}
@@ -419,7 +419,7 @@ const FloorLogs = ({
         open={photo.open}
         onCancel={() => setPhoto({ open: false, loading: false, src: null, log: null })}
         footer={null}
-        width={520}
+        width={390}
         destroyOnClose
         title={photo.log ? `${photo.log.name} · ${formatTime(photo.log.first_seen_at)}` : 'Photo'}
       >

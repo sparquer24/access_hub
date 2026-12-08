@@ -215,7 +215,7 @@ const NotificationBell = () => {
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[1rem] px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-sm animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[1rem] px-1 items-center justify-center rounded-full bg-rose-600 text-[0.7143rem] font-bold text-white shadow-sm animate-pulse">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -318,7 +318,7 @@ const NotificationBell = () => {
                     <p className="text-xs text-gray-600 mt-0.5 line-clamp-2 leading-relaxed">
                       {n.message}
                     </p>
-                    <span className="text-[10px] text-gray-400 mt-1 block">
+                    <span className="text-[0.7143rem] text-gray-400 mt-1 block">
                       {moment(n.created_at).fromNow()}
                     </span>
                   </div>

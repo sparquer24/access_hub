@@ -19,7 +19,7 @@ import PublicShell from './PublicShell';
 const Fact = ({ icon: Icon, label, children }) => (
   <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5">
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      <Icon className="h-[1.2857rem] w-[1.2857rem]" aria-hidden="true" />
     </span>
     <span className="min-w-0">
       <span className="block text-xs font-medium text-fg-subtle">{label}</span>
@@ -219,7 +219,8 @@ const PublicEventPage = () => {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span><strong>Save your pass now.</strong> Nothing is emailed to you. Download it, or copy the link and keep it safe. You need it at the entrance, and to cancel if your plans change.</span>
               </p>
-              <PassCard pass={done} link={passUrl(done.pass_token)} />
+              <PassCard pass={done} link={passUrl(done.pass_token)}
+                pdf={(format, o = {}) => publicEventsService.passPdf(done.pass_token, { format, per_attendee: o.perAttendee ? 1 : undefined })} />
               <div className="flex flex-wrap gap-x-5 gap-y-2">
                 <a href={passUrl(done.pass_token)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
                   Open your pass page <ExternalLink className="h-4 w-4" aria-hidden="true" />

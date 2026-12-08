@@ -183,9 +183,9 @@ const EmployeeAttendanceCalendar = ({
                         className={`min-h-[5rem] h-20 p-1 border ${getDayColor(status)} ${!isCurrentMonth ? 'opacity-30' : ''
                             } ${isFuture ? 'opacity-20' : ''} transition-all hover:shadow-md relative group text-xs`}
                     >
-                        <div className="font-bold text-[11px] absolute top-0.5 left-0.5">{currentDay.format('D')}</div>
+                        <div className="font-bold text-[0.7857rem] absolute top-0.5 left-0.5">{currentDay.format('D')}</div>
                         {record && isCurrentMonth && !isFuture && (
-                            <div className="text-[11px] mt-3 leading-tight text-center">
+                            <div className="text-[0.7857rem] mt-3 leading-tight text-center">
                                 {record.work_hours ? (
                                     <div className="font-semibold">{record.work_hours}h</div>
                                 ) : (
@@ -280,7 +280,7 @@ const EmployeeAttendanceCalendar = ({
                     <p className="text-ink-600">Choose an employee to view their attendance calendar</p>
                 </div>
             ) : loading ? (
-                <div className="flex items-center justify-center py-12 min-h-[300px]">
+                <div className="flex items-center justify-center py-12 min-h-[21.4286rem]">
                     <Loader type="ai" size="large" text="Analyzing Attendance Pattern..." />
                 </div>
             ) : (
@@ -300,7 +300,7 @@ const EmployeeAttendanceCalendar = ({
                                 </div>
                                 <div>
                                     <h4 className="font-bold text-base tracking-tight text-white">AI Attendance Insights</h4>
-                                    <p className="text-[11px] text-brand-300 font-medium uppercase tracking-wider">Live Pattern Analysis</p>
+                                    <p className="text-[0.7857rem] text-brand-300 font-medium uppercase tracking-wider">Live Pattern Analysis</p>
                                 </div>
                             </div>
 
@@ -309,7 +309,7 @@ const EmployeeAttendanceCalendar = ({
                                     <div className="flex items-start gap-2">
                                         <Sparkles className="w-3.5 h-3.5 text-brand-300 mt-0.5" />
                                         <div>
-                                            <p className="text-[11px] text-brand-200 uppercase font-bold tracking-wider mb-1">Observation</p>
+                                            <p className="text-[0.7857rem] text-brand-200 uppercase font-bold tracking-wider mb-1">Observation</p>
                                             <p className="text-xs leading-relaxed text-ink-200 font-light">
                                                 {stats.present > 15 ?
                                                     "Excellent consistency detected. Employee demonstrates high reliability." :
@@ -325,7 +325,7 @@ const EmployeeAttendanceCalendar = ({
                                 <div className="space-y-1.5">
                                     <div className="flex justify-between items-center text-xs">
                                         <span className="text-brand-200 font-medium">Punctuality Score</span>
-                                        <span className="font-bold text-white bg-brand-600/40 px-2 py-0.5 rounded text-[11px] border border-brand-500/30">
+                                        <span className="font-bold text-white bg-brand-600/40 px-2 py-0.5 rounded text-[0.7857rem] border border-brand-500/30">
                                             {stats.present > 0 ? Math.round(((stats.present - stats.late) / stats.present) * 100) : 0}%
                                         </span>
                                     </div>
@@ -399,11 +399,11 @@ const EmployeeAttendanceCalendar = ({
                                 )}
                             </div>
 
-                            <div className="p-2 min-h-[450px] pb-4">
+                            <div className="p-2 min-h-[32.1429rem] pb-4">
                                 {/* Day Headers */}
                                 <div className="grid grid-cols-7 gap-1 mb-1">
                                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                                        <div key={day} className="text-center font-bold text-[11px] text-ink-500 py-0.5 uppercase tracking-wide">
+                                        <div key={day} className="text-center font-bold text-[0.7857rem] text-ink-500 py-0.5 uppercase tracking-wide">
                                             {day}
                                         </div>
                                     ))}
@@ -415,22 +415,22 @@ const EmployeeAttendanceCalendar = ({
 
                             {/* Legend - Below Calendar */}
                             <div className="bg-brand-50 px-3 py-2 border-t border-ink-200 flex flex-wrap gap-4 items-center">
-                                <span className="font-bold text-ink-700 text-[11px] uppercase tracking-wider">Legend:</span>
+                                <span className="font-bold text-ink-700 text-[0.7857rem] uppercase tracking-wider">Legend:</span>
                                 <div className="flex items-center gap-1.5">
                                     <div className="w-2.5 h-2.5 bg-green-100 border border-green-400 rounded-sm"></div>
-                                    <span className="text-[11px] font-medium text-ink-600">Present</span>
+                                    <span className="text-[0.7857rem] font-medium text-ink-600">Present</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                     <div className="w-2.5 h-2.5 bg-orange-100 border border-orange-400 rounded-sm"></div>
-                                    <span className="text-[11px] font-medium text-ink-600">Late Arrival</span>
+                                    <span className="text-[0.7857rem] font-medium text-ink-600">Late Arrival</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                     <div className="w-2.5 h-2.5 bg-red-100 border border-red-400 rounded-sm"></div>
-                                    <span className="text-[11px] font-medium text-ink-600">Absent</span>
+                                    <span className="text-[0.7857rem] font-medium text-ink-600">Absent</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                     <div className="w-2.5 h-2.5 bg-yellow-100 border border-yellow-400 rounded-sm"></div>
-                                    <span className="text-[11px] font-medium text-ink-600">On Leave</span>
+                                    <span className="text-[0.7857rem] font-medium text-ink-600">On Leave</span>
                                 </div>
                             </div>
                         </div>

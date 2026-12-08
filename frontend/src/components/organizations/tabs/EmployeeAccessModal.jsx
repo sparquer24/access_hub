@@ -9,14 +9,10 @@ import { KeyRound, Copy, Check } from 'lucide-react';
 import { employeesService } from '../../../services/organizationsService';
 import { useToast } from '../../../contexts/ToastContext';
 import { Button } from '../../ui';
+import { ACCOUNT_ROLES } from '../accountRoles';
 
-const ROLES = [
-  { value: 'employee', label: 'Employee', hint: 'Own attendance, leaves and profile' },
-  { value: 'team_lead', label: 'Team lead', hint: 'Employee access plus team attendance' },
-  { value: 'manager', label: 'Manager', hint: 'Team attendance, leave approvals, reports' },
-  { value: 'security', label: 'Security / gate', hint: 'Vehicle and visitor entry only' },
-  { value: 'org_admin', label: 'Organization admin', hint: 'Everything in this organization' },
-];
+// Least access first, as before
+const ROLES = [...ACCOUNT_ROLES].reverse();
 
 const EmployeeAccessModal = ({ employee, onClose, onSaved }) => {
   const { success, error: showError } = useToast();

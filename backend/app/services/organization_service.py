@@ -13,8 +13,8 @@ class OrganizationService:
     """Service class for organization operations"""
     
     @staticmethod
-    def create_organization(data):
-        """Create a new organization"""
+    def create_organization(data, commit=True):
+        """Create a new organization (commit=False only flushes, for the caller to commit)"""
         # Check if organization with same code or name exists
         existing = Organization.query.filter(
             or_(
@@ -31,7 +31,10 @@ class OrganizationService:
         # Create organization
         organization = Organization(**data)
         db.session.add(organization)
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
         
         return organization
     
@@ -116,8 +119,8 @@ class OrganizationService:
         return query
     
     @staticmethod
-    def update_organization(org_id, data):
-        """Update an organization"""
+    def update_organization(org_id, data, commit=True):
+        """Update an organization (commit=False only flushes, for the caller to commit)"""
         organization = OrganizationService.get_organization(org_id)
         
         # Check if name is being changed and conflicts with another org
@@ -135,7 +138,10 @@ class OrganizationService:
             setattr(organization, key, value)
         
         organization.updated_at = datetime.utcnow()
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
         
         return organization
     

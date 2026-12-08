@@ -51,8 +51,8 @@ const EventsDiscovery = () => {
   return (
     <PublicShell>
       <section className="ah-band relative overflow-hidden rounded-3xl px-5 py-7 sm:px-10 sm:py-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">AccessHub events</p>
-        <h1 className="mt-2 font-display text-[26px] font-bold leading-tight text-white sm:text-4xl">Find an event and register</h1>
+        <p className="text-[0.7857rem] font-semibold uppercase tracking-[0.14em] text-white/75">AccessHub events</p>
+        <h1 className="mt-2 font-display text-[1.8571rem] font-bold leading-tight text-white sm:text-4xl">Find an event and register</h1>
         <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">
           Register yourself, your group or your company in a minute. You get one QR pass to show at the entrance.
         </p>

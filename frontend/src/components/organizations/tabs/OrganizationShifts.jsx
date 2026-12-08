@@ -552,7 +552,7 @@ const OrganizationShifts = ({ organizationId, organization }) => {
         open={showShiftModal}
         onCancel={() => { setShowShiftModal(false); shiftForm.resetFields(); }}
         footer={null}
-        width={620}
+        width={465}
       >
         <Form form={shiftForm} layout="vertical" onFinish={handleShiftSubmit} className="mt-4">
           <Form.Item name="name" label="Shift Name" rules={[{ required: true, message: 'Please enter shift name' }]}>
@@ -621,7 +621,7 @@ const OrganizationShifts = ({ organizationId, organization }) => {
         open={showHolidayModal}
         onCancel={() => { setShowHolidayModal(false); holidayForm.resetFields(); }}
         footer={null}
-        width={500}
+        width={375}
       >
         <Form form={holidayForm} layout="vertical" onFinish={handleHolidaySubmit} className="mt-4">
           <Form.Item name="name" label="Holiday Name" rules={[{ required: true, message: 'Please enter holiday name' }]}>

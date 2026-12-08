@@ -353,7 +353,7 @@ const CameraLiveView = ({ camera, open, onClose }) => {
       open={open}
       onCancel={onClose}
       footer={null}
-      width={1100}
+      width={825}
       title={
         <div className="flex flex-wrap items-center gap-3 pr-8">
           <span className="font-display text-lg font-bold text-fg">{camera?.name}</span>
@@ -436,26 +436,26 @@ const CameraLiveView = ({ camera, open, onClose }) => {
           <div className="space-y-4">
             {hasFrame && (
               <div className="rounded-xl border border-ink-200 p-3 bg-ink-50/50">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-2">Capture Details</div>
+                <div className="text-[0.7857rem] font-semibold uppercase tracking-wider text-fg-subtle mb-2">Capture Details</div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-ink-400 block text-[10px]">Capture Time</span>
+                    <span className="text-ink-400 block text-[0.7143rem]">Capture Time</span>
                     <span className="font-mono text-ink-800 font-semibold">{formatCaptureTime(live?.ts)}</span>
                   </div>
                   <div>
-                    <span className="text-ink-400 block text-[10px]">Frame Age</span>
+                    <span className="text-ink-400 block text-[0.7143rem]">Frame Age</span>
                     <span className={`font-mono font-semibold ${delayed ? 'text-amber-600' : 'text-emerald-600'}`}>
                       {frameAge.toFixed(1)}s {delayed ? '(delayed)' : ''}
                     </span>
                   </div>
                   {live?.width && live?.height && (
                     <div>
-                      <span className="text-ink-400 block text-[10px]">Resolution</span>
+                      <span className="text-ink-400 block text-[0.7143rem]">Resolution</span>
                       <span className="font-mono text-ink-800">{live.width}×{live.height}</span>
                     </div>
                   )}
                   <div>
-                    <span className="text-ink-400 block text-[10px]">Framerate</span>
+                    <span className="text-ink-400 block text-[0.7143rem]">Framerate</span>
                     <span className="font-mono text-ink-800">{fps ? `${fps.toFixed(1)} fps` : '–'}</span>
                   </div>
                 </div>

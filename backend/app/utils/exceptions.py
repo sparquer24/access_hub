@@ -54,8 +54,8 @@ class ConflictError(APIException):
     """Conflict error (409)"""
     status_code = 409
     
-    def __init__(self, message='Resource already exists'):
-        super().__init__(message, 409)
+    def __init__(self, message='Resource already exists', payload=None):
+        super().__init__(message, 409, payload)
 
 
 class InternalServerError(APIException):

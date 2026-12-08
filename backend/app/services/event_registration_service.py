@@ -18,7 +18,7 @@ from ..models.event import (
 )
 from ..utils.event_helpers import (
     EMAIL_RE, PHONE_CHARS_RE, fmt_local, fmt_utc, hash_token, new_access_token, new_registration_number,
-    normalize_email, normalize_phone, qr_payload, utc_now,
+    normalize_email, normalize_phone, qr_payload, to_local, utc_now,
 )
 from ..utils.exceptions import APIException, NotFoundError, ValidationError
 from .event_service import merged_form_fields, registration_window
@@ -424,19 +424,40 @@ def qr_for(registration):
 
 
 def pass_to_dict(registration):
+    from . import event_branding_service as branding_svc
+    from .event_pass.view import PassView, person_detail, build_instructions, resolve_category
+
     event = registration.event
     tz = event.timezone
+    rtype = registration.registration_type
+    category = resolve_category(rtype)
+    local_start, local_end = to_local(event.start_at, tz), to_local(event.end_at, tz)
+    # Same entry instructions as the PDF, from the same rules
+    instructions = build_instructions(
+        PassView(event_title=event.title, registration_number=registration.registration_number,
+                 status=registration.status, participant_count=registration.participant_count or 1),
+        branding_svc.pass_settings_to_dict(event)['entry_instructions'],
+        bool(local_start and local_end and local_start.date() != local_end.date()),
+    )
     return {
         'registration_number': registration.registration_number,
         'status': registration.status,
         'qr': qr_for(registration),
         'can_cancel': attendee_can_cancel(registration),
-        'registration_type': registration.registration_type.name,
-        'kind': registration.registration_type.kind,
+        'registration_type': rtype.name,
+        'kind': rtype.kind,
+        'pass_category': category,
+        'access_areas': list(rtype.access_areas or []),
+        'instructions': instructions,
+        'support': branding_svc.support_contacts(event),
+        'branding': branding_svc.public_branding(event),
         'company_name': registration.company_name,
         'contact_name': registration.contact_name,
         'participant_count': registration.participant_count,
         'participants': [p.full_name for p in registration.participants],
+        # 'Designation · Organisation' of a one-person registration, as printed on the PDF
+        'attendee_detail': (person_detail(registration.participants[0])
+                            if registration.participant_count == 1 and registration.participants else None),
         'rejected_reason': registration.rejected_reason if registration.status == REJECTED else None,
         'created_at': fmt_utc(registration.created_at),
         'event': {
@@ -448,6 +469,8 @@ def pass_to_dict(registration):
             'end_at': fmt_local(event.end_at, tz),
             'status': event.status,
             'organization_name': event.organization.name if event.organization else None,
+            'category_name': event.category.name if event.category else None,
+            'banner_url': branding_svc.banner_url(event),
         },
     }
 
@@ -514,6 +537,7 @@ def registration_detail(registration):
     data = registration_summary(registration, checked)
     data.update({
         'participants': participants,
+        'pass': pass_to_dict(registration),  # the pass exactly as the attendee sees it
         'qr': qr_for(registration),
         'qr_version': registration.qr_version,
         'rejected_reason': registration.rejected_reason,

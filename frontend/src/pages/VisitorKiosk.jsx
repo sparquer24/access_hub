@@ -518,7 +518,7 @@ export const VisitorKiosk = () => {
                           >
                             <div>
                               <p className="font-semibold">{h.name}</p>
-                              <p className="text-[10px] opacity-75">{h.department} • {h.designation}</p>
+                              <p className="text-[0.7143rem] opacity-75">{h.department} • {h.designation}</p>
                             </div>
                             {walkInForm.host_employee_id === h.id && (
                               <CheckCircle className="w-4 h-4 text-white" />
@@ -580,11 +580,11 @@ export const VisitorKiosk = () => {
 
             {/* Pass Card with QR */}
             <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-2xl max-w-xs mx-auto mb-6 text-center">
-              <p className="text-[11px] font-bold tracking-widest uppercase text-slate-400 mb-2">Visitor Pass</p>
+              <p className="text-[0.7857rem] font-bold tracking-widest uppercase text-slate-400 mb-2">Visitor Pass</p>
               <div className="bg-slate-50 p-3 rounded-2xl inline-block border border-slate-200 mb-3">
                 <QRCode
                   value={successData.pass_code}
-                  size={140}
+                  size={105}
                   bordered={false}
                   errorLevel="M"
                 />
@@ -593,7 +593,7 @@ export const VisitorKiosk = () => {
                 {successData.pass_code}
               </p>
               <p className="text-xs text-slate-500 font-medium">{orgName}</p>
-              <p className="text-[10px] text-slate-400 mt-1">Checked in at {successData.check_in_time}</p>
+              <p className="text-[0.7143rem] text-slate-400 mt-1">Checked in at {successData.check_in_time}</p>
             </div>
 
             <p className="text-xs text-slate-400 mb-4">

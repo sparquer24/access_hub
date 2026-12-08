@@ -14,6 +14,16 @@ export default {
   ],
   darkMode: 'class',
   theme: {
+    // Breakpoints at 0.75x the Tailwind defaults (640/768/1024/1280/1536), to go
+    // with the 10.5px root in index.css: pages switch layout at the same screen
+    // widths the old design did at 75% browser zoom.
+    screens: {
+      sm: '480px',
+      md: '576px',
+      lg: '768px',
+      xl: '960px',
+      '2xl': '1152px',
+    },
     extend: {
       colors: {
         // Brand — Sparquer pink. Primary actions, focus, active states.
@@ -82,8 +92,8 @@ export default {
         error: '#DC2626',
         info: '#45458D',
       },
-      // The root font-size is 87.5% (14px), which made the default text-xs
-      // 10.5px. Hold it at 12px / 16px so captions and labels stay legible.
+      // text-xs is held at 0.857rem / 1.143rem (12px / 16px on the old 14px
+      // root; 9px / 12px on today's 10.5px root) instead of the default 0.75rem.
       fontSize: {
         xs: ['0.857143rem', { lineHeight: '1.142857rem' }],
       },

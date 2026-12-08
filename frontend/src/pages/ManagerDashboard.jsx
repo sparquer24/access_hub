@@ -187,7 +187,7 @@ function ManagerDashboard() {
               <Sparkles className="h-5 w-5 text-brand-600" />
             </div>
             <h2 className="text-lg font-bold text-ink-900">AI Team Analysis</h2>
-            <span className="text-[11px] bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Live Analysis</span>
+            <span className="text-[0.7857rem] bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Live Analysis</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
             <div className="p-4 bg-brand-50/50 rounded-xl border border-brand-50">

@@ -603,8 +603,8 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
         .visitor-form-card {
           background: rgb(var(--ah-surface));
           border: 1px solid rgb(var(--ah-line-strong));
-          border-radius: 8px;
-          padding: 16px;
+          border-radius: 0.5714rem;
+          padding: 1.1429rem;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -614,24 +614,24 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
         }
 
         .form-field-group {
-          margin-bottom: 12px;
+          margin-bottom: 0.8571rem;
         }
 
         .form-field-label {
           display: block;
-          font-size: 12px;
+          font-size: 0.8571rem;
           font-weight: 600;
           color: rgb(var(--ah-fg-muted));
-          margin-bottom: 6px;
+          margin-bottom: 0.4286rem;
           letter-spacing: 0.3px;
         }
 
         .form-field-input {
           width: 100%;
-          padding: 8px 12px;
+          padding: 0.5714rem 0.8571rem;
           border: 1px solid rgb(var(--ah-line-strong));
-          border-radius: 6px;
-          font-size: 14px;
+          border-radius: 0.4286rem;
+          font-size: 1rem;
           color: rgb(var(--ah-fg));
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
           background: rgb(var(--ah-surface));
@@ -649,8 +649,8 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
         }
 
         .form-error-message {
-          margin-top: 4px;
-          font-size: 12px;
+          margin-top: 0.2857rem;
+          font-size: 0.8571rem;
           color: #dc2626;
           font-weight: 500;
         }
@@ -662,17 +662,17 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
         }
 
         .form-section-title {
-          font-size: 14px;
+          font-size: 1rem;
           font-weight: 700;
           color: rgb(var(--ah-brand));
-          margin-bottom: 12px;
-          padding-bottom: 8px;
+          margin-bottom: 0.8571rem;
+          padding-bottom: 0.5714rem;
           border-bottom: 2px solid rgb(var(--ah-line));
           letter-spacing: 0.5px;
         }
 
         .form-section-spacing {
-          margin-bottom: 20px;
+          margin-bottom: 1.4286rem;
         }
       `}</style>
       <div className="w-full">
@@ -825,12 +825,12 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                             <h5 className="text-xs font-bold text-ink-800">
                               Face angles <span className="font-normal text-ink-500">(recommended)</span>
                             </h5>
-                            <p className="mt-0.5 text-[11px] text-ink-500">
+                            <p className="mt-0.5 text-[0.7857rem] text-ink-500">
                               Four extra views (left, right, chin up, chin down) help cameras recognise the visitor while walking.
                             </p>
                           </div>
                           {Object.keys(faceAngles).length > 0 && !showAngleCapture && (
-                            <span className="shrink-0 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700">
+                            <span className="shrink-0 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-[0.7857rem] font-semibold text-green-700">
                               {Object.keys(faceAngles).length} of {ANGLE_STEPS.length}
                             </span>
                           )}
@@ -855,7 +855,7 @@ const VisitorEntryForm = ({ organizationId, organization, onSubmitSuccess }) => 
                                 {ANGLE_STEPS.filter((s) => faceAngles[s.key]).map((s) => (
                                   <figure key={s.key} className="text-center">
                                     <img src={toDataUrl(faceAngles[s.key].image)} alt={s.title} className="mx-auto h-14 aspect-[7/9] rounded object-cover" />
-                                    <figcaption className="mt-0.5 text-[10px] text-ink-500">{s.title}</figcaption>
+                                    <figcaption className="mt-0.5 text-[0.7143rem] text-ink-500">{s.title}</figcaption>
                                   </figure>
                                 ))}
                               </div>

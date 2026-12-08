@@ -193,7 +193,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
         {
             title: 'S.No',
             key: 'serial_number',
-            width: 80,
+            width: 60,
             render: (_, __, index) => {
                 const currentPage = pagination.current || 1;
                 const pageSize = pagination.pageSize || 10;
@@ -330,7 +330,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                 if (status === 'absent') color = 'red';
                 if (status === 'on_leave') color = 'blue';
 
-                return <Tag color={color} style={{ fontSize: '10px', lineHeight: '18px' }}>{text}</Tag>;
+                return <Tag color={color} style={{ fontSize: '7.5px', lineHeight: '13.5px' }}>{text}</Tag>;
             }
         },
         {
@@ -398,7 +398,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
         <div className="space-y-3">
             {/* Filters */}
             <div className="bg-white p-3 rounded-lg shadow-sm border border-ink-200 flex flex-wrap gap-3 items-center justify-between">
-                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 flex-1 min-w-0 sm:min-w-[300px]">
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 flex-1 min-w-0 sm:min-w-[21.4286rem]">
                     <Input
                         prefix={<span><LuSearch className="ah-icon" aria-hidden="true" /></span>}
                         placeholder="Search..."
@@ -428,7 +428,7 @@ const EmployeeAttendanceLogs = ({ employees = [], onEmployeeClick, organizationI
                     <Select
                         defaultValue="all"
                         onSelect={setStatusFilter}
-                        className="min-w-[120px]"
+                        className="min-w-[8.5714rem]"
                         size="small"
                     >
                         <Option value="all">All Status</Option>

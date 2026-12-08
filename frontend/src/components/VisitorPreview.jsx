@@ -25,9 +25,9 @@ const VisitorPreview = () => {
     })();
   }, [aadhaar]);
 
-  if (!data) return <div style={{ padding: 24 }}>Loading...</div>;
+  if (!data) return <div style={{ padding: 18 }}>Loading...</div>;
 
-  if (!data) return <div style={{ padding: 24 }}>Loading...</div>;
+  if (!data) return <div style={{ padding: 18 }}>Loading...</div>;
 
   return (
     <div className="visitor-preview-container">
@@ -55,7 +55,7 @@ const VisitorPreview = () => {
               <button
                 className="vp-btn"
                 onClick={() => navigate("/user_dashboard")}
-                style={{ marginRight: 12 }}
+                style={{ marginRight: 9 }}
               >
                 &#8592; Back to Dashboard
               </button>

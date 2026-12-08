@@ -166,7 +166,7 @@ const Header = () => {
               aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDarkMode ? 'Light mode' : 'Dark mode'}
             >
-              {isDarkMode ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+              {isDarkMode ? <Sun className="w-[1.2857rem] h-[1.2857rem]" /> : <Moon className="w-[1.2857rem] h-[1.2857rem]" />}
             </button>
 
             {user ? (

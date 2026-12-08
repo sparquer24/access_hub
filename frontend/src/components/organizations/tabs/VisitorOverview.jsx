@@ -187,7 +187,7 @@ const VisitorOverview = ({ organizationId, refreshTrigger }) => {
               <XAxis dataKey="label" {...axisProps} />
               <YAxis {...axisProps} allowDecimals={false} />
               <Tooltip contentStyle={chartTooltipStyle} cursor={{ stroke: CHART_COLORS.grid, strokeWidth: 1.5 }} />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+              <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 9 }} />
               <Line type="monotone" dataKey="male" name="Male" stroke={CHART_COLORS.navy} strokeWidth={2.5}
                 dot={{ r: 3, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 5 }} />
               <Line type="monotone" dataKey="female" name="Female" stroke={CHART_COLORS.pink} strokeWidth={2.5}
@@ -226,7 +226,7 @@ const VisitorOverview = ({ organizationId, refreshTrigger }) => {
             <XAxis dataKey="label" {...axisProps} />
             <YAxis {...axisProps} allowDecimals={false} />
             <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} />
-            <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+            <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 9 }} />
             {hourlyHasCount && <Bar dataKey="count" name="Visitors" fill={CHART_COLORS.navy} radius={[4, 4, 0, 0]} />}
             {!hourlyHasCount && <Bar dataKey="male" name="Male" stackId="h" fill={CHART_COLORS.navy} />}
             {!hourlyHasCount && <Bar dataKey="female" name="Female" stackId="h" fill={CHART_COLORS.pink} radius={[4, 4, 0, 0]} />}

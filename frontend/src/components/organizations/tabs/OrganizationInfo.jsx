@@ -453,7 +453,7 @@ const OrganizationInfo = ({ organization, onNavigate, alertCount = 0, onOpenAler
                       <XAxis dataKey="name" {...axisProps} />
                       <YAxis {...axisProps} />
                       <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} />
-                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                      <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 9 }} />
                       <Bar dataKey="onTime" name="On Time" stackId="p" fill={STATUS_SCALE.good} />
                       <Bar dataKey="late" name="Late" stackId="p" fill={STATUS_SCALE.watch} />
                       <Bar dataKey="absent" name="Absent" stackId="p" fill={STATUS_SCALE.problem} radius={[4, 4, 0, 0]} />
@@ -466,9 +466,9 @@ const OrganizationInfo = ({ organization, onNavigate, alertCount = 0, onOpenAler
                     <BarChart data={departmentAttendanceData} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
                       <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} />
                       <XAxis type="number" domain={[0, 100]} {...axisProps} />
-                      <YAxis dataKey="name" type="category" width={92} {...axisProps} />
+                      <YAxis dataKey="name" type="category" width={69} {...axisProps} />
                       <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [`${value}%`, 'Attendance']} />
-                      <Bar dataKey="rate" radius={[0, 4, 4, 0]} barSize={14}>
+                      <Bar dataKey="rate" radius={[0, 4, 4, 0]} barSize={10.5}>
                         {departmentAttendanceData.map((entry, index) => (
                           <Cell key={`dept-${index}`} fill={entry.rate >= 85 ? STATUS_SCALE.good : STATUS_SCALE.problem} />
                         ))}
@@ -509,7 +509,7 @@ const OrganizationInfo = ({ organization, onNavigate, alertCount = 0, onOpenAler
                     <XAxis dataKey="name" {...axisProps} />
                     <YAxis {...axisProps} allowDecimals={false} />
                     <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [`${value} visitors`, 'Visitors']} />
-                    <Bar dataKey="value" fill={CHART_COLORS.navy} radius={[4, 4, 0, 0]} barSize={18} />
+                    <Bar dataKey="value" fill={CHART_COLORS.navy} radius={[4, 4, 0, 0]} barSize={13.5} />
                   </BarChart>
                 </ChartBox>
               </Panel>
@@ -700,7 +700,7 @@ const OrganizationInfo = ({ organization, onNavigate, alertCount = 0, onOpenAler
                       {feature.enabled
                         ? <Check className="w-3 h-3 text-brand-600" />
                         : <span className="w-1.5 h-1.5 rounded-full bg-ink-300" />}
-                      <span className="truncate max-w-[120px]">{feature.label}</span>
+                      <span className="truncate max-w-[8.5714rem]">{feature.label}</span>
                     </li>
                   ))}
                 </ul>

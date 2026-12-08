@@ -14,6 +14,7 @@ import OrganizationVisitors from './tabs/OrganizationVisitors';
 import OrganizationLPR from './tabs/OrganizationLPR';
 import OnSiteRoster from './tabs/OnSiteRoster';
 import OrganizationAccessControl from './tabs/OrganizationAccessControl';
+import OrganizationAccounts from './tabs/OrganizationAccounts';
 import OrganizationEvents from '../events/OrganizationEvents';
 import OrganizationHelp from './OrganizationHelp';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,7 +23,7 @@ import { visitorService } from '../../services/visitorService';
 import { getOrgModules, hasEmployeeDirectory, hasAlerts, hasPeopleModule, usesCameras } from '../../utils/modules';
 import {
   ArrowLeft, Edit2, Ban, CheckCircle, Building2, Bell, Home, Users, UserRoundCheck, CarFront, Camera, MapPin, ShieldCheck, Radio,
-  HelpCircle, LayoutDashboard, LayoutGrid, AlertTriangle, Settings, MoreVertical, X, ChevronRight, XCircle, CalendarDays
+  HelpCircle, LayoutDashboard, LayoutGrid, AlertTriangle, Settings, MoreVertical, X, ChevronRight, XCircle, CalendarDays, KeyRound
 } from 'lucide-react';
 
 // Plain-language menu. The ids are the URL segments (kept so old links still work);
@@ -37,6 +38,7 @@ const NAV_META = {
   events: { label: 'Events', hint: 'Events, registrations and QR check-in', icon: CalendarDays, group: 'people', shortLabel: 'Events' },
   cameras: { label: 'Cameras', hint: 'Add cameras and check they are working', icon: Camera, group: 'setup', shortLabel: 'Cameras' },
   locations: { label: 'Sites & Areas', hint: 'Gates, floors, and rooms your cameras watch', icon: MapPin, group: 'setup', shortLabel: 'Sites' },
+  accounts: { label: 'Sign-in Accounts', hint: 'Usernames, passwords and roles of everyone who can sign in', icon: KeyRound, group: 'setup', shortLabel: 'Accounts' },
 };
 
 const NAV_GROUPS = [
@@ -181,6 +183,8 @@ const OrganizationDetail = ({
     if (modules.event_management) tabs.push({ id: 'events' });
     if (usesCameras(modules) && enabledFeatures.camera_integration !== false) tabs.push({ id: 'cameras' });
     if (enabledFeatures.multi_location !== false) tabs.push({ id: 'locations' });
+    // Always: every organization, whatever its modules, needs at least an admin login
+    if (isSuperAdmin || hasRole('org_admin')) tabs.push({ id: 'accounts' });
 
     return tabs;
   };
@@ -302,7 +306,7 @@ const OrganizationDetail = ({
                 </button>
               )}
               <div className="hidden sm:flex w-10 h-10 shrink-0 rounded-xl bg-brand-100 text-brand-600 ring-1 ring-inset ring-brand-100 items-center justify-center">
-                <Building2 className="w-[20px] h-[20px]" />
+                <Building2 className="w-[1.4286rem] h-[1.4286rem]" />
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="font-display text-base sm:text-xl font-bold tracking-tight text-fg truncate leading-tight">
@@ -343,7 +347,7 @@ const OrganizationDetail = ({
                   <Bell className={`w-4 h-4 ${alertCount > 0 ? 'animate-heartbeat' : ''}`} />
                   <span className="hidden md:inline">Alerts</span>
                   {alertCount > 0 && (
-                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold flex items-center justify-center leading-none">
+                    <span className="min-w-[1.2857rem] h-[1.2857rem] px-1 rounded-full bg-red-600 text-white text-[0.7857rem] font-semibold flex items-center justify-center leading-none">
                       {alertCount}
                     </span>
                   )}
@@ -453,7 +457,7 @@ const OrganizationDetail = ({
                 if (items.length === 0) return null;
                 return (
                   <div key={group.id}>
-                    <div className="flex items-center gap-2 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                    <div className="flex items-center gap-2 px-3 py-2 text-[0.7857rem] font-semibold uppercase tracking-wider text-ink-500">
                       <group.icon className="w-4 h-4" />
                       {group.label}
                     </div>
@@ -513,7 +517,7 @@ const OrganizationDetail = ({
                 if (items.length === 0) return null;
                 return (
                   <div key={group.id}>
-                    <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 flex items-center gap-1.5">
+                    <p className="px-3 mb-1.5 text-[0.7857rem] font-semibold uppercase tracking-wider text-ink-500 flex items-center gap-1.5">
                       <group.icon className="w-4 h-4" />
                       {group.label}
                     </p>
@@ -534,7 +538,7 @@ const OrganizationDetail = ({
                                 : 'text-ink-600 font-medium hover:text-ink-900 hover:bg-ink-100'
                               }`}
                             >
-                              <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand-600' : 'text-ink-400'}`} />
+                              <Icon className={`w-[1.2857rem] h-[1.2857rem] shrink-0 ${active ? 'text-brand-600' : 'text-ink-400'}`} />
                               <span className="truncate">{meta.label}</span>
                               {active && <ChevronRight className="w-4 h-4 text-brand-500 ml-auto" />}
                             </button>
@@ -641,6 +645,12 @@ const OrganizationDetail = ({
                     go={(sub, options) => navigate(`${getOrganizationBasePath()}/events${sub ? `/${sub}` : ''}`, options)}
                   />
                 )}
+                {activeTab === 'accounts' && (
+                  <OrganizationAccounts
+                    organizationId={id}
+                    organization={organization}
+                  />
+                )}
                 {activeTab === 'lpr' && (
                   <OrganizationLPR
                     organization={organization}
@@ -700,12 +710,12 @@ const OrganizationDetail = ({
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[11px] font-medium min-w-0 transition-colors ${active
+                    className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[0.7857rem] font-medium min-w-0 transition-colors ${active
                       ? 'bg-brand-50 text-brand-700 font-semibold'
                       : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                     }`}
                   >
-                    <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand-600' : 'text-fg-subtle'}`} />
+                    <Icon className={`w-[1.2857rem] h-[1.2857rem] shrink-0 ${active ? 'text-brand-600' : 'text-fg-subtle'}`} />
                     <span className="w-full truncate text-center leading-tight">{meta.shortLabel}</span>
                   </button>
                 );
@@ -715,12 +725,12 @@ const OrganizationDetail = ({
                   type="button"
                   onClick={() => setIsMobileMenuOpen(true)}
                   aria-label="All sections"
-                  className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[11px] font-medium min-w-0 transition-colors ${isMobileMenuOpen
+                  className={`flex flex-col items-center justify-center gap-0.5 h-13 py-1.5 px-1 rounded-xl text-[0.7857rem] font-medium min-w-0 transition-colors ${isMobileMenuOpen
                     ? 'bg-brand-50 text-brand-700 font-semibold'
                     : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                   }`}
                 >
-                  <LayoutGrid className="w-[18px] h-[18px] shrink-0 text-brand-600" />
+                  <LayoutGrid className="w-[1.2857rem] h-[1.2857rem] shrink-0 text-brand-600" />
                   <span className="w-full truncate text-center leading-tight">More</span>
                 </button>
               )}

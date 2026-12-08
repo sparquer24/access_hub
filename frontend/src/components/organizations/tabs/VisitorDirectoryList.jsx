@@ -257,7 +257,7 @@ const VisitorDirectoryList = ({ organizationId, refreshTrigger = 0, onEditVisito
         open={!!historyVisitor}
         onCancel={() => setHistoryVisitor(null)}
         footer={null}
-        width={860}
+        width={645}
         destroyOnClose
         title={historyVisitor?.name ? `Visit history · ${historyVisitor.name}` : 'Visit history'}
       >

@@ -98,6 +98,9 @@ class OrganizationCreateSchema(Schema):
         validate=validate.OneOf(['free', 'starter', 'professional', 'enterprise'])
     )
     enabled_features = fields.Dict(load_default=dict)
+    # The organization's first admin login, created in the same transaction:
+    # {username, email, password?}; leave out password to get a temporary one back.
+    admin = fields.Dict(load_default=None, allow_none=True)
 
 
 class OrganizationUpdateSchema(Schema):
@@ -122,6 +125,10 @@ class OrganizationUpdateSchema(Schema):
     )
     enabled_features = fields.Dict()
     is_active = fields.Boolean()
+    # Admin login, saved in the same transaction. With id: change that admin's
+    # {username?, email?, password? | generate_password?}. Without id: add a new
+    # admin {username, email, password?}.
+    admin = fields.Dict(load_default=None, allow_none=True)
 
 
 class OrganizationListSchema(Schema):

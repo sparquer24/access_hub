@@ -15,8 +15,8 @@ export default function AlertCard({ alert, onMarkHandled, onViewImage }) {
         title={imageUrl ? 'Click to enlarge' : 'No photo for this alert'}
         aria-label={imageUrl ? 'Enlarge person photo' : 'No photo'}
         style={{
-          width: 56, height: 56, flexShrink: 0, borderRadius: 6, overflow: 'hidden', padding: 0,
-          border: '1px solid #e2e8f0', background: '#f8fafc', marginRight: 10,
+          width: 42, height: 42, flexShrink: 0, borderRadius: 6, overflow: 'hidden', padding: 0,
+          border: '1px solid #e2e8f0', background: '#f8fafc', marginRight: 8,
           cursor: imageUrl ? 'zoom-in' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
@@ -24,7 +24,7 @@ export default function AlertCard({ alert, onMarkHandled, onViewImage }) {
           <img src={imageUrl} alt="Person seen by the camera" loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
-          <span style={{ fontSize: 22, color: '#cbd5e1' }} aria-hidden="true">👤</span>
+          <span style={{ fontSize: 16.5, color: '#cbd5e1' }} aria-hidden="true">👤</span>
         )}
       </button>
       <div className="alerts-card-left">

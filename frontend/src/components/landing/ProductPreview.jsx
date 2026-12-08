@@ -27,9 +27,9 @@ const NAV = [LayoutGrid, Users, ScanFace, Car, CalendarDays, Settings];
 const ProductPreview = () => (
   <div className="relative select-none" aria-hidden="true">
     {/* Glow */}
-    <div className="absolute -inset-x-10 -top-10 -bottom-6 bg-aurora opacity-[0.10] blur-[70px] rounded-[48px]" />
+    <div className="absolute -inset-x-10 -top-10 -bottom-6 bg-aurora opacity-[0.10] blur-[5rem] rounded-[3.4286rem]" />
 
-    <div className="relative rounded-[22px] border border-ink-200 bg-white p-2 shadow-2xl">
+    <div className="relative rounded-[1.5714rem] border border-ink-200 bg-white p-2 shadow-2xl">
       <div className="rounded-2xl border border-ink-200/80 bg-white overflow-hidden">
         {/* Window bar */}
         <div className="flex items-center gap-3 px-4 h-10 border-b border-ink-100 bg-ink-50/70">
@@ -38,7 +38,7 @@ const ProductPreview = () => (
             <span className="w-2.5 h-2.5 rounded-full bg-ink-200" />
             <span className="w-2.5 h-2.5 rounded-full bg-ink-200" />
           </div>
-          <div className="mx-auto flex items-center gap-2 h-6 px-3 rounded-md bg-white border border-ink-100 text-[11px] text-ink-500">
+          <div className="mx-auto flex items-center gap-2 h-6 px-3 rounded-md bg-white border border-ink-100 text-[0.7857rem] text-ink-500">
             <ShieldCheck className="w-3 h-3 text-green-600" /> AccessHub · Overview
           </div>
         </div>
@@ -58,10 +58,10 @@ const ProductPreview = () => (
           <div className="flex-1 min-w-0 p-4 sm:p-5 bg-[#FAFAFE]">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-[13px] font-semibold text-ink-900">Good morning, Admin</p>
-                <p className="text-[11px] text-ink-500">Head office · All locations</p>
+                <p className="text-[0.9286rem] font-semibold text-ink-900">Good morning, Admin</p>
+                <p className="text-[0.7857rem] text-ink-500">Head office · All locations</p>
               </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-green-50 text-green-700 text-[11px] font-semibold">
+              <span className="hidden sm:inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-green-50 text-green-700 text-[0.7857rem] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> 12 cameras online
               </span>
             </div>
@@ -72,9 +72,9 @@ const ProductPreview = () => (
                   <span className={`inline-flex w-7 h-7 rounded-lg items-center justify-center mb-2 ${tone}`}>
                     <Icon className="w-3.5 h-3.5" />
                   </span>
-                  <p className="text-[10px] sm:text-[11px] text-ink-500 truncate">{label}</p>
+                  <p className="text-[0.7143rem] sm:text-[0.7857rem] text-ink-500 truncate">{label}</p>
                   <p className="font-display text-base sm:text-xl font-bold text-ink-900 leading-tight">{value}</p>
-                  <p className="hidden sm:block text-[10px] text-ink-500">{delta}</p>
+                  <p className="hidden sm:block text-[0.7143rem] text-ink-500">{delta}</p>
                 </div>
               ))}
             </div>
@@ -82,8 +82,8 @@ const ProductPreview = () => (
             <div className="grid grid-cols-1 md:grid-cols-5 gap-2.5">
               <div className="md:col-span-3 rounded-xl border border-ink-100 bg-white p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-[12px] font-semibold text-ink-900">Live access feed</p>
-                  <span className="text-[10px] text-ink-500">just now</span>
+                  <p className="text-[0.8571rem] font-semibold text-ink-900">Live access feed</p>
+                  <span className="text-[0.7143rem] text-ink-500">just now</span>
                 </div>
                 <ul className="space-y-1.5">
                   {FEED.map((row, i) => (
@@ -92,14 +92,14 @@ const ProductPreview = () => (
                       className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-ink-50 animate-feed-in"
                       style={{ animationDelay: `${600 + i * 180}ms` }}
                     >
-                      <span className="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 flex items-center justify-center">
+                      <span className="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-[0.7143rem] font-bold text-brand-700 flex items-center justify-center">
                         {row.initials}
                       </span>
                       <span className="flex-1 min-w-0">
-                        <span className="block text-[12px] font-medium text-ink-900 truncate">{row.name}</span>
-                        <span className="block text-[10px] text-ink-500 truncate">{row.meta}</span>
+                        <span className="block text-[0.8571rem] font-medium text-ink-900 truncate">{row.name}</span>
+                        <span className="block text-[0.7143rem] text-ink-500 truncate">{row.meta}</span>
                       </span>
-                      <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${row.tone}`}>{row.status}</span>
+                      <span className={`shrink-0 text-[0.7143rem] font-semibold px-2 py-0.5 rounded-full ${row.tone}`}>{row.status}</span>
                     </li>
                   ))}
                 </ul>
@@ -107,8 +107,8 @@ const ProductPreview = () => (
 
               <div className="hidden md:block md:col-span-2 rounded-xl border border-ink-100 bg-white p-3">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[12px] font-semibold text-ink-900">Attendance</p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-600">
+                  <p className="text-[0.8571rem] font-semibold text-ink-900">Attendance</p>
+                  <span className="inline-flex items-center gap-1 text-[0.7143rem] font-semibold text-green-600">
                     <TrendingUp className="w-3 h-3" /> this week
                   </span>
                 </div>
@@ -121,7 +121,7 @@ const ProductPreview = () => (
                           style={{ height: `${h}%` }}
                         />
                       </div>
-                      <span className="text-[9px] text-ink-500">{DAYS[i]}</span>
+                      <span className="text-[0.6429rem] text-ink-500">{DAYS[i]}</span>
                     </div>
                   ))}
                 </div>
@@ -138,8 +138,8 @@ const ProductPreview = () => (
         <ScanFace className="w-4 h-4" />
       </span>
       <span>
-        <span className="block text-[12px] font-semibold text-ink-900">Identity verified</span>
-        <span className="block text-[10px] text-ink-500">Main entrance</span>
+        <span className="block text-[0.8571rem] font-semibold text-ink-900">Identity verified</span>
+        <span className="block text-[0.7143rem] text-ink-500">Main entrance</span>
       </span>
     </div>
     <div className="hidden sm:flex absolute -right-5 bottom-16 items-center gap-2.5 rounded-2xl bg-white border border-ink-200 shadow-xl pl-2 pr-4 py-2">
@@ -147,8 +147,8 @@ const ProductPreview = () => (
         <Car className="w-4 h-4" />
       </span>
       <span>
-        <span className="block text-[12px] font-semibold text-ink-900">Vehicle checked</span>
-        <span className="block text-[10px] text-ink-500">Gate 2 · Allowed</span>
+        <span className="block text-[0.8571rem] font-semibold text-ink-900">Vehicle checked</span>
+        <span className="block text-[0.7143rem] text-ink-500">Gate 2 · Allowed</span>
       </span>
     </div>
   </div>

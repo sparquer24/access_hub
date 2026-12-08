@@ -35,7 +35,7 @@ const ForgotPassword = () => {
           <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 flex items-center justify-center mb-6">
             <MailCheck className="w-6 h-6" />
           </div>
-          <h1 className="font-display text-[28px] font-bold tracking-tight text-fg">Check with your admin</h1>
+          <h1 className="font-display text-[2rem] font-bold tracking-tight text-fg">Check with your admin</h1>
           <p className="mt-3 text-sm text-fg-muted leading-relaxed">
             AccessHub accounts are managed by your organization administrator. Reach out to them
             to reset the password for <span className="font-semibold text-fg">{email}</span>.
@@ -45,13 +45,13 @@ const ForgotPassword = () => {
       ) : (
         <div key="form" className="animate-fadeInUp">
           <div className="mb-8">
-            <h1 className="font-display text-[28px] sm:text-3xl font-bold tracking-tight text-fg">Reset your password</h1>
+            <h1 className="font-display text-[2rem] sm:text-3xl font-bold tracking-tight text-fg">Reset your password</h1>
             <p className="mt-2 text-sm text-fg-muted">
               Enter your email and we'll point you to the right place to regain access.
             </p>
           </div>
 
-          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/70 px-3.5 py-3 text-[13px] text-brand-800">
+          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/70 px-3.5 py-3 text-[0.9286rem] text-brand-800">
             <Info className="w-4 h-4 mt-0.5 shrink-0 text-brand-600" />
             Self-service reset isn't available yet — this confirms who to contact.
           </div>

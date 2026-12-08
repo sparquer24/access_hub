@@ -24,7 +24,7 @@ const Toast = ({ id, message, type, duration, removeToast }) => {
     >
       <span className={`absolute left-0 inset-y-0 w-1 ${tone.bar}`} aria-hidden="true" />
       <span className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center ${tone.icon}`}>
-        <Icon className="w-[18px] h-[18px]" />
+        <Icon className="w-[1.2857rem] h-[1.2857rem]" />
       </span>
       <p className="text-sm font-medium text-fg leading-snug pt-1.5">{message}</p>
       <button

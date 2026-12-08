@@ -3,7 +3,7 @@
  *   eventsService:       /api/v2/organizations/:orgId/...  (signed in: org admins; check-in also security)
  *   publicEventsService: /api/v2/public/...                 (no sign-in)
  */
-import api from './api';
+import api, { API_BASE } from './api';
 
 const org = (orgId) => `/api/v2/organizations/${orgId}`;
 const ev = (orgId, eventId) => `${org(orgId)}/events/${eventId}`;
@@ -34,6 +34,16 @@ export const eventsService = {
   exportFile: (orgId, eventId, level) =>
     api.get(`${ev(orgId, eventId)}/export`, { params: { level }, responseType: 'blob' }),
 
+  // Pass design: the organisation's branding, and pass PDFs (responses are blobs)
+  branding: (orgId) => api.get(`${org(orgId)}/event-branding`).then(data),
+  updateBranding: (orgId, payload) => api.put(`${org(orgId)}/event-branding`, payload).then(data),
+  passPdf: (orgId, eventId, regId, params = {}) =>
+    api.get(`${ev(orgId, eventId)}/registrations/${regId}/pass.pdf`, { params, responseType: 'blob' }),
+  passesPdf: (orgId, eventId, params = {}) =>
+    api.get(`${ev(orgId, eventId)}/passes.pdf`, { params, responseType: 'blob' }),
+  passPreviewPdf: (orgId, eventId, params = {}) =>
+    api.get(`${ev(orgId, eventId)}/pass-preview.pdf`, { params, responseType: 'blob' }),
+
   checkinEvents: (orgId) => api.get(`${org(orgId)}/event-check-in/events`).then(data),
   checkinOverview: (orgId, eventId) => api.get(`${ev(orgId, eventId)}/check-in`).then(data),
   lookup: (orgId, eventId, code) => api.post(`${ev(orgId, eventId)}/check-in/lookup`, { code }).then(data),
@@ -47,7 +57,12 @@ export const publicEventsService = {
   register: (slug, payload) => api.post(`/api/v2/public/events/${encodeURIComponent(slug)}/registrations`, payload).then(data),
   pass: (token) => api.get(`/api/v2/public/event-passes/${encodeURIComponent(token)}`).then(data),
   cancelPass: (token) => api.post(`/api/v2/public/event-passes/${encodeURIComponent(token)}/cancel`).then(data),
+  passPdf: (token, params = {}) =>
+    api.get(`/api/v2/public/event-passes/${encodeURIComponent(token)}/pdf`, { params, responseType: 'blob' }),
 };
+
+/** Branding images come back as API paths ('/api/v2/public/event-assets/...'). */
+export const assetUrl = (path) => (path ? `${API_BASE || ''}${path}` : null);
 
 /** Links people can open: the public event page and a pass. */
 export const eventPageUrl = (slug) => `${window.location.origin}/e/${slug}`;
@@ -56,3 +71,16 @@ export const passUrl = (token) => `${window.location.origin}/pass/${token}`;
 /** Field errors from an API error ({ 'participants.0.phone': 'Required', ... }). */
 export const apiFieldErrors = (error) => error?.response?.data?.errors || {};
 export const apiMessage = (error, fallback = 'Something went wrong') => error?.response?.data?.message || fallback;
+
+/** apiMessage for blob requests (PDF downloads), whose error body arrives as a Blob. */
+export const blobApiMessage = async (error, fallback = 'Something went wrong') => {
+  const body = error?.response?.data;
+  if (body instanceof Blob) {
+    try {
+      return JSON.parse(await body.text())?.message || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  return apiMessage(error, fallback);
+};

@@ -564,7 +564,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
             <table className="w-full text-left text-xs">
 
-              <thead className="bg-gray-50 border-b border-gray-200 text-gray-700 font-semibold uppercase tracking-wider text-[11px]">
+              <thead className="bg-gray-50 border-b border-gray-200 text-gray-700 font-semibold uppercase tracking-wider text-[0.7857rem]">
 
                 <tr>
 
@@ -660,7 +660,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
                       <div className="font-medium text-gray-800">{r.purpose_of_visit}</div>
 
-                      <div className="text-gray-500 text-[11px] capitalize mt-0.5">Type: {r.visitor_type}</div>
+                      <div className="text-gray-500 text-[0.7857rem] capitalize mt-0.5">Type: {r.visitor_type}</div>
 
                     </td>
 
@@ -672,7 +672,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
                       {r.expected_arrival_time && (
 
-                        <div className="text-gray-500 text-[11px]">Expected: {r.expected_arrival_time}</div>
+                        <div className="text-gray-500 text-[0.7857rem]">Expected: {r.expected_arrival_time}</div>
 
                       )}
 
@@ -769,7 +769,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
         footer={null}
 
-        width={560}
+        width={420}
 
       >
 
@@ -933,7 +933,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
         footer={null}
 
-        width={420}
+        width={315}
 
         centered
 
@@ -951,7 +951,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
                   value={activePass.qr_code_data || activePass.pass_code || 'PASS'}
 
-                  size={180}
+                  size={135}
 
                   className="mx-auto"
 
@@ -965,7 +965,7 @@ const VisitorPreRegistration = ({ organizationId, organization }) => {
 
             <div className="space-y-1">
 
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Visitor Gate Pass</span>
+              <span className="text-[0.7857rem] font-semibold uppercase tracking-wider text-gray-400">Visitor Gate Pass</span>
 
               <div className="flex items-center justify-center gap-2">
 

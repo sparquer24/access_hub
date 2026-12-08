@@ -177,7 +177,7 @@ const RegistrationForm = ({
       {/* Type */}
       {!lockType && (
         <fieldset>
-          <legend className="text-[15px] font-semibold text-fg mb-3">Registration type</legend>
+          <legend className="text-[1.0714rem] font-semibold text-fg mb-3">Registration type</legend>
           <div role="radiogroup" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {types.map((t) => {
               const Icon = KIND_ICON[t.kind] || User;
@@ -227,7 +227,7 @@ const RegistrationForm = ({
       {/* Company / group */}
       {isGroup && (
         <fieldset className="space-y-4">
-          <legend className="text-[15px] font-semibold text-fg mb-3">{type.kind === 'COMPANY' ? 'Company details' : 'Group details'}</legend>
+          <legend className="text-[1.0714rem] font-semibold text-fg mb-3">{type.kind === 'COMPANY' ? 'Company details' : 'Group details'}</legend>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="ah-label" htmlFor="company_name">
@@ -268,7 +268,7 @@ const RegistrationForm = ({
       {/* People */}
       <fieldset>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <legend className="text-[15px] font-semibold text-fg">
+          <legend className="text-[1.0714rem] font-semibold text-fg">
             {isGroup ? `Participants (${people.length})` : publicForm ? 'Your details' : 'Attendee details'}
           </legend>
           {isGroup && (

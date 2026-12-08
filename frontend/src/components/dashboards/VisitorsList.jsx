@@ -141,7 +141,7 @@ const VisitorsList = () => {
                   <div className="text-3xl">
                     <User className="w-8 h-8 text-ink-300" />
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusConfig(visitor.status).bgColor} ${getStatusConfig(visitor.status).textColor}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${getStatusConfig(visitor.status).bgColor} ${getStatusConfig(visitor.status).textColor}`}>
                     {getStatusConfig(visitor.status).icon} {getStatusConfig(visitor.status).label}
                   </span>
                 </div>

@@ -28,7 +28,7 @@ const FaceStatusBadge = ({ entity, onRetry, retrying = false }) => {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2">
       <span
-        className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 h-5 px-2 rounded-full text-[11px] font-semibold ring-1 ring-inset ${effectiveCls}`}
+        className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 h-5 px-2 rounded-full text-[0.7857rem] font-semibold ring-1 ring-inset ${effectiveCls}`}
         title={entity.face_enrollment_error || effectiveLabel}
       >
         <s.Icon className={`w-3 h-3 ${s.spin ? 'animate-spin' : ''}`} aria-hidden="true" />
@@ -39,13 +39,13 @@ const FaceStatusBadge = ({ entity, onRetry, retrying = false }) => {
           type="button"
           onClick={() => onRetry(entity)}
           disabled={retrying}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-[0.7857rem] font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" /> Try again
         </button>
       )}
       {key === 'failed' && entity.face_enrollment_error && (
-        <span className="basis-full text-[11px] text-red-600 leading-snug max-w-xs">
+        <span className="basis-full text-[0.7857rem] text-red-600 leading-snug max-w-xs">
           We could not register this face. Try again, or upload a clearer photo looking straight at the camera.
         </span>
       )}

@@ -18,7 +18,7 @@ const FILTERS = [
 
 const Field = ({ label, children }) => (
   <div className="min-w-0">
-    <div className="text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{label}</div>
+    <div className="text-[0.7857rem] font-semibold uppercase tracking-wide text-fg-subtle">{label}</div>
     <div className="mt-0.5 truncate text-sm text-ink-800">{children ?? '—'}</div>
   </div>
 );
@@ -88,7 +88,7 @@ const CameraLogsDrawer = ({ camera, status, open, onClose, onRestart, now = Date
     {
       title: 'Time',
       dataIndex: 'created_at',
-      width: 170,
+      width: 128,
       render: (v) => (
         <Tooltip title={formatDateTime(v)}>
           <span className="whitespace-nowrap text-xs text-ink-700">{timeAgo(v, now)}</span>
@@ -98,13 +98,13 @@ const CameraLogsDrawer = ({ camera, status, open, onClose, onRestart, now = Date
     {
       title: 'Status',
       dataIndex: 'status',
-      width: 90,
+      width: 68,
       render: (v) => <Tag color={LOG_STATUS[v]?.color}>{LOG_STATUS[v]?.label || v}</Tag>,
     },
     {
       title: 'Event',
       dataIndex: 'event_type',
-      width: 170,
+      width: 128,
       render: (v) => <span className="text-xs font-semibold text-ink-800">{eventLabel(v)}</span>,
     },
     {
@@ -113,14 +113,14 @@ const CameraLogsDrawer = ({ camera, status, open, onClose, onRestart, now = Date
       render: (v, row) => (
         <div className="text-xs text-ink-700">
           <div className="break-words">{v}</div>
-          {row.details?.debug && <div className="mt-1 break-words font-mono text-[11px] text-ink-500">{row.details.debug}</div>}
+          {row.details?.debug && <div className="mt-1 break-words font-mono text-[0.7857rem] text-ink-500">{row.details.debug}</div>}
         </div>
       ),
     },
     {
       title: 'Source',
       dataIndex: 'source',
-      width: 100,
+      width: 75,
       render: (v) => <span className="text-xs text-ink-500">{v}</span>,
     },
   ];
@@ -155,7 +155,7 @@ const CameraLogsDrawer = ({ camera, status, open, onClose, onRestart, now = Date
       }
       open={open}
       onClose={onClose}
-      width={Math.min(980, typeof window !== 'undefined' ? window.innerWidth : 980)}
+      width={Math.min(735, typeof window !== 'undefined' ? window.innerWidth : 735)}
       destroyOnClose
     >
       {camera && (

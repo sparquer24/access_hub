@@ -27,7 +27,7 @@ const AuthShell = ({ children }) => (
     {/* Brand panel */}
     <aside className="ah-band relative hidden lg:flex w-[46%] xl:w-[44%] flex-col justify-between p-10 xl:p-14 overflow-hidden">
       <div className="absolute inset-0 bg-dot-grid bg-dot opacity-[0.35] [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" aria-hidden="true" />
-      <div className="absolute -right-24 top-1/3 w-[28rem] h-[28rem] rounded-full bg-brand-600/20 blur-[110px]" aria-hidden="true" />
+      <div className="absolute -right-24 top-1/3 w-[28rem] h-[28rem] rounded-full bg-brand-600/20 blur-[7.8571rem]" aria-hidden="true" />
 
       <Link to="/" className="relative self-start rounded-xl" aria-label="AccessHub home">
         <BrandLogo size="md" tone="light" />
@@ -35,7 +35,7 @@ const AuthShell = ({ children }) => (
 
       <div className="relative max-w-md">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50 mb-4">Attendance · Visitors · Vehicles</p>
-        <h2 className="font-display text-4xl xl:text-[44px] font-bold leading-[1.08] tracking-tight text-white">
+        <h2 className="font-display text-4xl xl:text-[3.1429rem] font-bold leading-[1.08] tracking-tight text-white">
           People and vehicles,<br />
           <span className="bg-gradient-to-r from-brand-300 to-iris-300 bg-clip-text text-transparent">
             accounted for.
@@ -70,7 +70,7 @@ const AuthShell = ({ children }) => (
             >
               <span className={`w-2 h-2 rounded-full ${row.tone}`} />
               <span className="flex-1 min-w-0">
-                <span className="block text-[13px] font-medium text-white truncate">{row.who}</span>
+                <span className="block text-[0.9286rem] font-medium text-white truncate">{row.who}</span>
                 <span className="block text-xs text-white/50">{row.where}</span>
               </span>
               <span className="text-xs font-semibold text-white/70">{row.status}</span>
@@ -92,7 +92,7 @@ const AuthShell = ({ children }) => (
         </Link>
       </div>
       <div className="relative flex flex-1 items-center justify-center px-6 sm:px-10 py-10">
-        <div className="w-full max-w-[400px]">{children}</div>
+        <div className="w-full max-w-[28.5714rem]">{children}</div>
       </div>
       <p className="relative pb-6 text-center text-xs text-fg-subtle">
         © {new Date().getFullYear()} AccessHub

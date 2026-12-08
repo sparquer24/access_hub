@@ -16,7 +16,8 @@ from ..models.event import (
     Event, EventCheckin, EventParticipant, EventRegistration,
 )
 from ..utils.event_helpers import (
-    fmt_local, fmt_utc, is_qr_text, normalize_registration_number, parse_qr, to_local, utc_now,
+    PERSON_QR_PREFIX, fmt_local, fmt_utc, is_qr_text, normalize_registration_number, parse_person_qr, parse_qr,
+    to_local, utc_now,
 )
 from ..utils.exceptions import APIException, NotFoundError
 from .event_service import CHECKIN_OPENS_BEFORE, checkin_window, event_state, type_usage
@@ -127,7 +128,25 @@ def lookup(event, code):
         return _result(event, None, False, 'EMPTY', 'Scan a QR code or type a registration number.')
 
     registration = None
-    if is_qr_text(code):
+    person = None
+    if is_qr_text(code) and code.upper().startswith(PERSON_QR_PREFIX + '.'):
+        # A personal QR from a group pass: same checks, then point at that person
+        parsed = parse_person_qr(code)
+        if not parsed:
+            return _result(event, None, False, 'INVALID_QR', 'This QR code is not a valid AccessHub event pass.')
+        participant_id, version = parsed
+        person = db.session.get(EventParticipant, participant_id)
+        registration = person.registration if person else None
+        if registration is None:
+            return _result(event, None, False, 'NOT_FOUND', 'No registration found for this pass.')
+        if registration.event_id != event.id:
+            other = registration.event
+            return _result(event, None, False, 'WRONG_EVENT',
+                           f'This pass is for a different event: {other.title if other else "unknown"}.')
+        if version != registration.qr_version:
+            return _result(event, registration, False, 'QR_REPLACED',
+                           'This QR code has been replaced by a newer one. Ask for the latest pass.')
+    elif is_qr_text(code):
         parsed = parse_qr(code)
         if not parsed:
             return _result(event, None, False, 'INVALID_QR', 'This QR code is not a valid AccessHub event pass.')
@@ -155,6 +174,13 @@ def lookup(event, code):
         return _result(event, registration, False, 'WINDOW_CLOSED', message)
     result = _result(event, registration, True)
     reg = result['registration']
+    if person is not None:
+        result['scanned_participant_id'] = person.id
+        mine = next((p for p in reg['participants'] if p['id'] == person.id), None)
+        if mine and mine['checked_in_today']:
+            result['message'] = f'{person.full_name} has already checked in today.'
+            result['reason'] = 'ALREADY_CHECKED_IN'
+        return result
     if reg['checked_in_today'] == reg['participant_count']:
         result['message'] = 'Everyone on this registration has already checked in today.'
         result['reason'] = 'ALREADY_CHECKED_IN'

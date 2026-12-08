@@ -113,7 +113,7 @@ const LeaveRequestForm = ({ isOpen, onClose, onSuccess }) => {
             open={isOpen}
             onCancel={handleCancel}
             footer={null}
-            width={600}
+            width={450}
             destroyOnClose
         >
             <Form
@@ -173,7 +173,7 @@ const LeaveRequestForm = ({ isOpen, onClose, onSuccess }) => {
                         }}
                     />
                     {durationType === 'half_day' && totalDays > 1 && (
-                        <div style={{ color: '#ff4d4f', fontSize: 12, marginTop: 4 }}>
+                        <div style={{ color: '#ff4d4f', fontSize: 9, marginTop: 3 }}>
                             Half-day leave can only be applied for a single day
                         </div>
                     )}
@@ -209,7 +209,7 @@ const LeaveRequestForm = ({ isOpen, onClose, onSuccess }) => {
                 </Form.Item>
 
                 <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-                    <Button onClick={handleCancel} style={{ marginRight: 8 }}>
+                    <Button onClick={handleCancel} style={{ marginRight: 6 }}>
                         Cancel
                     </Button>
                     <Button

@@ -28,7 +28,7 @@ from .holiday import Holiday
 from .notification import Notification
 from .event import (
     EventCategory, Event, EventRegistrationType, EventRegistration,
-    EventParticipant, EventCheckin,
+    EventParticipant, EventCheckin, EventBranding,
 )
 from .access import AccessZone, AccessGrant, AccessWatchlist, visit_allowed_zones
 
@@ -65,6 +65,7 @@ __all__ = [
     "EventRegistration",
     "EventParticipant",
     "EventCheckin",
+    "EventBranding",
     "AccessZone",
     "AccessGrant",
     "AccessWatchlist",

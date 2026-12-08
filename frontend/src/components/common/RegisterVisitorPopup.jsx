@@ -96,11 +96,11 @@ const RegisterVisitorPopup = ({ visible, onClose }) => {
       title="Register New User"
       onCancel={onClose}
       footer={null}
-      width={800}
+      width={600}
       centered
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        <Row gutter={16}>
+        <Row gutter={12}>
           <Col span={12}>
             <Form.Item label="Full Name" name="fullName">
               <Input placeholder="Enter full name (letters only)" />

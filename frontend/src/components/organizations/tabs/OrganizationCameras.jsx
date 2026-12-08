@@ -76,7 +76,7 @@ const StageToggle = ({ label, stage, enabled, disabled, onClick }) => {
         type="button"
         disabled={disabled}
         onClick={(e) => { e.stopPropagation(); onClick(); }}
-        className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${c.cls} hover:brightness-95`}
+        className={`rounded px-1.5 py-0.5 text-[0.7857rem] font-semibold ring-1 ring-inset transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${c.cls} hover:brightness-95`}
       >
         {label} {c.label}
       </button>
@@ -104,9 +104,9 @@ const CameraRow = memo(({
           onClick={() => onLive(camera)}
         />
       </td>
-      <td className="px-3 py-2.5 max-w-[220px]">
+      <td className="px-3 py-2.5 max-w-[15.7143rem]">
         <div className="font-semibold text-ink-900 truncate" title={camera.name}>{camera.name}</div>
-        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-500">
+        <div className="mt-0.5 flex items-center gap-1.5 text-[0.7857rem] text-ink-500">
           <span className="rounded bg-brand-50 px-1.5 py-0.5 font-semibold text-brand-700">{TYPE_LABELS[camera.camera_type] || camera.camera_type}</span>
           <button
             type="button"
@@ -118,9 +118,9 @@ const CameraRow = memo(({
           </button>
         </div>
       </td>
-      <td className="px-3 py-2.5 text-sm text-ink-700 max-w-[180px]">
+      <td className="px-3 py-2.5 text-sm text-ink-700 max-w-[12.8571rem]">
         <div className="truncate" title={location?.name}>{location?.name || '—'}</div>
-        <div className="text-[11px] text-ink-500 truncate">
+        <div className="text-[0.7857rem] text-ink-500 truncate">
           {[location?.building, location?.floor && `Floor ${location.floor}`].filter(Boolean).join(' · ')}
         </div>
       </td>
@@ -128,7 +128,7 @@ const CameraRow = memo(({
         <StatusPill config={CONNECTION[connection]} fallback={CONNECTION.offline} />
         {status.error_message && (
           <Tooltip title={status.error_message}>
-            <div className="mt-1 max-w-[160px] truncate text-[11px] text-red-600">{status.error_message}</div>
+            <div className="mt-1 max-w-[11.4286rem] truncate text-[0.7857rem] text-red-600">{status.error_message}</div>
           </Tooltip>
         )}
       </td>
@@ -571,7 +571,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
-                <svg className="w-[18px] h-[18px] text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-[1.2857rem] h-[1.2857rem] text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
               </span>
@@ -602,14 +602,14 @@ const OrganizationCameras = ({ organizationId, organization }) => {
               />
             </div>
 
-            <div className="relative min-w-[180px]">
+            <div className="relative min-w-[12.8571rem]">
               <svg className="w-4 h-4 text-ink-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h18M6 10h12M10 16h4" />
               </svg>
               <Select
                 value={headerFilter}
                 onChange={handleHeaderFilterChange}
-                className="camera-filter-ant-select w-[190px]"
+                className="camera-filter-ant-select w-[13.5714rem]"
                 dropdownClassName="camera-filter-ant-dropdown"
                 suffixIcon={(
                   <svg className="w-4 h-4 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -737,7 +737,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
           form.resetFields();
         }}
         footer={null}
-        width={980}
+        width={735}
       >
         <Form
           form={form}
@@ -747,7 +747,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-xl border border-ink-200 p-5">
-              <h3 className="text-[15px] font-semibold text-fg mb-4">About this camera</h3>
+              <h3 className="text-[1.0714rem] font-semibold text-fg mb-4">About this camera</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Form.Item
                   name="name"
@@ -852,7 +852,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
               </div>
             </div>
             <div className="rounded-xl border border-ink-200 p-5 h-fit">
-              <h3 className="text-[15px] font-semibold text-fg mb-4">What should this camera do?</h3>
+              <h3 className="text-[1.0714rem] font-semibold text-fg mb-4">What should this camera do?</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Form.Item
                   name="management_type"
@@ -907,7 +907,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
           <details className="mt-6 rounded-xl border border-ink-200 px-5 py-3">
             <summary className="cursor-pointer text-sm font-semibold text-fg">Advanced: face matching and live view (usually not needed)</summary>
           <div className="rounded-xl border border-ink-200 p-5 mt-4">
-            <h3 className="text-[15px] font-semibold text-fg mb-1">Face matching</h3>
+            <h3 className="text-[1.0714rem] font-semibold text-fg mb-1">Face matching</h3>
             <p className="text-xs text-ink-500 mb-4">
               Switch these off to pause face matching on this camera without removing it. Changes apply within a few seconds and do not affect other cameras.
             </p>
@@ -923,7 +923,7 @@ const OrganizationCameras = ({ organizationId, organization }) => {
             </div>
           </div>
           <div className="rounded-xl border border-ink-200 p-5 mt-6">
-            <h3 className="text-[15px] font-semibold text-fg mb-1">Live view on screen</h3>
+            <h3 className="text-[1.0714rem] font-semibold text-fg mb-1">Live view on screen</h3>
             <p className="text-xs text-ink-500 mb-4">
               Choose what people see when they open this camera's live picture. This does not change attendance or visitor records.
             </p>

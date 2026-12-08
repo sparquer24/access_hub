@@ -204,7 +204,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
-                <svg className="w-[18px] h-[18px] text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-[1.2857rem] h-[1.2857rem] text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10m-13 9h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v11a2 2 0 002 2z" />
                 </svg>
               </span>
@@ -231,14 +231,14 @@ const OrganizationLocations = ({ organizationId, organization }) => {
               />
             </div>
 
-            <div className="relative min-w-[180px]">
+            <div className="relative min-w-[12.8571rem]">
               <svg className="w-4 h-4 text-ink-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h18M6 10h12M10 16h4" />
               </svg>
               <Select
                 value={headerFilter}
                 onChange={handleHeaderFilterChange}
-                className="camera-filter-ant-select w-[190px]"
+                className="camera-filter-ant-select w-[13.5714rem]"
                 dropdownClassName="camera-filter-ant-dropdown"
                 suffixIcon={(
                   <svg className="w-4 h-4 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -385,7 +385,7 @@ const OrganizationLocations = ({ organizationId, organization }) => {
           form.resetFields();
         }}
         footer={null}
-        width={800}
+        width={600}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit} className="mt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

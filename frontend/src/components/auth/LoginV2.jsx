@@ -78,7 +78,7 @@ const LoginV2 = () => {
     <AuthShell>
       <div key="login" className="animate-fadeInUp">
         <div className="mb-8">
-          <h1 className="font-display text-[28px] sm:text-3xl font-bold tracking-tight text-fg">Welcome back</h1>
+          <h1 className="font-display text-[2rem] sm:text-3xl font-bold tracking-tight text-fg">Welcome back</h1>
           <p className="mt-2 text-sm text-fg-muted">Sign in to your AccessHub workspace.</p>
         </div>
 
@@ -106,8 +106,8 @@ const LoginV2 = () => {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="password" className="text-[13px] font-semibold text-fg">Password</label>
-              <Link to="/forgot-password" className="text-[13px] font-semibold text-brand-600 hover:text-brand-700 rounded">
+              <label htmlFor="password" className="text-[0.9286rem] font-semibold text-fg">Password</label>
+              <Link to="/forgot-password" className="text-[0.9286rem] font-semibold text-brand-600 hover:text-brand-700 rounded">
                 Forgot password?
               </Link>
             </div>

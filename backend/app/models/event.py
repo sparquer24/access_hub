@@ -35,6 +35,14 @@ INDIVIDUAL = 'INDIVIDUAL'
 GROUP = 'GROUP'
 COMPANY = 'COMPANY'
 
+# Pass categories (printed on the pass; independent of kind, which drives capacity)
+PASS_GENERAL = 'GENERAL'
+PASS_VIP = 'VIP'
+PASS_SPEAKER = 'SPEAKER'
+PASS_STAFF = 'STAFF'
+PASS_GROUP = 'GROUP'
+PASS_CATEGORIES = (PASS_GENERAL, PASS_VIP, PASS_SPEAKER, PASS_STAFF, PASS_GROUP)
+
 
 class EventCategory(db.Model):
     """Organisation-defined event types (Conference, Workshop, ...)."""
@@ -72,6 +80,11 @@ class Event(db.Model):
     status = db.Column(db.String(16), nullable=False, default=DRAFT, index=True)
     form_fields = db.Column(db.JSON, nullable=True)
     allow_attendee_cancellation = db.Column(db.Boolean, nullable=False, default=True)
+    # Pass design: entry instructions and support contacts (JSON), and an optional
+    # banner (normalised image as a data URL, loaded only when asked for)
+    pass_settings = db.Column(db.JSON, nullable=True)
+    banner_image = db.deferred(db.Column(db.Text, nullable=True))
+    banner_version = db.Column(db.String(16), nullable=True)
 
     published_at = db.Column(db.DateTime, nullable=True)
     cancelled_at = db.Column(db.DateTime, nullable=True)
@@ -85,6 +98,19 @@ class Event(db.Model):
         'EventRegistrationType', back_populates='event', cascade='all, delete-orphan',
         order_by='EventRegistrationType.sort_order',
     )
+
+
+class EventBranding(db.Model):
+    """The organisation's look on event passes: logo and up to two colours.
+    Kept apart from Organization so loading an organisation never pulls the logo."""
+    __tablename__ = 'event_branding'
+
+    organization_id = db.Column(db.String(36), db.ForeignKey('organizations.id', ondelete='CASCADE'), primary_key=True)
+    logo = db.deferred(db.Column(db.Text, nullable=True))  # normalised PNG as a data URL
+    logo_version = db.Column(db.String(16), nullable=True)
+    primary_color = db.Column(db.String(7), nullable=True)  # '#RRGGBB'
+    accent_color = db.Column(db.String(7), nullable=True)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class EventRegistrationType(db.Model):
@@ -101,6 +127,8 @@ class EventRegistrationType(db.Model):
     requires_approval = db.Column(db.Boolean, nullable=False, default=False)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     sort_order = db.Column(db.Integer, nullable=False, default=0)
+    pass_category = db.Column(db.String(16), nullable=False, default=PASS_GENERAL, server_default=PASS_GENERAL)
+    access_areas = db.Column(db.JSON, nullable=True)  # ['Main hall', 'VIP lounge', ...]
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
     event = db.relationship('Event', back_populates='registration_types')

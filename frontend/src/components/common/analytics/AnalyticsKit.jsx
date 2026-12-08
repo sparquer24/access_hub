@@ -8,7 +8,7 @@ import { CHART_COLORS } from '../../../utils/chartTheme';
  * Organization Statistics) so every dashboard has the same anatomy.
  */
 
-export const axisProps = { stroke: CHART_COLORS.muted, tickLine: false, axisLine: false, fontSize: 12 };
+export const axisProps = { stroke: CHART_COLORS.muted, tickLine: false, axisLine: false, fontSize: 9 };
 
 export const chartCursor = { fill: 'rgba(25, 25, 112, 0.04)' };
 
@@ -16,7 +16,7 @@ export const chartCursor = { fill: 'rgba(25, 25, 112, 0.04)' };
 export const Panel = ({ icon: Icon, title, aside, className = '', bodyClassName = 'p-4', children }) => (
   <section className={`ah-card overflow-hidden ${className}`}>
     <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
-      <h3 className="ah-section-title text-[14px]">{Icon && <Icon />}{title}</h3>
+      <h3 className="ah-section-title text-[1rem]">{Icon && <Icon />}{title}</h3>
       {aside && <div className="text-xs text-fg-subtle">{aside}</div>}
     </header>
     <div className={bodyClassName}>{children}</div>

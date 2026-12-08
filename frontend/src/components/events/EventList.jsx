@@ -4,9 +4,10 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { message } from 'antd';
-import { CalendarDays, CalendarPlus, Link2, MapPin, ScanLine, Search, Ticket, Users } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Link2, MapPin, Palette, ScanLine, Search, Ticket, Users } from 'lucide-react';
 import { eventsService, apiMessage, eventPageUrl } from '../../services/eventsService';
 import { Badge, copyText, EVENT_STATE, fmtRange } from './eventUtils';
+import EventBrandingDrawer from './EventBrandingDrawer';
 
 const FILTERS = [
   { id: '', label: 'All' },
@@ -15,8 +16,9 @@ const FILTERS = [
   { id: 'CANCELLED', label: 'Cancelled' },
 ];
 
-const EventList = ({ orgId, onOpen, onNew, onCheckIn }) => {
+const EventList = ({ orgId, organizationName, onOpen, onNew, onCheckIn }) => {
   const [events, setEvents] = useState(null);
+  const [branding, setBranding] = useState(false);
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
 
@@ -46,10 +48,17 @@ const EventList = ({ orgId, onOpen, onNew, onCheckIn }) => {
           <h2 className="font-display text-xl font-bold text-fg">Events</h2>
           <p className="text-sm text-fg-muted">Conferences, workshops and other events, with registration and QR check-in.</p>
         </div>
-        <button type="button" onClick={onNew} className="ah-btn ah-btn-md ah-btn-primary w-full sm:w-auto shrink-0">
-          <CalendarPlus className="h-4 w-4" aria-hidden="true" /> New event
-        </button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <button type="button" onClick={() => setBranding(true)} className="ah-btn ah-btn-md ah-btn-secondary w-full sm:w-auto shrink-0"
+            title="Your logo and colours on event passes">
+            <Palette className="h-4 w-4" aria-hidden="true" /> Pass branding
+          </button>
+          <button type="button" onClick={onNew} className="ah-btn ah-btn-md ah-btn-primary w-full sm:w-auto shrink-0">
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" /> New event
+          </button>
+        </div>
       </div>
+      <EventBrandingDrawer orgId={orgId} organizationName={organizationName} open={branding} onClose={() => setBranding(false)} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="ah-segmented max-w-full overflow-x-auto no-scrollbar" role="tablist" aria-label="Filter events">
@@ -115,9 +124,9 @@ const EventList = ({ orgId, onOpen, onNew, onCheckIn }) => {
                 )}
 
                 <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl bg-surface-muted p-2.5 text-center sm:gap-2 sm:p-3">
-                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.registrations || 0}</p><p className="truncate text-[11px] text-fg-subtle sm:text-xs">Registrations</p></div>
-                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.participants || 0}</p><p className="truncate text-[11px] text-fg-subtle sm:text-xs">People</p></div>
-                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.checked_in || 0}</p><p className="truncate text-[11px] text-fg-subtle sm:text-xs">Arrived</p></div>
+                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.registrations || 0}</p><p className="truncate text-[0.7857rem] text-fg-subtle sm:text-xs">Registrations</p></div>
+                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.participants || 0}</p><p className="truncate text-[0.7857rem] text-fg-subtle sm:text-xs">People</p></div>
+                  <div className="min-w-0"><p className="font-display text-base font-bold text-fg tabular sm:text-lg">{stats.checked_in || 0}</p><p className="truncate text-[0.7857rem] text-fg-subtle sm:text-xs">Arrived</p></div>
                 </div>
                 {pct !== null && (
                   <div className="mt-3">

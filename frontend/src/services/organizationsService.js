@@ -376,6 +376,32 @@ export const organizationsService = {
       throw error;
     }
   },
+
+  /**
+   * Sign-in accounts of an organization (super admins: any; org admins: their own).
+   * Passwords are never returned, except a newly generated temporary one, once.
+   */
+  listAccounts: async (orgId) => {
+    const response = await api.get(`/api/v2/organizations/${orgId}/accounts`);
+    return response.data;
+  },
+
+  /**
+   * @param {{username, email, role, password?, login_enabled?}} data
+   *   Leave out password to get a temporary one back (shown once).
+   */
+  createAccount: async (orgId, data) => {
+    const response = await api.post(`/api/v2/organizations/${orgId}/accounts`, data);
+    return response.data;
+  },
+
+  /**
+   * @param {{username?, email?, role?, login_enabled?, password?, generate_password?}} data
+   */
+  updateAccount: async (orgId, userId, data) => {
+    const response = await api.put(`/api/v2/organizations/${orgId}/accounts/${userId}`, data);
+    return response.data;
+  },
 };
 
 /**

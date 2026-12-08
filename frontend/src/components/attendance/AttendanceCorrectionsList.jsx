@@ -312,7 +312,7 @@ const AttendanceCorrectionsList = ({ mode = 'employee', onRequestNew }) => {
                           </span>
                         )}
                         {req.approval_notes && (
-                          <div className="text-[11px] text-fg-subtle mt-0.5" title={req.approval_notes}>
+                          <div className="text-[0.7857rem] text-fg-subtle mt-0.5" title={req.approval_notes}>
                             Note: {req.approval_notes}
                           </div>
                         )}

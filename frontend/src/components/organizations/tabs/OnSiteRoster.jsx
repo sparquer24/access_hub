@@ -237,7 +237,7 @@ export const OnSiteRoster = ({ organizationId }) => {
             <div className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
               {data.summary?.total_people || 0}
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Employees + Visitors</p>
+            <p className="text-[0.7857rem] text-gray-500 dark:text-gray-400 mt-0.5">Employees + Visitors</p>
           </div>
 
           {sections.employees && (
@@ -249,7 +249,7 @@ export const OnSiteRoster = ({ organizationId }) => {
             <div className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
               {data.summary?.employees_count || 0}
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Inside right now</p>
+            <p className="text-[0.7857rem] text-gray-500 dark:text-gray-400 mt-0.5">Inside right now</p>
           </div>
           )}
 
@@ -262,7 +262,7 @@ export const OnSiteRoster = ({ organizationId }) => {
             <div className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
               {data.summary?.visitors_count || 0}
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Guests on premises</p>
+            <p className="text-[0.7857rem] text-gray-500 dark:text-gray-400 mt-0.5">Guests on premises</p>
           </div>
           )}
 
@@ -275,7 +275,7 @@ export const OnSiteRoster = ({ organizationId }) => {
             <div className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
               {data.summary?.vehicles_count || 0}
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Inside gates right now</p>
+            <p className="text-[0.7857rem] text-gray-500 dark:text-gray-400 mt-0.5">Inside gates right now</p>
           </div>
           )}
         </div>
@@ -359,7 +359,7 @@ export const OnSiteRoster = ({ organizationId }) => {
         ) : activeTab === 'vehicles' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50/75 dark:bg-white/5 border-b border-gray-100 dark:border-white/5 text-gray-500 dark:text-gray-400 font-semibold uppercase text-[11px]">
+              <thead className="bg-gray-50/75 dark:bg-white/5 border-b border-gray-100 dark:border-white/5 text-gray-500 dark:text-gray-400 font-semibold uppercase text-[0.7857rem]">
                 <tr>
                   <th className="py-3 px-4">Vehicle Number</th>
                   <th className="py-3 px-4">Driver Details</th>
@@ -378,7 +378,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                     <td className="py-3 px-4">
                       <p className="font-semibold text-gray-800 dark:text-gray-200">{veh.driver_name}</p>
                       {veh.driver_phone && (
-                        <p className="text-[11px] text-gray-400">{veh.driver_phone}</p>
+                        <p className="text-[0.7857rem] text-gray-400">{veh.driver_phone}</p>
                       )}
                     </td>
                     <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{veh.gate_name}</td>
@@ -391,7 +391,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="capitalize px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+                      <span className="capitalize px-2 py-0.5 rounded-full text-[0.7143rem] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
                         {veh.category}
                       </span>
                     </td>
@@ -403,7 +403,7 @@ export const OnSiteRoster = ({ organizationId }) => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50/75 dark:bg-white/5 border-b border-gray-100 dark:border-white/5 text-gray-500 dark:text-gray-400 font-semibold uppercase text-[11px]">
+              <thead className="bg-gray-50/75 dark:bg-white/5 border-b border-gray-100 dark:border-white/5 text-gray-500 dark:text-gray-400 font-semibold uppercase text-[0.7857rem]">
                 <tr>
                   <th className="py-3 px-4">Person</th>
                   <th className="py-3 px-4">Type</th>
@@ -422,7 +422,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <div
-                            className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 ${
+                            className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[0.7857rem] shrink-0 ${
                               isEmp
                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
                                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400'
@@ -432,7 +432,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold text-gray-900 dark:text-white truncate">{item.name}</p>
-                            <p className="text-[11px] text-gray-400 font-mono">
+                            <p className="text-[0.7857rem] text-gray-400 font-mono">
                               {isEmp ? item.employee_code || item.designation : item.pass_code || 'Visitor Pass'}
                             </p>
                           </div>
@@ -440,7 +440,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.7143rem] font-semibold border ${
                             isEmp
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
                               : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'
@@ -455,7 +455,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                         ) : (
                           <div>
                             <p className="font-medium text-gray-900 dark:text-white">Host: {item.host_name || 'Staff'}</p>
-                            <p className="text-[11px] text-gray-400 truncate">{item.purpose_of_visit}</p>
+                            <p className="text-[0.7857rem] text-gray-400 truncate">{item.purpose_of_visit}</p>
                           </div>
                         )}
                       </td>
@@ -474,7 +474,7 @@ export const OnSiteRoster = ({ organizationId }) => {
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-[0.7857rem] font-semibold text-emerald-600 dark:text-emerald-400">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                           On Site
                         </span>

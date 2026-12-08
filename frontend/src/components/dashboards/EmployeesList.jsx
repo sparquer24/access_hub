@@ -365,7 +365,7 @@ const EmployeesList = () => {
                   <div className="text-3xl">
                     <User className="w-8 h-8 text-ink-300" />
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
                     <StatusIcon className="w-3.5 h-3.5" />
                     {statusConfig.label}
                   </span>

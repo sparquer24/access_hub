@@ -84,7 +84,7 @@ const OrganizationList = ({ showCreateButton = true, basePath = '/super-admin/or
 
   if (loading) {
     return (
-      <div className={`flex flex-col items-center justify-center min-h-[400px] w-full rounded-2xl ${isDarkMode ? 'bg-canvas' : 'bg-canvas'}`}>
+      <div className={`flex flex-col items-center justify-center min-h-[28.5714rem] w-full rounded-2xl ${isDarkMode ? 'bg-canvas' : 'bg-canvas'}`}>
         <Loader size="large" text="Loading organizations..." />
       </div>
     );
@@ -188,7 +188,7 @@ const OrganizationList = ({ showCreateButton = true, basePath = '/super-admin/or
                           Inactive
                         </>
                       )}
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${isActive ? 'bg-white/30' : isDarkMode ? 'bg-ink-700' : 'bg-ink-100'}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[0.7857rem] font-bold ${isActive ? 'bg-white/30' : isDarkMode ? 'bg-ink-700' : 'bg-ink-100'}`}>
                         {count}
                       </span>
                     </button>
@@ -292,7 +292,7 @@ const OrganizationList = ({ showCreateButton = true, basePath = '/super-admin/or
                       {(() => {
                         const cfg = getStatusConfig(org.is_active);
                         return (
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${cfg.bg} ${cfg.text} ${cfg.border}`}>
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${cfg.bg} ${cfg.text} ${cfg.border}`}>
                             <cfg.Icon className="w-3.5 h-3.5" />
                             {cfg.label}
                           </span>
@@ -315,15 +315,15 @@ const OrganizationList = ({ showCreateButton = true, basePath = '/super-admin/or
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 p-2.5 sm:p-3 rounded-xl bg-surface-muted border border-line">
                     <div className="min-w-0 text-center">
                       <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.cameras_count || 0}</p>
-                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Cameras</p>
+                      <p className="truncate text-[0.7143rem] sm:text-[0.7857rem] text-fg-subtle uppercase tracking-wide">Cameras</p>
                     </div>
                     <div className="min-w-0 text-center border-x border-line px-1">
                       <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.locations_count || 0}</p>
-                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Locations</p>
+                      <p className="truncate text-[0.7143rem] sm:text-[0.7857rem] text-fg-subtle uppercase tracking-wide">Locations</p>
                     </div>
                     <div className="min-w-0 text-center">
                       <p className="font-display text-lg sm:text-xl font-bold text-brand-600">{org.employees_count || 0}</p>
-                      <p className="truncate text-[10px] sm:text-[11px] text-fg-subtle uppercase tracking-wide">Employees</p>
+                      <p className="truncate text-[0.7143rem] sm:text-[0.7857rem] text-fg-subtle uppercase tracking-wide">Employees</p>
                     </div>
                   </div>
 

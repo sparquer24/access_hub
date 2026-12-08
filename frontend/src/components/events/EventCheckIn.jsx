@@ -43,7 +43,9 @@ const EventCheckIn = ({ orgId, eventId, onBack }) => {
       const data = (await eventsService.lookup(orgId, eventId, value)).data;
       setResult(data);
       const waiting = (data.registration?.participants || []).filter((p) => !p.checked_in_today);
-      setSelected(data.valid && waiting.length === 1 ? [waiting[0].id] : []);
+      // A personal QR (from a group's per-person passes) picks just that person
+      const scanned = waiting.find((p) => p.id === data.scanned_participant_id);
+      setSelected(data.valid && scanned ? [scanned.id] : data.valid && waiting.length === 1 ? [waiting[0].id] : []);
     } catch (e) {
       setResult({ valid: false, message: apiMessage(e, 'Could not look up this pass'), registration: null });
     } finally {

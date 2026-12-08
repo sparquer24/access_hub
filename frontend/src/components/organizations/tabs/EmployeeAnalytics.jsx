@@ -333,7 +333,7 @@ const EmployeeAnalytics = ({ organizationId }) => {
                             <XAxis dataKey="name" {...axisProps} />
                             <YAxis {...axisProps} allowDecimals={false} />
                             <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} />
-                            <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                            <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 9 }} />
                             <Bar dataKey="present" name="Present" stackId="a" fill={STATUS_SCALE.good} />
                             <Bar dataKey="late" name="Late" stackId="a" fill={STATUS_SCALE.watch} />
                             <Bar dataKey="absent" name="Absent" stackId="a" fill={STATUS_SCALE.problem} radius={[4, 4, 0, 0]} />
@@ -346,10 +346,10 @@ const EmployeeAnalytics = ({ organizationId }) => {
                         <BarChart data={departmentMetrics} layout="vertical" margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
                             <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} />
                             <XAxis type="number" {...axisProps} allowDecimals={false} />
-                            <YAxis dataKey="name" type="category" width={96} {...axisProps} />
+                            <YAxis dataKey="name" type="category" width={72} {...axisProps} />
                             <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [value, 'Employees']} />
-                            <Bar dataKey="value" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={14}
-                                label={{ position: 'right', fontSize: 11, fill: CHART_COLORS.muted }} />
+                            <Bar dataKey="value" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={10.5}
+                                label={{ position: 'right', fontSize: 8.25, fill: CHART_COLORS.muted }} />
                         </BarChart>
                     </ChartBox>
                 </Panel>
@@ -391,13 +391,13 @@ const EmployeeAnalytics = ({ organizationId }) => {
                 <Panel icon={Briefcase} title="Employment types">
                     <ChartBox loading={loading} hasData={typeDistribution.length > 0} emptyText="Employment types haven't been recorded" height="h-52">
                         <PieChart>
-                            <Pie data={typeDistribution} cx="50%" cy="50%" innerRadius={52} outerRadius={78} paddingAngle={2} dataKey="value" stroke="none">
+                            <Pie data={typeDistribution} cx="50%" cy="50%" innerRadius={39} outerRadius={59} paddingAngle={2} dataKey="value" stroke="none">
                                 {typeDistribution.map((entry, index) => (
                                     <Cell key={`type-${index}`} fill={NAVY_SCALE[index % NAVY_SCALE.length]} />
                                 ))}
                             </Pie>
                             <Tooltip contentStyle={chartTooltipStyle} formatter={(value) => `${value} employees`} />
-                            <Legend verticalAlign="middle" align="right" layout="vertical" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                            <Legend verticalAlign="middle" align="right" layout="vertical" iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 9 }} />
                         </PieChart>
                     </ChartBox>
                 </Panel>
@@ -407,10 +407,10 @@ const EmployeeAnalytics = ({ organizationId }) => {
                         <BarChart data={shiftData} layout="vertical" margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
                             <CartesianGrid horizontal={false} stroke={CHART_COLORS.grid} />
                             <XAxis type="number" {...axisProps} allowDecimals={false} />
-                            <YAxis dataKey="label" type="category" width={150} {...axisProps} fontSize={11} />
+                            <YAxis dataKey="label" type="category" width={113} {...axisProps} fontSize={8.25} />
                             <Tooltip contentStyle={chartTooltipStyle} cursor={chartCursor} formatter={(value) => [value, 'Employees']} />
-                            <Bar dataKey="employees" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={14}
-                                label={{ position: 'right', fontSize: 11, fill: CHART_COLORS.muted }} />
+                            <Bar dataKey="employees" fill={CHART_COLORS.navy} radius={[0, 4, 4, 0]} barSize={10.5}
+                                label={{ position: 'right', fontSize: 8.25, fill: CHART_COLORS.muted }} />
                         </BarChart>
                     </ChartBox>
                 </Panel>

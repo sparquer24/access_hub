@@ -52,9 +52,15 @@ const SECTION_TIPS = {
     'Add your buildings, gates and floors first: cameras and visits are linked to them.',
     'Use clear names (e.g. “Main Gate · Ground Floor”) so alerts say exactly where.',
   ],
+  accounts: [
+    'Create the logins for this organization: its admin, managers, gate staff and others.',
+    'Leave the password to us to get a temporary one, shown once for you to pass on.',
+    'Manage changes the username, email or role, sets a new password, or blocks sign-in.',
+  ],
 };
 
 const QUICK_START = [
+  { label: 'Create the admin login', tab: 'accounts' },
   { label: 'Add your sites and areas', tab: 'locations' },
   { label: 'Connect your cameras', tab: 'cameras' },
   { label: 'Add employees with a photo', tab: 'employees' },
@@ -83,7 +89,7 @@ const OrganizationHelp = ({ open, onClose, activeTab, tabs, navMeta, onNavigate,
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-              <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />
+              <BookOpen className="h-[1.2857rem] w-[1.2857rem]" aria-hidden="true" />
             </span>
             <h2 id="org-help-title" className="font-display text-lg font-bold text-fg">Help</h2>
           </div>
@@ -150,7 +156,7 @@ const OrganizationHelp = ({ open, onClose, activeTab, tabs, navMeta, onNavigate,
                         <span className={`block text-sm font-semibold ${active ? 'text-brand-700' : 'text-fg'}`}>{meta.label}</span>
                         <span className="block text-xs text-fg-muted">{meta.hint}</span>
                       </span>
-                      {active && <span className="shrink-0 text-[11px] font-semibold text-brand-600">Here</span>}
+                      {active && <span className="shrink-0 text-[0.7857rem] font-semibold text-brand-600">Here</span>}
                     </button>
                   </li>
                 );

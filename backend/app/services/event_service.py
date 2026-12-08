@@ -11,8 +11,9 @@ from sqlalchemy import func, or_
 from ..extensions import db
 from ..models import Organization
 from ..models.event import (
-    ACTIVE_STATUSES, COMPANY, CONFIRMED, DRAFT, EVENT_CANCELLED, GROUP, INDIVIDUAL, PENDING, PUBLIC,
-    PUBLISHED, UNLISTED, Event, EventCategory, EventCheckin, EventRegistration, EventRegistrationType,
+    ACTIVE_STATUSES, COMPANY, CONFIRMED, DRAFT, EVENT_CANCELLED, GROUP, INDIVIDUAL, PASS_CATEGORIES, PASS_GENERAL,
+    PASS_GROUP, PENDING, PUBLIC, PUBLISHED, UNLISTED, Event, EventCategory, EventCheckin, EventRegistration,
+    EventRegistrationType,
 )
 from ..utils.event_helpers import (
     SLUG_ALPHABET, fmt_local, fmt_utc, is_valid_timezone, parse_local, random_string, slugify, to_local,
@@ -20,8 +21,11 @@ from ..utils.event_helpers import (
 )
 from ..utils.exceptions import APIException, NotFoundError, ValidationError
 from ..utils.modules import EVENT_MANAGEMENT, org_modules
+from . import event_branding_service as branding_svc
 
 KINDS = (INDIVIDUAL, GROUP, COMPANY)
+MAX_ACCESS_AREAS = 8
+ACCESS_AREA_MAX_LEN = 40
 CHECKIN_OPENS_BEFORE = timedelta(hours=2)
 MAX_PARTICIPANTS_LIMIT = 500
 
@@ -160,6 +164,13 @@ def event_counts(event_ids):
 
 # --- Serialisation -----------------------------------------------------------
 
+def type_pass_category(t):
+    """The type's pass category; types saved before categories existed go by kind."""
+    if t.pass_category in PASS_CATEGORIES:
+        return t.pass_category
+    return PASS_GROUP if t.kind in (GROUP, COMPANY) else PASS_GENERAL
+
+
 def type_to_dict(t, usage=None, public=False):
     u = (usage or {}).get(t.id, {})
     reserved = u.get('reserved', 0)
@@ -172,6 +183,8 @@ def type_to_dict(t, usage=None, public=False):
         'min_participants': t.min_participants,
         'max_participants_per_registration': t.max_participants_per_registration,
         'requires_approval': t.requires_approval,
+        'pass_category': type_pass_category(t),
+        'access_areas': list(t.access_areas or []),
         'available': available,
         'is_full': available == 0,
     }
@@ -213,6 +226,8 @@ def event_to_dict(event, usage=None, counts=None, include_types=True):
         'registration_message': reg_message,
         'form_fields': merged_form_fields(event.form_fields),
         'allow_attendee_cancellation': event.allow_attendee_cancellation,
+        'pass_settings': branding_svc.pass_settings_to_dict(event),
+        'banner_url': branding_svc.banner_url(event),
         'published_at': fmt_utc(event.published_at),
         'cancelled_at': fmt_utc(event.cancelled_at),
         'created_at': fmt_utc(event.created_at),
@@ -241,6 +256,7 @@ def public_event_to_dict(event, include_types=True):
         'timezone': tz,
         'category_name': event.category.name if event.category else None,
         'organization_name': event.organization.name if event.organization else None,
+        'banner_url': branding_svc.banner_url(event),
         'start_at': fmt_local(event.start_at, tz),
         'end_at': fmt_local(event.end_at, tz),
         'registration_end': fmt_local(event.registration_end, tz),
@@ -412,6 +428,9 @@ def _apply_event_fields(event, payload, organization, creating):
         event.form_fields = merged_form_fields(payload.get('form_fields'))
     if 'allow_attendee_cancellation' in payload:
         event.allow_attendee_cancellation = bool(payload.get('allow_attendee_cancellation'))
+    if 'pass_settings' in payload:
+        event.pass_settings = branding_svc.normalize_pass_settings(payload.get('pass_settings'), errors) or None
+    branding_svc.apply_banner(event, payload, errors)
 
     # Times: always re-read all four so a time-zone change moves them consistently
     tz = event.timezone or 'UTC'
@@ -441,6 +460,31 @@ def _apply_event_fields(event, payload, organization, creating):
         raise _invalid(errors)
     for field, value in times.items():
         setattr(event, field, value)
+
+
+def _access_areas(raw, field, errors):
+    """List of short area names ('Main hall', 'VIP lounge'), or a comma-separated string."""
+    if raw in (None, ''):
+        return []
+    if isinstance(raw, str):
+        raw = raw.split(',')
+    if not isinstance(raw, list):
+        errors[field] = 'Send a list of areas'
+        return []
+    areas, seen = [], set()
+    for value in raw:
+        text = ' '.join(str(value or '').split())
+        if not text or text.lower() in seen:
+            continue
+        if len(text) > ACCESS_AREA_MAX_LEN:
+            errors[field] = f'Keep each area under {ACCESS_AREA_MAX_LEN} characters'
+            return []
+        seen.add(text.lower())
+        areas.append(text)
+    if len(areas) > MAX_ACCESS_AREAS:
+        errors[field] = f'At most {MAX_ACCESS_AREAS} areas'
+        return []
+    return areas
 
 
 def _apply_types(event, types_payload, usage):
@@ -504,6 +548,18 @@ def _apply_types(event, types_payload, usage):
             if max_p > MAX_PARTICIPANTS_LIMIT:
                 errors[f'{prefix}.max_participants_per_registration'] = f'At most {MAX_PARTICIPANTS_LIMIT}'
 
+        # Left out of the payload: an existing type keeps what it has
+        if 'pass_category' in item or not t:
+            category = (item.get('pass_category') or '').upper() or (PASS_GROUP if kind in (GROUP, COMPANY) else PASS_GENERAL)
+        else:
+            category = type_pass_category(t)
+        if category not in PASS_CATEGORIES:
+            errors[f'{prefix}.pass_category'] = 'Choose General, VIP, Speaker, Staff or Group'
+        if 'access_areas' in item or not t:
+            areas = _access_areas(item.get('access_areas'), f'{prefix}.access_areas', errors)
+        else:
+            areas = list(t.access_areas or [])
+
         if errors:
             continue
         if not t:
@@ -517,6 +573,8 @@ def _apply_types(event, types_payload, usage):
         t.max_participants_per_registration = max_p
         t.requires_approval = bool(item.get('requires_approval'))
         t.is_active = bool(item.get('is_active', True))
+        t.pass_category = category
+        t.access_areas = areas or None
         t.sort_order = index
         if t.id:
             keep_ids.add(t.id)

@@ -40,7 +40,7 @@ const BrandLogo = ({ size = 'md', tone = 'default', showTagline = false, classNa
           Access<span className="text-aurora">Hub</span>
         </span>
         {showTagline && (
-          <span className={`mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${tagColor}`}>
+          <span className={`mt-1 text-[0.7857rem] font-semibold uppercase tracking-[0.18em] ${tagColor}`}>
             Intelligent access
           </span>
         )}

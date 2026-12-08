@@ -174,7 +174,7 @@ const CamerasList = () => {
                   <div className="text-3xl">
                     <Video className="w-8 h-8 text-ink-300" />
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusConfig(cam.status).bgColor} ${getStatusConfig(cam.status).textColor}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${getStatusConfig(cam.status).bgColor} ${getStatusConfig(cam.status).textColor}`}>
                     {getStatusConfig(cam.status).icon} {getStatusConfig(cam.status).label}
                   </span>
                 </div>

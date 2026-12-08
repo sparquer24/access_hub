@@ -153,7 +153,7 @@ const AnomaliesList = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 md:w-auto">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.7857rem] font-semibold ${statusConfig.bgColor} ${statusConfig.textColor}`}>
                       {statusConfig.label}
                     </span>
                     <button

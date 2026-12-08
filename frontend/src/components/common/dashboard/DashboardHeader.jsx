@@ -16,7 +16,7 @@ const DashboardHeader = ({
     <div className="w-full px-4 sm:px-6 lg:px-8 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-[22px] font-bold tracking-tight text-fg leading-tight truncate">
+          <h1 className="font-display text-xl sm:text-[1.5714rem] font-bold tracking-tight text-fg leading-tight truncate">
             {title}
           </h1>
           {subtitle ? (

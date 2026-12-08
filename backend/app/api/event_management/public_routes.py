@@ -6,10 +6,16 @@ Every route is rate-limited per IP; registration also has a honeypot field.
 """
 from flask import Blueprint, jsonify, request
 
+from ...extensions import db
+from ...models import Organization
+from ...models.event import Event
+from ...services import event_branding_service as branding_svc
 from ...services import event_registration_service as reg_svc
 from ...services import event_service as svc
+from ...services.event_pass import render_passes, views_for_registrations
 from ...utils.event_helpers import rate_limit
 from ...utils.exceptions import NotFoundError, ValidationError
+from .pass_files import flag, image_response, pass_format, pdf_name, pdf_response
 
 bp = Blueprint('event_management_public', __name__)
 
@@ -77,3 +83,40 @@ def cancel_pass(token):
         raise NotFoundError('Pass')
     reg_svc.attendee_cancel(registration)
     return _ok(reg_svc.pass_to_dict(registration), message='Your registration has been cancelled')
+
+
+@bp.route('/event-passes/<token>/pdf', methods=['GET'])
+@rate_limit('public_event_pass_pdf', 30, 60)
+def pass_pdf(token):
+    """The attendee's pass as a PDF. ?format=a4|ticket, ?inline=1 to preview,
+    ?per_attendee=1 for one personal pass per person on a group registration."""
+    registration = reg_svc.registration_by_token(token)
+    if not svc.org_has_events_module(registration.event.organization):
+        raise NotFoundError('Pass')
+    fmt = pass_format()
+    data = render_passes(views_for_registrations([registration], per_attendee=flag('per_attendee')), fmt=fmt)
+    return pdf_response(data, pdf_name(f'pass-{registration.registration_number}', fmt))
+
+
+# --- Branding images (logo and banner are public, like the event page) -------
+
+@bp.route('/event-assets/org/<organization_id>/logo', methods=['GET'])
+@rate_limit('public_event_assets', 240, 60)
+def organization_logo(organization_id):
+    organization = db.session.get(Organization, organization_id)
+    branding = branding_svc.get_branding(organization_id) if svc.org_has_events_module(organization) else None
+    response = image_response(branding.logo, branding.logo_version) if branding and branding.logo_version else None
+    if response is None:
+        raise NotFoundError('Logo')
+    return response
+
+
+@bp.route('/event-assets/event/<event_id>/banner', methods=['GET'])
+@rate_limit('public_event_assets', 240, 60)
+def event_banner(event_id):
+    event = db.session.get(Event, event_id)
+    ok = event is not None and event.banner_version and svc.org_has_events_module(event.organization)
+    response = image_response(event.banner_image, event.banner_version) if ok else None
+    if response is None:
+        raise NotFoundError('Banner')
+    return response

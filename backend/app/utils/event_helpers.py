@@ -24,6 +24,9 @@ LOCAL_FORMAT = '%Y-%m-%dT%H:%M'
 CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'  # no 0/O, 1/I/L
 SLUG_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
 QR_PREFIX = 'AHEV1'
+# One attendee of a registration (group passes print one of these per person).
+# Like the registration QR it carries only an id, a version and a signature.
+PERSON_QR_PREFIX = 'AHEV1P'
 
 
 # --- Time ------------------------------------------------------------------
@@ -135,7 +138,34 @@ def qr_payload(registration):
 
 
 def is_qr_text(text):
-    return (text or '').strip().upper().startswith(QR_PREFIX + '.')
+    upper = (text or '').strip().upper()
+    return upper.startswith(QR_PREFIX + '.') or upper.startswith(PERSON_QR_PREFIX + '.')
+
+
+def _person_signature(participant_id, version):
+    # 'p.' keeps a person signature from ever matching a registration signature
+    mac = hmac.new(_qr_secret(), f'p.{participant_id}.{version}'.encode('utf-8'), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(mac[:16]).decode('ascii').rstrip('=')
+
+
+def person_qr_payload(participant, registration):
+    """QR for one attendee. Tied to the registration's QR version, so issuing a
+    new registration QR also retires every personal QR printed before it."""
+    version = registration.qr_version
+    return f'{PERSON_QR_PREFIX}.{participant.id}.{version}.{_person_signature(participant.id, version)}'
+
+
+def parse_person_qr(text):
+    """(participant_id, version) for a genuine personal QR, else None."""
+    parts = (text or '').strip().split('.')
+    if len(parts) != 4 or parts[0].upper() != PERSON_QR_PREFIX:
+        return None
+    _, participant_id, version, signature = parts
+    if not version.isdigit():
+        return None
+    if not hmac.compare_digest(signature, _person_signature(participant_id, int(version))):
+        return None
+    return participant_id, int(version)
 
 
 def parse_qr(text):
